@@ -15,6 +15,8 @@ use uhppoted::Alarms;
 use uhppoted::Doors;
 use uhppoted::Event;
 
+use uhppoted::DoorMode;
+
 use crate::stub;
 
 const TIMEOUT: Duration = Duration::from_millis(2500);
@@ -140,7 +142,7 @@ fn get_door() {
 
     let expected = DoorRecord {
         door: 4,
-        mode: 3,
+        mode: 3.try_into().unwrap(),
         delay: 7,
     };
 
@@ -161,13 +163,13 @@ fn set_door() {
 
     let expected = DoorRecord {
         door: 4,
-        mode: 2,
+        mode: 2.try_into().unwrap(),
         delay: 17,
     };
 
     let controller: u32 = 405419896;
     let door: u8 = 4;
-    let mode: u8 = 2;
+    let mode: DoorMode = 2.try_into().unwrap();
     let delay: u8 = 17;
 
     let c = Controller::new(controller)

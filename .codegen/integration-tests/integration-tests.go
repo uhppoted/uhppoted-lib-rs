@@ -385,8 +385,8 @@ func args(t lib.FuncTest) []arg {
 		case a.Type == "mode":
 			args = append(args, arg{
 				Name:  codegen.SnakeCase(a.Name),
-				Type:  ": u8",
-				Value: a.Value,
+				Type:  ": DoorMode",
+				Value: fmt.Sprintf("%v.try_into().unwrap()", a.Value),
 			})
 
 		default:
@@ -484,7 +484,7 @@ func expected(f lib.Function, t lib.FuncTest) any {
 
 		return api.DoorRecord{
 			Door:  uint8(lookup(reply, "door").(int)),
-			Mode:  uint8(lookup(reply, "mode").(int)),
+			Mode:  fmt.Sprintf("%v.try_into().unwrap()", lookup(reply, "mode").(int)),
 			Delay: uint8(lookup(reply, "delay").(int)),
 		}
 	}
@@ -494,7 +494,7 @@ func expected(f lib.Function, t lib.FuncTest) any {
 
 		return api.DoorRecord{
 			Door:  uint8(lookup(reply, "door").(int)),
-			Mode:  uint8(lookup(reply, "mode").(int)),
+			Mode:  fmt.Sprintf("%v.try_into().unwrap()", lookup(reply, "mode").(int)),
 			Delay: uint8(lookup(reply, "delay").(int)),
 		}
 	}

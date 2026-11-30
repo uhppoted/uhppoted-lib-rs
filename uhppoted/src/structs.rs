@@ -2,6 +2,8 @@ use chrono::{NaiveDate, NaiveDateTime};
 use std::collections::HashMap;
 use std::net::{Ipv4Addr, SocketAddrV4};
 
+use crate::enums::DoorMode;
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct ControllerRecord {
     pub controller: u32,
@@ -59,7 +61,7 @@ pub struct Event {
 #[derive(Clone, Debug, PartialEq)]
 pub struct DoorRecord {
     pub door: u8,
-    pub mode: u8,
+    pub mode: DoorMode,
     pub delay: u8,
 }
 

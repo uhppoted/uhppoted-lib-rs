@@ -182,10 +182,30 @@ pub struct SetDoorArgs {
     pub door: u8,
 
     #[arg(long)]
-    pub mode: u8,
+    pub mode: DoorModeArg,
 
     #[arg(long)]
     pub delay: u8,
+}
+
+#[derive(Clone, Copy, Debug, clap::ValueEnum)]
+pub enum DoorModeArg {
+    #[value(name = "normally-open")]
+    NormallyOpen,
+    #[value(name = "normally-closed")]
+    NormallyClosed,
+    #[value(name = "controlled")]
+    Controlled,
+}
+
+impl From<DoorModeArg> for uhppoted::DoorMode {
+    fn from(arg: DoorModeArg) -> Self {
+        match arg {
+            DoorModeArg::NormallyOpen => Self::NormallyOpen,
+            DoorModeArg::NormallyClosed => Self::NormallyClosed,
+            DoorModeArg::Controlled => Self::Controlled,
+        }
+    }
 }
 
 #[derive(clap::Args, Debug)]
@@ -448,7 +468,7 @@ impl SetDoorArgs {
             self.controller.dest,
             self.controller.transport(),
             self.door,
-            self.mode,
+            self.mode.into(),
             self.delay,
         );
     }

@@ -13,6 +13,8 @@ use uhppoted::Alarms;
 use uhppoted::Doors;
 use uhppoted::Event;
 
+use uhppoted::DoorMode;
+
 use crate::stub;
 
 const TIMEOUT: Duration = Duration::from_millis(2500);

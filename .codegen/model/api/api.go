@@ -26,7 +26,7 @@ type ListenerRecord struct {
 
 type DoorRecord struct {
 	Door  uint8
-	Mode  uint8
+	Mode  string
 	Delay uint8
 }
 

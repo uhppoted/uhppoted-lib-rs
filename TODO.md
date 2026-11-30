@@ -39,10 +39,10 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
     - decode: invalid opcode unit tests
     - get-listener-address:port
 
+- [x] door mode enum
 - [ ] event types enum
 - [ ] event reasons enum
 - [ ] event directions enum
-- [ ] door mode enum
 - (?) move decode interface to decode.rs
 - (?) decode functions to codec.rs
 

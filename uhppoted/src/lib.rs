@@ -24,6 +24,9 @@ pub(crate) mod tcp;
 #[path = "structs.rs"]
 pub(crate) mod structs;
 
+#[path = "enums.rs"]
+pub(crate) mod enums;
+
 #[path = "controller.rs"]
 pub(crate) mod controller;
 
@@ -43,6 +46,8 @@ pub type CardRecord = structs::CardRecord;
 pub type Doors = structs::Doors;
 pub type Alarms = structs::Alarms;
 pub type Event = structs::Event;
+
+pub type DoorMode = enums::DoorMode;
 
 macro_rules! validate {
     ($controller:expr, $id: expr) => {
@@ -191,13 +196,14 @@ pub fn get_door<T: controller::ControllerRef>(
     let response = decode::get_door_response(&reply)?;
 
     validate!(response.controller, id);
+
     if response.door != door {
         return Err(error::ErrorKind::InvalidResponse.into());
     }
 
     Ok(DoorRecord {
         door: response.door,
-        mode: response.mode,
+        mode: response.mode.try_into()?,
         delay: response.delay,
     })
 }
@@ -206,23 +212,24 @@ pub fn set_door<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
     door: u8,
-    mode: u8,
+    mode: DoorMode,
     delay: u8,
     timeout: Duration,
 ) -> Result<DoorRecord> {
     let id = controller.id();
-    let request = encode::set_door_request(id, door, mode, delay)?;
+    let request = encode::set_door_request(id, door, mode.into(), delay)?;
     let reply = exec(cfg, controller, request, timeout)?;
     let response = decode::set_door_response(&reply)?;
 
     validate!(response.controller, id);
+
     if response.door != door {
         return Err(error::ErrorKind::InvalidResponse.into());
     }
 
     Ok(DoorRecord {
         door: response.door,
-        mode: response.mode,
+        mode: response.mode.try_into()?,
         delay: response.delay,
     })
 }

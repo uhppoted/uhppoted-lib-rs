@@ -151,7 +151,7 @@ pub fn set_door(
     dest: Option<SocketAddrV4>,
     transport: Option<Transport>,
     door: u8,
-    mode: u8,
+    mode: uhppoted::DoorMode,
     delay: u8,
 ) {
     let response = match resolve(controller, dest, transport) {

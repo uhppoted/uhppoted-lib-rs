@@ -25,7 +25,7 @@ var Responses = []types.Response{
 	lib.GetCardAtIndexResponse,
 	lib.PutCardResponse,
 	lib.DeleteCardResponse,
-	// lib.DeleteAllCardsResponse,
+	lib.DeleteAllCardsResponse,
 	// lib.GetEventResponse,
 	// lib.GetEventIndexResponse,
 	// lib.SetEventIndexResponse,

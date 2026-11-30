@@ -24,7 +24,7 @@ var API = []types.Function{
 	lib.GetCardAtIndex,
 	lib.PutCard,
 	lib.DeleteCard,
-	// lib.DeleteAllCards,
+	lib.DeleteAllCards,
 	// lib.GetEvent,
 	// lib.GetEventIndex,
 	// lib.SetEventIndex,

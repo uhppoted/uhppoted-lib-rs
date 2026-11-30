@@ -23,7 +23,7 @@ var Requests = []types.Request{
 	lib.GetCardAtIndexRequest,
 	lib.PutCardRequest,
 	lib.DeleteCardRequest,
-	// lib.DeleteAllCardsRequest,
+	lib.DeleteAllCardsRequest,
 	// lib.GetEventRequest,
 	// lib.GetEventIndexRequest,
 	// lib.SetEventIndexRequest,

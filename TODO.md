@@ -63,7 +63,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 - [x] get-card-at-index
 - [x] put-card
 - [x] delete-card
-- [ ] delete-all-cards
+- [x] delete-all-cards
 - [ ] get-event
 - [ ] get-event-index
 - [ ] set-event-index

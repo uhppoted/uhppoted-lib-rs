@@ -624,6 +624,10 @@ func expected(f lib.Function, t lib.FuncTest) any {
 		return lookup(t.Replies[0], "ok").(bool)
 	}
 
+	if f.Name == "delete all cards" {
+		return lookup(t.Replies[0], "ok").(bool)
+	}
+
 	panic(fmt.Sprintf(">>>> OOOPS: %v", f.Name))
 }
 

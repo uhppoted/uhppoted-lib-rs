@@ -496,6 +496,17 @@ pub fn delete_card<T: controller::ControllerRef>(
     Ok(response.ok)
 }
 
+pub fn delete_all_cards<T: controller::ControllerRef>(cfg: &Config, controller: T, timeout: Duration) -> Result<bool> {
+    let id = controller.id();
+    let request = encode::delete_cards_request(id)?;
+    let reply = exec(cfg, controller, request, timeout)?;
+    let response = decode::delete_all_cards_response(&reply)?;
+
+    validate!(response.controller, id);
+
+    Ok(response.ok)
+}
+
 fn exec<T: controller::ControllerRef>(cfg: &Config, controller: T, request: Msg, timeout: Duration) -> Result<Msg> {
     let dest = controller.dest();
     let transport = controller.transport();

@@ -10,14 +10,10 @@ use uhppoted::Transport;
 const TIMEOUT: Duration = Duration::from_millis(1250);
 
 fn resolve(id: u32, dest: Option<SocketAddrV4>, transport: Option<Transport>) -> Option<Controller> {
-    if let Some(addr) = dest {
-        if let Some(t) = transport.into() {
-            Some(Controller::new(id).with_address(addr).with_transport(t))
-        } else {
-            Some(Controller::new(id).with_address(addr))
-        }
-    } else {
-        None
+    match (dest, transport) {
+        (Some(addr), Some(t)) => Some(Controller::new(id).with_address(addr).with_transport(t)),
+        (Some(addr), None) => Some(Controller::new(id).with_address(addr)),
+        _ => None,
     }
 }
 
@@ -271,6 +267,8 @@ pub fn get_card_at_index(
     };
 }
 
+#[allow(non_snake_case)]
+#[allow(clippy::too_many_arguments)]
 pub fn put_card(
     cfg: uhppoted::Config,
     controller: u32,
@@ -280,7 +278,7 @@ pub fn put_card(
     start_date: NaiveDate,
     end_date: NaiveDate,
     doors: &str,
-    pin: Option<u32>,
+    PIN: Option<u32>,
     first_card: Option<String>,
 ) {
     let mut permissions = HashMap::from([(1, 0), (2, 0), (3, 0), (4, 0)]);
@@ -307,7 +305,7 @@ pub fn put_card(
         start_date,
         end_date,
         permissions,
-        PIN: pin,
+        PIN,
         first_card: firstcard,
     };
 
@@ -332,6 +330,23 @@ pub fn delete_card(
     let response = match resolve(controller, dest, transport) {
         Some(c) => uhppoted::delete_card(&cfg, c, card, TIMEOUT),
         None => uhppoted::delete_card(&cfg, controller, card, TIMEOUT),
+    };
+
+    match response {
+        Ok(reply) => println!("{:#?}\n", reply),
+        Err(e) => error(e),
+    };
+}
+
+pub fn delete_all_cards(
+    cfg: uhppoted::Config,
+    controller: u32,
+    dest: Option<SocketAddrV4>,
+    transport: Option<Transport>,
+) {
+    let response = match resolve(controller, dest, transport) {
+        Some(c) => uhppoted::delete_all_cards(&cfg, c, TIMEOUT),
+        None => uhppoted::delete_all_cards(&cfg, controller, TIMEOUT),
     };
 
     match response {

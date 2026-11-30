@@ -242,6 +242,7 @@ pub fn get_card_at_index_request(controller: u32, index: u32) -> Result<Msg> {
 }
 
 #[allow(non_snake_case)]
+#[allow(clippy::too_many_arguments)]
 pub fn put_card_request(
     controller: u32,
     card: u32,
@@ -281,6 +282,18 @@ pub fn delete_card_request(controller: u32, card: u32) -> Result<Msg> {
 
     pack_uint32(controller, &mut packet, 4)?;
     pack_uint32(card, &mut packet, 8)?;
+
+    Ok(packet)
+}
+
+pub fn delete_cards_request(controller: u32) -> Result<Msg> {
+    let mut packet = [0x00; 64];
+
+    packet[0] = 0x17;
+    packet[1] = 0x54;
+
+    pack_uint32(controller, &mut packet, 4)?;
+    pack_uint32(MAGIC, &mut packet, 8)?;
 
     Ok(packet)
 }

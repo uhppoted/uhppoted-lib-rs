@@ -432,6 +432,25 @@ impl codec::Decode for DeleteCardResponse {
     }
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct DeleteAllCardsResponse {
+    pub controller: u32,
+    pub ok: bool,
+}
+
+impl codec::Decode for DeleteAllCardsResponse {
+    fn decode(packet: &Msg) -> Result<DeleteAllCardsResponse> {
+        validate!(packet, 0x54);
+
+        let response = DeleteAllCardsResponse {
+            controller: unpack_uint32(packet, 4)?,
+            ok: unpack_bool(packet, 8)?,
+        };
+
+        Ok(response)
+    }
+}
+
 pub fn get_controller_response(packet: &Msg) -> Result<GetControllerResponse> {
     GetControllerResponse::decode(packet)
 }
@@ -495,6 +514,10 @@ pub fn put_card_response(packet: &Msg) -> Result<PutCardResponse> {
 
 pub fn delete_card_response(packet: &Msg) -> Result<DeleteCardResponse> {
     DeleteCardResponse::decode(packet)
+}
+
+pub fn delete_all_cards_response(packet: &Msg) -> Result<DeleteAllCardsResponse> {
+    DeleteAllCardsResponse::decode(packet)
 }
 
 #[macro_export]

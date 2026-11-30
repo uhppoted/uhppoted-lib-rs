@@ -78,6 +78,9 @@ pub enum Commands {
 
     #[command(name = "delete-card")]
     DeleteCard(DeleteCardArgs),
+
+    #[command(name = "delete-all-cards")]
+    DeleteAllCards(DeleteAllCardsArgs),
 }
 
 #[derive(clap::Args, Debug)]
@@ -106,27 +109,6 @@ impl ControllerArgs {
         }
     }
 }
-
-// #[derive(clap::Args, Debug, Clone, Copy)]
-// pub struct TransportArgs {
-//     #[arg(long, group = "transport")]
-//     pub tcp: bool,
-//
-//     #[arg(long, group = "transport")]
-//     pub udp: bool,
-// }
-//
-// impl From<TransportArgs> for Option<Transport> {
-//     fn from(args: TransportArgs) -> Self {
-//         if args.tcp {
-//             Some(Transport::Tcp)
-//         } else if args.udp {
-//             Some(Transport::Udp)
-//         } else {
-//             None
-//         }
-//     }
-// }
 
 #[derive(clap::Args, Debug)]
 pub struct FindControllerArgs {}
@@ -290,6 +272,12 @@ pub struct DeleteCardArgs {
     pub card: u32,
 }
 
+#[derive(clap::Args, Debug)]
+pub struct DeleteAllCardsArgs {
+    #[command(flatten)]
+    pub controller: ControllerArgs,
+}
+
 impl Commands {
     pub fn name(&self) -> &'static str {
         match self {
@@ -310,6 +298,7 @@ impl Commands {
             Commands::GetCardAtIndex { .. } => "get-card-at-index",
             Commands::PutCard { .. } => "put-card",
             Commands::DeleteCard { .. } => "delete-card",
+            Commands::DeleteAllCards { .. } => "delete-all-cards",
         }
     }
 
@@ -332,6 +321,7 @@ impl Commands {
             Commands::GetCardAtIndex(cmd) => cmd.handle(cfg),
             Commands::PutCard(cmd) => cmd.handle(cfg),
             Commands::DeleteCard(cmd) => cmd.handle(cfg),
+            Commands::DeleteAllCards(cmd) => cmd.handle(cfg),
         }
     }
 
@@ -353,6 +343,7 @@ impl Commands {
             "get-card-at-index",
             "put-card",
             "delete-card",
+            "delete-all-cardscards",
         ]
     }
 }
@@ -559,6 +550,17 @@ impl DeleteCardArgs {
             self.controller.dest,
             self.controller.transport(),
             self.card,
+        );
+    }
+}
+
+impl DeleteAllCardsArgs {
+    pub fn handle(&self, cfg: uhppoted::Config) {
+        commands::delete_all_cards(
+            cfg,
+            self.controller.controller,
+            self.controller.dest,
+            self.controller.transport(),
         );
     }
 }

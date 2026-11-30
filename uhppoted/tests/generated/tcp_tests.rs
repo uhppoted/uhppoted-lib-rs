@@ -396,6 +396,22 @@ fn delete_card() {
 }
 
 #[test]
+fn delete_all_cards() {
+    let stub = stub::tcp();
+
+    let expected = true;
+
+    let controller: u32 = 405419896;
+
+    let c = Controller::new(controller)
+        .with_address(DEST)
+        .with_transport(Transport::Tcp);
+    let result = uhppoted::delete_all_cards(&stub.cfg, c, TIMEOUT).unwrap();
+
+    assert_eq!(result, expected);
+}
+
+#[test]
 fn get_card_not_found() {
     let stub = stub::tcp();
     let controller: u32 = 405419896;

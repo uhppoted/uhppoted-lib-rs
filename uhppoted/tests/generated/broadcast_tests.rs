@@ -381,6 +381,19 @@ fn delete_card() {
 }
 
 #[test]
+fn delete_all_cards() {
+    let stub = stub::broadcast();
+
+    let expected = true;
+
+    let controller: u32 = 405419896;
+
+    let result = uhppoted::delete_all_cards(&stub.cfg, controller, TIMEOUT).unwrap();
+
+    assert_eq!(result, expected);
+}
+
+#[test]
 fn get_card_not_found() {
     let stub = stub::broadcast();
     let controller: u32 = 405419896;

@@ -9,6 +9,7 @@ use uhppoted::DoorRecord;
 use uhppoted::ListenerRecord;
 use uhppoted::StatusRecord;
 use uhppoted::CardRecord;
+use uhppoted::EventRecord;
 use uhppoted::Transport;
 
 use uhppoted::Alarms;
@@ -87,3 +88,38 @@ fn get_card_at_index_deleted() {
 
     assert!(err.to_string().contains("Card deleted"));
 }
+
+
+
+#[test]
+fn get_event_not_found() {
+    let stub = stub::udp();
+    let controller: u32 = 405419896;
+    let index: u32 = 24680;
+
+    let c = Controller::new(controller)
+        .with_address(DEST)
+        .with_transport(Transport::Udp);
+
+    let result = uhppoted::get_event(&stub.cfg, c, index, TIMEOUT);
+    let err = result.as_ref().unwrap_err();
+
+    assert!(err.to_string().contains("Event not found"));
+}
+
+#[test]
+fn get_event_overwritten() {
+    let stub = stub::udp();
+    let controller: u32 = 405419896;
+    let event_index: u32 = 98765;
+
+    let c = Controller::new(controller)
+        .with_address(DEST)
+        .with_transport(Transport::Udp);
+
+    let result = uhppoted::get_event(&stub.cfg, c, event_index, TIMEOUT);
+    let err = result.as_ref().unwrap_err();
+
+    assert!(err.to_string().contains("Event overwritten"));
+}
+

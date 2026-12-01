@@ -6,6 +6,7 @@ use std::time::Duration;
 use uhppoted::CardRecord;
 use uhppoted::ControllerRecord;
 use uhppoted::DoorRecord;
+use uhppoted::EventRecord;
 use uhppoted::ListenerRecord;
 use uhppoted::StatusRecord;
 
@@ -396,6 +397,29 @@ fn delete_all_cards() {
 }
 
 #[test]
+fn get_event() {
+    let stub = stub::broadcast();
+
+    let expected = EventRecord {
+        index: 13579,
+        event: 2,
+        timestamp: Some(NaiveDateTime::parse_from_str("2025-11-17 12:34:56", "%Y-%m-%d %H:%M:%S").unwrap()),
+        door: 4,
+        direction: 2,
+        card: 10058400,
+        access_granted: true,
+        reason: 21,
+    };
+
+    let controller: u32 = 405419896;
+    let event_index: u32 = 13579;
+
+    let result = uhppoted::get_event(&stub.cfg, controller, event_index, TIMEOUT).unwrap();
+
+    assert_eq!(result, expected);
+}
+
+#[test]
 fn get_card_not_found() {
     let stub = stub::broadcast();
     let controller: u32 = 405419896;
@@ -429,4 +453,28 @@ fn get_card_at_index_deleted() {
     let err = result.as_ref().unwrap_err();
 
     assert!(err.to_string().contains("Card deleted"));
+}
+
+#[test]
+fn get_event_not_found() {
+    let stub = stub::broadcast();
+    let controller: u32 = 405419896;
+    let index: u32 = 24680;
+
+    let result = uhppoted::get_event(&stub.cfg, controller, index, TIMEOUT);
+    let err = result.as_ref().unwrap_err();
+
+    assert!(err.to_string().contains("Event not found"));
+}
+
+#[test]
+fn get_event_overwritten() {
+    let stub = stub::broadcast();
+    let controller: u32 = 405419896;
+    let event_index: u32 = 98765;
+
+    let result = uhppoted::get_event(&stub.cfg, controller, event_index, TIMEOUT);
+    let err = result.as_ref().unwrap_err();
+
+    assert!(err.to_string().contains("Event overwritten"));
 }

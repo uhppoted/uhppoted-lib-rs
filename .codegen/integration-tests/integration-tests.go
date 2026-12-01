@@ -94,7 +94,7 @@ func IntegrationTests() {
 	{
 		exclude := excludes{
 			functions: []lib.Function{},
-			tests:     []string{"get-card-not-found", "get-card-at-index-not-found", "get-card-at-index-deleted"},
+			tests:     []string{"get-card-not-found", "get-card-at-index-not-found", "get-card-at-index-deleted", "get-event-not-found", "get-event-overwritten"},
 		}
 
 		tests := transmogrify(model.API, exclude)
@@ -115,7 +115,7 @@ func IntegrationTests() {
 	{
 		exclude := excludes{
 			functions: []lib.Function{model.FindControllers},
-			tests:     []string{"get-card-not-found", "get-card-at-index-not-found", "get-card-at-index-deleted"},
+			tests:     []string{"get-card-not-found", "get-card-at-index-not-found", "get-card-at-index-deleted", "get-event-not-found", "get-event-overwritten"},
 		}
 
 		tests := transmogrify(model.API, exclude)
@@ -136,7 +136,7 @@ func IntegrationTests() {
 	{
 		exclude := excludes{
 			functions: []lib.Function{model.FindControllers},
-			tests:     []string{"get-card-not-found", "get-card-at-index-not-found", "get-card-at-index-deleted"},
+			tests:     []string{"get-card-not-found", "get-card-at-index-not-found", "get-card-at-index-deleted", "get-event-not-found", "get-event-overwritten"},
 		}
 
 		tests := transmogrify(model.API, exclude)
@@ -626,6 +626,21 @@ func expected(f lib.Function, t lib.FuncTest) any {
 
 	if f.Name == "delete all cards" {
 		return lookup(t.Replies[0], "ok").(bool)
+	}
+
+	if f.Name == "get event" {
+		reply := t.Replies[0]
+
+		return api.EventRecord{
+			Index:         uint32(lookup(reply, "index").(int)),
+			Event:         uint8(lookup(reply, "event type").(int)),
+			Timestamp:     api.ParseOptionalDateTime((lookup(reply, "timestamp").(string))),
+			Door:          uint8(lookup(reply, "door").(int)),
+			Direction:     uint8(lookup(reply, "direction").(int)),
+			Card:          uint32(lookup(reply, "card").(int)),
+			AccessGranted: lookup(reply, "access granted").(bool),
+			Reason:        uint8(lookup(reply, "reason").(int)),
+		}
 	}
 
 	panic(fmt.Sprintf(">>>> OOOPS: %v", f.Name))

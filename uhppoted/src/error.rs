@@ -19,6 +19,8 @@ pub enum ErrorKind {
     InvalidResponse,
     CardNotFound,
     CardDeleted,
+    EventNotFound,
+    EventOverwritten,
     IO,
     Other,
 }
@@ -75,6 +77,8 @@ impl ErrorKind {
             InvalidResponse => "Invalid response from controller",
             CardNotFound => "Card not found",
             CardDeleted => "Card deleted",
+            EventNotFound => "Event not found",
+            EventOverwritten => "Event overwritten",
             IO => "I/O",
             Other => "Other",
         }

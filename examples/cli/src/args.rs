@@ -81,6 +81,9 @@ pub enum Commands {
 
     #[command(name = "delete-all-cards")]
     DeleteAllCards(DeleteAllCardsArgs),
+
+    #[command(name = "get-event")]
+    GetEvent(GetEventArgs),
 }
 
 #[derive(clap::Args, Debug)]
@@ -298,6 +301,15 @@ pub struct DeleteAllCardsArgs {
     pub controller: ControllerArgs,
 }
 
+#[derive(clap::Args, Debug)]
+pub struct GetEventArgs {
+    #[command(flatten)]
+    pub controller: ControllerArgs,
+
+    #[arg(long)]
+    pub index: u32,
+}
+
 impl Commands {
     pub fn name(&self) -> &'static str {
         match self {
@@ -319,6 +331,7 @@ impl Commands {
             Commands::PutCard { .. } => "put-card",
             Commands::DeleteCard { .. } => "delete-card",
             Commands::DeleteAllCards { .. } => "delete-all-cards",
+            Commands::GetEvent { .. } => "get-event",
         }
     }
 
@@ -342,6 +355,7 @@ impl Commands {
             Commands::PutCard(cmd) => cmd.handle(cfg),
             Commands::DeleteCard(cmd) => cmd.handle(cfg),
             Commands::DeleteAllCards(cmd) => cmd.handle(cfg),
+            Commands::GetEvent(cmd) => cmd.handle(cfg),
         }
     }
 
@@ -364,6 +378,7 @@ impl Commands {
             "put-card",
             "delete-card",
             "delete-all-cardscards",
+            "get-event",
         ]
     }
 }
@@ -581,6 +596,18 @@ impl DeleteAllCardsArgs {
             self.controller.controller,
             self.controller.dest,
             self.controller.transport(),
+        );
+    }
+}
+
+impl GetEventArgs {
+    pub fn handle(&self, cfg: uhppoted::Config) {
+        commands::get_event(
+            cfg,
+            self.controller.controller,
+            self.controller.dest,
+            self.controller.transport(),
+            self.index,
         );
     }
 }

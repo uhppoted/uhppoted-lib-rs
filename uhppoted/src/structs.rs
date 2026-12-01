@@ -85,3 +85,15 @@ impl CardRecord {
         self.first_card.get(&door).copied().unwrap_or(false)
     }
 }
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct EventRecord {
+    pub index: u32,
+    pub event: u8,
+    pub timestamp: Option<NaiveDateTime>,
+    pub door: u8,
+    pub direction: u8,
+    pub card: u32,
+    pub access_granted: bool,
+    pub reason: u8,
+}

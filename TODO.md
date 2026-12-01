@@ -40,9 +40,9 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
     - get-listener-address:port
 
 - [x] door mode enum
-- [ ] event types enum
-- [ ] event reasons enum
-- [ ] event directions enum
+- [ ] event type enum
+- [ ] event reason enum
+- [ ] event direction enum
 - (?) move decode interface to decode.rs
 - (?) decode functions to codec.rs
 
@@ -64,7 +64,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 - [x] put-card
 - [x] delete-card
 - [x] delete-all-cards
-- [ ] get-event
+- [x] get-event
 - [ ] get-event-index
 - [ ] set-event-index
 - [ ] record-special-events

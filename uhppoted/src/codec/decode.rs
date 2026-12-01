@@ -451,6 +451,39 @@ impl codec::Decode for DeleteAllCardsResponse {
     }
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct GetEventResponse {
+    pub controller: u32,
+    pub index: u32,
+    pub event_type: u8,
+    pub access_granted: bool,
+    pub door: u8,
+    pub direction: u8,
+    pub card: u32,
+    pub timestamp: Option<NaiveDateTime>,
+    pub reason: u8,
+}
+
+impl codec::Decode for GetEventResponse {
+    fn decode(packet: &Msg) -> Result<GetEventResponse> {
+        validate!(packet, 0xb0);
+
+        let response = GetEventResponse {
+            controller: unpack_uint32(packet, 4)?,
+            index: unpack_uint32(packet, 8)?,
+            event_type: unpack_uint8(packet, 12)?,
+            access_granted: unpack_bool(packet, 13)?,
+            door: unpack_uint8(packet, 14)?,
+            direction: unpack_uint8(packet, 15)?,
+            card: unpack_uint32(packet, 16)?,
+            timestamp: unpack_optional_datetime(packet, 20)?,
+            reason: unpack_uint8(packet, 27)?,
+        };
+
+        Ok(response)
+    }
+}
+
 pub fn get_controller_response(packet: &Msg) -> Result<GetControllerResponse> {
     GetControllerResponse::decode(packet)
 }
@@ -518,6 +551,10 @@ pub fn delete_card_response(packet: &Msg) -> Result<DeleteCardResponse> {
 
 pub fn delete_all_cards_response(packet: &Msg) -> Result<DeleteAllCardsResponse> {
     DeleteAllCardsResponse::decode(packet)
+}
+
+pub fn get_event_response(packet: &Msg) -> Result<GetEventResponse> {
+    GetEventResponse::decode(packet)
 }
 
 #[macro_export]

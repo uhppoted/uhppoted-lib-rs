@@ -355,6 +355,24 @@ pub fn delete_all_cards(
     };
 }
 
+pub fn get_event(
+    cfg: uhppoted::Config,
+    controller: u32,
+    dest: Option<SocketAddrV4>,
+    transport: Option<Transport>,
+    index: u32,
+) {
+    let response = match resolve(controller, dest, transport) {
+        Some(c) => uhppoted::get_event(&cfg, c, index, TIMEOUT),
+        None => uhppoted::get_event(&cfg, controller, index, TIMEOUT),
+    };
+
+    match response {
+        Ok(reply) => println!("{:#?}\n", reply),
+        Err(e) => error(e),
+    };
+}
+
 fn error(e: uhppoted::error::Error) {
     println!();
     println!("   *** ERROR: {e}");

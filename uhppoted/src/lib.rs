@@ -42,6 +42,7 @@ pub type ListenerRecord = structs::ListenerRecord;
 pub type StatusRecord = structs::StatusRecord;
 pub type DoorRecord = structs::DoorRecord;
 pub type CardRecord = structs::CardRecord;
+pub type EventRecord = structs::EventRecord;
 
 pub type Doors = structs::Doors;
 pub type Alarms = structs::Alarms;
@@ -512,6 +513,43 @@ pub fn delete_all_cards<T: controller::ControllerRef>(cfg: &Config, controller: 
     validate!(response.controller, id);
 
     Ok(response.ok)
+}
+
+pub fn get_event<T: controller::ControllerRef>(
+    cfg: &Config,
+    controller: T,
+    index: u32,
+    timeout: Duration,
+) -> Result<EventRecord> {
+    let id = controller.id();
+    let request = encode::get_event_request(id, index)?;
+    let reply = exec(cfg, controller, request, timeout)?;
+    let response = decode::get_event_response(&reply)?;
+
+    validate!(response.controller, id);
+
+    if response.event_type == 0 {
+        return Err(error::ErrorKind::EventNotFound.into());
+    }
+
+    if response.event_type == 0xff {
+        return Err(error::ErrorKind::EventOverwritten.into());
+    }
+
+    if response.index != index {
+        return Err(error::ErrorKind::InvalidResponse.into());
+    }
+
+    Ok(EventRecord {
+        index: response.index,
+        event: response.event_type,
+        timestamp: response.timestamp,
+        door: response.door,
+        direction: response.direction,
+        card: response.card,
+        access_granted: response.access_granted,
+        reason: response.reason,
+    })
 }
 
 fn exec<T: controller::ControllerRef>(cfg: &Config, controller: T, request: Msg, timeout: Duration) -> Result<Msg> {

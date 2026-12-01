@@ -22,6 +22,7 @@ END_DATE ?= 2026-12-31
 DOORS ?= 1,2,4:29
 PIN ?= 7531
 FIRSTCARD ?= 1,3
+EVENT_INDEX ?= 13
 
 clean:
 	cargo clean
@@ -132,3 +133,6 @@ delete-card: build
 
 delete-all-cards: build
 	$(CLI) delete-all-cards --controller $(CONTROLLER)
+
+get-event: build
+	$(CLI) get-event --controller $(CONTROLLER) --index $(EVENT_INDEX)

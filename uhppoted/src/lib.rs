@@ -291,13 +291,13 @@ pub fn get_status<T: controller::ControllerRef>(
     let event = if response.event_index > 0 {
         Some(Event {
             index: response.event_index,
-            event_type: response.event_type,
+            event: response.event_type.into(),
             access_granted: response.event_access_granted,
             door: response.event_door,
-            direction: response.event_direction,
+            direction: response.event_direction.into(),
             card: response.event_card,
             timestamp: response.event_timestamp,
-            reason: response.event_reason,
+            reason: response.event_reason.into(),
         })
     } else {
         None
@@ -520,7 +520,7 @@ pub fn get_event<T: controller::ControllerRef>(
     controller: T,
     index: u32,
     timeout: Duration,
-) -> Result<EventRecord> {
+) -> Result<Event> {
     let id = controller.id();
     let request = encode::get_event_request(id, index)?;
     let reply = exec(cfg, controller, request, timeout)?;
@@ -540,15 +540,15 @@ pub fn get_event<T: controller::ControllerRef>(
         return Err(error::ErrorKind::InvalidResponse.into());
     }
 
-    Ok(EventRecord {
+    Ok(Event {
         index: response.index,
-        event: response.event_type,
+        event: response.event_type.into(),
         timestamp: response.timestamp,
         door: response.door,
-        direction: response.direction,
+        direction: response.direction.into(),
         card: response.card,
         access_granted: response.access_granted,
-        reason: response.reason,
+        reason: response.reason.into(),
     })
 }
 

@@ -9,7 +9,6 @@ use uhppoted::DoorRecord;
 use uhppoted::ListenerRecord;
 use uhppoted::StatusRecord;
 use uhppoted::CardRecord;
-use uhppoted::EventRecord;
 use uhppoted::Transport;
 
 use uhppoted::Alarms;

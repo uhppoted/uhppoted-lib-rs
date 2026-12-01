@@ -7,7 +7,6 @@ use uhppoted::CardRecord;
 use uhppoted::Controller;
 use uhppoted::ControllerRecord;
 use uhppoted::DoorRecord;
-use uhppoted::EventRecord;
 use uhppoted::ListenerRecord;
 use uhppoted::StatusRecord;
 use uhppoted::Transport;
@@ -239,13 +238,13 @@ fn get_status() {
 
         event: Some(Event {
             index: 78,
-            event_type: 2,
-            access_granted: true,
-            door: 3,
-            direction: 1,
-            card: 8165537,
+            event: 2.into(),
             timestamp: Some(NaiveDateTime::parse_from_str("2022-08-23 09:47:06", "%Y-%m-%d %H:%M:%S").unwrap()),
-            reason: 44,
+            door: 3,
+            direction: 1.into(),
+            card: 8165537,
+            access_granted: true,
+            reason: 44.into(),
         }),
     };
 
@@ -418,15 +417,15 @@ fn delete_all_cards() {
 fn get_event() {
     let stub = stub::udp();
 
-    let expected = EventRecord {
+    let expected = Event {
         index: 13579,
-        event: 2,
+        event: 2.into(),
         timestamp: Some(NaiveDateTime::parse_from_str("2025-11-17 12:34:56", "%Y-%m-%d %H:%M:%S").unwrap()),
         door: 4,
-        direction: 2,
+        direction: 2.into(),
         card: 10058400,
         access_granted: true,
-        reason: 21,
+        reason: 21.into(),
     };
 
     let controller: u32 = 405419896;

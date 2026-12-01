@@ -2,7 +2,7 @@ use chrono::{NaiveDate, NaiveDateTime};
 use std::collections::HashMap;
 use std::net::{Ipv4Addr, SocketAddrV4};
 
-use crate::enums::DoorMode;
+use crate::enums::{Direction, DoorMode, EventType, Reason};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct ControllerRecord {
@@ -49,13 +49,13 @@ pub struct Alarms {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Event {
     pub index: u32,
-    pub event_type: u8,
-    pub access_granted: bool,
-    pub door: u8,
-    pub direction: u8,
-    pub card: u32,
+    pub event: EventType,
     pub timestamp: Option<NaiveDateTime>,
-    pub reason: u8,
+    pub door: u8,
+    pub direction: Direction,
+    pub card: u32,
+    pub access_granted: bool,
+    pub reason: Reason,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -88,12 +88,13 @@ impl CardRecord {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct EventRecord {
+    pub controller: u32,
     pub index: u32,
-    pub event: u8,
+    pub event: EventType,
     pub timestamp: Option<NaiveDateTime>,
     pub door: u8,
-    pub direction: u8,
+    pub direction: Direction,
     pub card: u32,
     pub access_granted: bool,
-    pub reason: u8,
+    pub reason: Reason,
 }

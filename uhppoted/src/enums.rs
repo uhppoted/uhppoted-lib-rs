@@ -30,3 +30,116 @@ impl TryFrom<u8> for DoorMode {
         }
     }
 }
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum EventType {
+    Unknown,
+    Swipe,
+    Door,
+    Alarm,
+}
+
+impl From<u8> for EventType {
+    fn from(value: u8) -> EventType {
+        match value {
+            1 => Self::Swipe,
+            2 => Self::Door,
+            3 => Self::Alarm,
+            _ => Self::Unknown,
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Direction {
+    Unknown,
+    In,
+    Out,
+}
+
+impl From<u8> for Direction {
+    fn from(value: u8) -> Direction {
+        match value {
+            1 => Self::In,
+            2 => Self::Out,
+            _ => Self::Unknown,
+        }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Reason {
+    Unknown,
+    SwipeOk,
+    DeniedPCControl,
+    DeniedNotAllowed,
+    DeniedIncorrectPIN,
+    DeniedAntiPassback,
+    DeniedMoreCards,
+    DeniedFirstCardRequired,
+    DeniedDoorNormallyClosed,
+    DeniedDoorInterLock,
+    DeniedTimeProfile,
+    DeniedInvalidTimezone,
+    DeniedInvalid,
+    PushButtonOk,
+    DoorOpen,
+    DoorClosed,
+    SupervisorOverride,
+    ControllerPowerOn,
+    ControllerReset,
+    PushButtonDisabled,
+    PushButtonLockForced,
+    PushButtonOffline,
+    PushButtonDoorInterLock,
+    Threat,
+    OpenTooLong,
+    ForcedOpen,
+    Fire,
+    ForcedClose,
+    TheftPrevention,
+    Zone24x7,
+    EmergencyCall,
+    RemoteOpenDoor,
+    RemoteOpenDoorUSB,
+}
+
+impl From<u8> for Reason {
+    fn from(value: u8) -> Reason {
+        match value {
+            0x01 => Self::SwipeOk,
+            0x05 => Self::DeniedPCControl,
+            0x06 => Self::DeniedNotAllowed,
+            0x07 => Self::DeniedIncorrectPIN,
+            0x08 => Self::DeniedAntiPassback,
+            0x09 => Self::DeniedMoreCards,
+            0x0A => Self::DeniedFirstCardRequired,
+            0x0B => Self::DeniedDoorNormallyClosed,
+            0x0C => Self::DeniedDoorInterLock,
+            0x0D => Self::DeniedTimeProfile,
+            0x0F => Self::DeniedInvalidTimezone,
+            0x12 => Self::DeniedInvalid,
+            0x14 => Self::PushButtonOk,
+            0x17 => Self::DoorOpen,
+            0x18 => Self::DoorClosed,
+            0x19 => Self::SupervisorOverride,
+            0x1C => Self::ControllerPowerOn,
+            0x1D => Self::ControllerReset,
+            0x1E => Self::PushButtonDisabled,
+            0x1F => Self::PushButtonLockForced,
+            0x20 => Self::PushButtonOffline,
+            0x21 => Self::PushButtonDoorInterLock,
+            0x22 => Self::Threat,
+            0x25 => Self::OpenTooLong,
+            0x26 => Self::ForcedOpen,
+            0x27 => Self::Fire,
+            0x28 => Self::ForcedClose,
+            0x29 => Self::TheftPrevention,
+            0x2A => Self::Zone24x7,
+            0x2B => Self::EmergencyCall,
+            0x2C => Self::RemoteOpenDoor,
+            0x2D => Self::RemoteOpenDoorUSB,
+            _ => Self::Unknown,
+        }
+    }
+}

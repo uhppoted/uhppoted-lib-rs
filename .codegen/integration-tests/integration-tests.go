@@ -631,9 +631,9 @@ func expected(f lib.Function, t lib.FuncTest) any {
 	if f.Name == "get event" {
 		reply := t.Replies[0]
 
-		return api.EventRecord{
+		return api.Event{
 			Index:         uint32(lookup(reply, "index").(int)),
-			Event:         uint8(lookup(reply, "event type").(int)),
+			EventType:     uint8(lookup(reply, "event type").(int)),
 			Timestamp:     api.ParseOptionalDateTime((lookup(reply, "timestamp").(string))),
 			Door:          uint8(lookup(reply, "door").(int)),
 			Direction:     uint8(lookup(reply, "direction").(int)),

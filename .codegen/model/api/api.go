@@ -72,6 +72,7 @@ type Event struct {
 }
 
 type EventRecord struct {
+	Controller    uint32
 	Index         uint32
 	Event         uint8
 	Timestamp     time.Time
@@ -197,13 +198,13 @@ func (v StatusRecord) String() string {
 	} else {
 		fmt.Fprintf(&b, "        event: Some(Event {\n")
 		fmt.Fprintf(&b, "            index: %v,\n", v.Event.Index)
-		fmt.Fprintf(&b, "            event_type: %v,\n", v.Event.EventType)
-		fmt.Fprintf(&b, "            access_granted: %v,\n", v.Event.AccessGranted)
-		fmt.Fprintf(&b, "            door: %v,\n", v.Event.Door)
-		fmt.Fprintf(&b, "            direction: %v,\n", v.Event.Direction)
-		fmt.Fprintf(&b, "            card: %v,\n", v.Event.Card)
+		fmt.Fprintf(&b, "            event: %v.into(),\n", v.Event.EventType)
 		fmt.Fprintf(&b, "            timestamp: Some(NaiveDateTime::parse_from_str(\"%v\", \"%%Y-%%m-%%d %%H:%%M:%%S\").unwrap()),\n", v.Event.Timestamp.Format("2006-01-02 15:04:05"))
-		fmt.Fprintf(&b, "            reason: %v,\n", v.Event.Reason)
+		fmt.Fprintf(&b, "            door: %v,\n", v.Event.Door)
+		fmt.Fprintf(&b, "            direction: %v.into(),\n", v.Event.Direction)
+		fmt.Fprintf(&b, "            card: %v,\n", v.Event.Card)
+		fmt.Fprintf(&b, "            access_granted: %v,\n", v.Event.AccessGranted)
+		fmt.Fprintf(&b, "            reason: %v.into(),\n", v.Event.Reason)
 		fmt.Fprintf(&b, "        }),\n")
 	}
 	fmt.Fprintf(&b, "    }")
@@ -211,20 +212,20 @@ func (v StatusRecord) String() string {
 	return b.String()
 }
 
-func (v EventRecord) String() string {
+func (v Event) String() string {
 	var b strings.Builder
 
 	timestamp := fmt.Sprintf("Some(NaiveDateTime::parse_from_str(\"%v\", \"%%Y-%%m-%%d %%H:%%M:%%S\").unwrap())", v.Timestamp.Format("2006-01-02 15:04:05"))
 
-	fmt.Fprintf(&b, "%s {\n", "EventRecord")
+	fmt.Fprintf(&b, "%s {\n", "Event")
 	fmt.Fprintf(&b, "        index: %v,\n", v.Index)
-	fmt.Fprintf(&b, "        event: %v,\n", v.Event)
+	fmt.Fprintf(&b, "        event: %v.into(),\n", v.EventType)
 	fmt.Fprintf(&b, "        timestamp: %v,\n", timestamp)
 	fmt.Fprintf(&b, "        door: %v,\n", v.Door)
-	fmt.Fprintf(&b, "        direction: %v,\n", v.Direction)
+	fmt.Fprintf(&b, "        direction: %v.into(),\n", v.Direction)
 	fmt.Fprintf(&b, "        card: %v,\n", v.Card)
 	fmt.Fprintf(&b, "        access_granted: %v,\n", v.AccessGranted)
-	fmt.Fprintf(&b, "        reason: %v,\n", v.Reason)
+	fmt.Fprintf(&b, "        reason: %v.into(),\n", v.Reason)
 	fmt.Fprintf(&b, "    }")
 
 	return b.String()

@@ -17,7 +17,10 @@ import (
 )
 
 //go:embed templates/decode_tests.rs
-var unitTests string
+var templateDecodeTests string
+
+//go:embed templates/invalid_SOM_tests.rs
+var templateInvalidSOMTests string
 
 type test struct {
 	Name        string
@@ -27,6 +30,8 @@ type test struct {
 	Expected    []val
 	Packet      []string
 	Annotations []string
+
+	InvalidSOM []string
 }
 
 type val struct {
@@ -36,24 +41,44 @@ type val struct {
 }
 
 func UnitTests() {
-	log.Println("generating decode unit tests")
-
-	tests := transmogrify(model.Responses)
-
 	if err := os.MkdirAll(".generated/codec", 0750); err != nil {
 		log.Fatal(err)
 	}
 
-	const file = ".generated/codec/decode_tests.rs"
+	// .. decode_tests.rs
+	{
+		log.Println("generating decode unit tests")
 
-	if f, err := os.Create(file); err != nil {
-		log.Fatalf("%v", err)
-	} else {
-		defer f.Close()
+		tests := transmogrify(model.Responses)
+		file := ".generated/codec/decode_tests.rs"
 
-		decodeTests(f, tests)
+		if f, err := os.Create(file); err != nil {
+			log.Fatalf("%v", err)
+		} else {
+			defer f.Close()
 
-		log.Printf("generated %s", file)
+			decodeTests(f, tests)
+
+			log.Printf("generated %s", file)
+		}
+	}
+
+	// .. invalid_SOM__tests.rs
+	{
+		log.Println("generating invalid SOM unit tests")
+
+		tests := transmogrify(model.Responses)
+		file := ".generated/codec/invalid_SOM_tests.rs"
+
+		if f, err := os.Create(file); err != nil {
+			log.Fatalf("%v", err)
+		} else {
+			defer f.Close()
+
+			invalidSOMTests(f, tests)
+
+			log.Printf("generated %s", file)
+		}
 	}
 }
 
@@ -64,7 +89,20 @@ func decodeTests(f *os.File, tests []test) {
 		Tests: tests,
 	}
 
-	tmpl := template.Must(template.New("decode-tests").Funcs(codegen.Functions).Parse(unitTests))
+	tmpl := template.Must(template.New("decode-tests").Funcs(codegen.Functions).Parse(templateDecodeTests))
+	if err := tmpl.Execute(f, data); err != nil {
+		log.Fatalf("%v", err)
+	}
+}
+
+func invalidSOMTests(f *os.File, tests []test) {
+	var data = struct {
+		Tests []test
+	}{
+		Tests: tests,
+	}
+
+	tmpl := template.Must(template.New("invalid-SOM-tests").Funcs(codegen.Functions).Parse(templateInvalidSOMTests))
 	if err := tmpl.Execute(f, data); err != nil {
 		log.Fatalf("%v", err)
 	}
@@ -95,6 +133,8 @@ func transmogrify(responses []lib.Response) []test {
 				Struct:      record,
 				Expected:    values(t),
 				Annotations: annotations,
+
+				InvalidSOM: packet(append([]byte{0x13}, t.Response[1:]...)),
 			})
 		}
 	}

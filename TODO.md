@@ -39,10 +39,10 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
     - [ ] listen
 
 - [ ] codegen
-    - replace args.comma with 'join'
-    - decode: invalid SOM unit tests
-    - decode: invalid opcode unit tests
-    - get-listener-address:port
+    - [x] decode: invalid SOM unit tests
+    - [ ] decode: invalid opcode unit tests
+    - [ ] get-listener-address:port
+    - [ ] replace args.comma with 'join'
 
 - (?) move decode interface to decode.rs
 - (?) decode functions to codec.rs

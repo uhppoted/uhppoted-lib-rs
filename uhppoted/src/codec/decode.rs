@@ -727,4 +727,5 @@ mod generated_tests {
     use super::*;
 
     include!("generated/decode_tests.rs");
+    include!("generated/invalid_SOM_tests.rs");
 }

@@ -36,6 +36,7 @@ generate: build
 	rustfmt .generated/integration-tests/*
 	cp .generated/codec/encode_tests.rs                ../uhppoted/src/codec/generated/encode_tests.rs
 	cp .generated/codec/decode_tests.rs                ../uhppoted/src/codec/generated/decode_tests.rs
+	cp .generated/codec/invalid_SOM_tests.rs           ../uhppoted/src/codec/generated/invalid_SOM_tests.rs
 	cp .generated/integration-tests/messages.rs        ../uhppoted/tests/generated/messages.rs
 	cp .generated/integration-tests/broadcast_tests.rs ../uhppoted/tests/generated/broadcast_tests.rs
 	cp .generated/integration-tests/udp_tests.rs       ../uhppoted/tests/generated/udp_tests.rs

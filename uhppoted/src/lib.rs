@@ -552,6 +552,17 @@ pub fn get_event<T: controller::ControllerRef>(
     })
 }
 
+pub fn get_event_index<T: controller::ControllerRef>(cfg: &Config, controller: T, timeout: Duration) -> Result<u32> {
+    let id = controller.id();
+    let request = encode::get_event_index_request(id)?;
+    let reply = exec(cfg, controller, request, timeout)?;
+    let response = decode::get_event_index_response(&reply)?;
+
+    validate!(response.controller, id);
+
+    Ok(response.index)
+}
+
 fn exec<T: controller::ControllerRef>(cfg: &Config, controller: T, request: Msg, timeout: Duration) -> Result<Msg> {
     let dest = controller.dest();
     let transport = controller.transport();

@@ -27,7 +27,7 @@ var Responses = []types.Response{
 	lib.DeleteCardResponse,
 	lib.DeleteAllCardsResponse,
 	lib.GetEventResponse,
-	// lib.GetEventIndexResponse,
+	lib.GetEventIndexResponse,
 	// lib.SetEventIndexResponse,
 	// lib.RecordSpecialEventsResponse,
 	// lib.GetTimeProfileResponse,

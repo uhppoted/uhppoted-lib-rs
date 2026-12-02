@@ -440,6 +440,22 @@ fn get_event() {
 }
 
 #[test]
+fn get_event_index() {
+    let stub = stub::udp();
+
+    let expected = 13579;
+
+    let controller: u32 = 405419896;
+
+    let c = Controller::new(controller)
+        .with_address(DEST)
+        .with_transport(Transport::Udp);
+    let result = uhppoted::get_event_index(&stub.cfg, c, TIMEOUT).unwrap();
+
+    assert_eq!(result, expected);
+}
+
+#[test]
 fn get_card_not_found() {
     let stub = stub::udp();
     let controller: u32 = 405419896;

@@ -84,6 +84,9 @@ pub enum Commands {
 
     #[command(name = "get-event")]
     GetEvent(GetEventArgs),
+
+    #[command(name = "get-event-index")]
+    GetEventIndex(GetEventIndexArgs),
 }
 
 #[derive(clap::Args, Debug)]
@@ -310,6 +313,12 @@ pub struct GetEventArgs {
     pub index: u32,
 }
 
+#[derive(clap::Args, Debug)]
+pub struct GetEventIndexArgs {
+    #[command(flatten)]
+    pub controller: ControllerArgs,
+}
+
 impl Commands {
     pub fn name(&self) -> &'static str {
         match self {
@@ -332,6 +341,7 @@ impl Commands {
             Commands::DeleteCard { .. } => "delete-card",
             Commands::DeleteAllCards { .. } => "delete-all-cards",
             Commands::GetEvent { .. } => "get-event",
+            Commands::GetEventIndex { .. } => "get-event-index",
         }
     }
 
@@ -356,6 +366,7 @@ impl Commands {
             Commands::DeleteCard(cmd) => cmd.handle(cfg),
             Commands::DeleteAllCards(cmd) => cmd.handle(cfg),
             Commands::GetEvent(cmd) => cmd.handle(cfg),
+            Commands::GetEventIndex(cmd) => cmd.handle(cfg),
         }
     }
 
@@ -379,6 +390,7 @@ impl Commands {
             "delete-card",
             "delete-all-cardscards",
             "get-event",
+            "get-event-index",
         ]
     }
 }
@@ -608,6 +620,17 @@ impl GetEventArgs {
             self.controller.dest,
             self.controller.transport(),
             self.index,
+        );
+    }
+}
+
+impl GetEventIndexArgs {
+    pub fn handle(&self, cfg: uhppoted::Config) {
+        commands::get_event_index(
+            cfg,
+            self.controller.controller,
+            self.controller.dest,
+            self.controller.transport(),
         );
     }
 }

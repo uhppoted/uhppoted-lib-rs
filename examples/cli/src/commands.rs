@@ -373,6 +373,23 @@ pub fn get_event(
     };
 }
 
+pub fn get_event_index(
+    cfg: uhppoted::Config,
+    controller: u32,
+    dest: Option<SocketAddrV4>,
+    transport: Option<Transport>,
+) {
+    let response = match resolve(controller, dest, transport) {
+        Some(c) => uhppoted::get_event_index(&cfg, c, TIMEOUT),
+        None => uhppoted::get_event_index(&cfg, controller, TIMEOUT),
+    };
+
+    match response {
+        Ok(reply) => println!("{:#?}\n", reply),
+        Err(e) => error(e),
+    };
+}
+
 fn error(e: uhppoted::error::Error) {
     println!();
     println!("   *** ERROR: {e}");

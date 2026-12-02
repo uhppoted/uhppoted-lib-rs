@@ -13,6 +13,11 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 - [x] copy _loop_ from _tcp.rs_
 - [x] CHANGELOG
 - [x] io::ErrorKind::ConnectionReset for TCP/UDP sendto
+- [x] door mode enum
+- [x] event type enum
+- [x] event direction enum
+- [x] event reason enum
+
 - [ ] README API summary
 - [ ] API.md
 - [ ] docstrings
@@ -38,11 +43,6 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
     - decode: invalid SOM unit tests
     - decode: invalid opcode unit tests
     - get-listener-address:port
-
-- [x] door mode enum
-- [x] event type enum
-- [x] event direction enum
-- [x] event reason enum
 
 - (?) move decode interface to decode.rs
 - (?) decode functions to codec.rs

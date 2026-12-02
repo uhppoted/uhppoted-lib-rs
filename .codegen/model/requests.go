@@ -25,7 +25,7 @@ var Requests = []types.Request{
 	lib.DeleteCardRequest,
 	lib.DeleteAllCardsRequest,
 	lib.GetEventRequest,
-	// lib.GetEventIndexRequest,
+	lib.GetEventIndexRequest,
 	// lib.SetEventIndexRequest,
 	// lib.RecordSpecialEventsRequest,
 	// lib.GetTimeProfileRequest,

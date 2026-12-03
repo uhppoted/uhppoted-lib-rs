@@ -66,8 +66,8 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 - [x] delete-card
 - [x] delete-all-cards
 - [x] get-event
-- [ ] get-event-index
-- [ ] set-event-index
+- [x] get-event-index
+- [x] set-event-index
 - [ ] record-special-events
 - [ ] get-time-profile
 - [ ] set-time-profile

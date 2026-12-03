@@ -58,6 +58,17 @@ macro_rules! validate {
     };
 }
 
+fn exec<T: controller::ControllerRef>(cfg: &Config, controller: T, request: Msg, timeout: Duration) -> Result<Msg> {
+    let dest = controller.dest();
+    let transport = controller.transport();
+
+    match (dest, transport) {
+        (Some(addr), Some(controller::Transport::Tcp)) => tcp::send_to(cfg, addr, &request, timeout),
+        (Some(addr), _) => udp::send_to(cfg, addr, &request, timeout),
+        (None, _) => udp::broadcast_to(cfg, &request, timeout),
+    }
+}
+
 pub fn find_controllers(cfg: &Config, timeout: Duration) -> Result<Vec<ControllerRecord>> {
     let request = encode::get_controller_request(0)?;
 
@@ -563,13 +574,18 @@ pub fn get_event_index<T: controller::ControllerRef>(cfg: &Config, controller: T
     Ok(response.index)
 }
 
-fn exec<T: controller::ControllerRef>(cfg: &Config, controller: T, request: Msg, timeout: Duration) -> Result<Msg> {
-    let dest = controller.dest();
-    let transport = controller.transport();
+pub fn set_event_index<T: controller::ControllerRef>(
+    cfg: &Config,
+    controller: T,
+    index: u32,
+    timeout: Duration,
+) -> Result<bool> {
+    let id = controller.id();
+    let request = encode::set_event_index_request(id, index)?;
+    let reply = exec(cfg, controller, request, timeout)?;
+    let response = decode::set_event_index_response(&reply)?;
 
-    match (dest, transport) {
-        (Some(addr), Some(controller::Transport::Tcp)) => tcp::send_to(cfg, addr, &request, timeout),
-        (Some(addr), _) => udp::send_to(cfg, addr, &request, timeout),
-        (None, _) => udp::broadcast_to(cfg, &request, timeout),
-    }
+    validate!(response.controller, id);
+
+    Ok(response.ok)
 }

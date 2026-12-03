@@ -503,6 +503,25 @@ impl codec::Decode for GetEventIndexResponse {
     }
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct SetEventIndexResponse {
+    pub controller: u32,
+    pub ok: bool,
+}
+
+impl codec::Decode for SetEventIndexResponse {
+    fn decode(packet: &Msg) -> Result<SetEventIndexResponse> {
+        validate!(packet, 0xb2);
+
+        let response = SetEventIndexResponse {
+            controller: unpack_uint32(packet, 4)?,
+            ok: unpack_bool(packet, 8)?,
+        };
+
+        Ok(response)
+    }
+}
+
 pub fn get_controller_response(packet: &Msg) -> Result<GetControllerResponse> {
     GetControllerResponse::decode(packet)
 }
@@ -578,6 +597,10 @@ pub fn get_event_response(packet: &Msg) -> Result<GetEventResponse> {
 
 pub fn get_event_index_response(packet: &Msg) -> Result<GetEventIndexResponse> {
     GetEventIndexResponse::decode(packet)
+}
+
+pub fn set_event_index_response(packet: &Msg) -> Result<SetEventIndexResponse> {
+    SetEventIndexResponse::decode(packet)
 }
 
 #[macro_export]

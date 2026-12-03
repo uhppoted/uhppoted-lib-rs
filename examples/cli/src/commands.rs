@@ -17,6 +17,12 @@ fn resolve(id: u32, dest: Option<SocketAddrV4>, transport: Option<Transport>) ->
     }
 }
 
+fn error(e: uhppoted::error::Error) {
+    println!();
+    println!("   *** ERROR: {e}");
+    println!();
+}
+
 pub fn find_controllers(cfg: uhppoted::Config) {
     match uhppoted::find_controllers(&cfg, TIMEOUT) {
         Ok(list) => {
@@ -390,8 +396,20 @@ pub fn get_event_index(
     };
 }
 
-fn error(e: uhppoted::error::Error) {
-    println!();
-    println!("   *** ERROR: {e}");
-    println!();
+pub fn set_event_index(
+    cfg: uhppoted::Config,
+    controller: u32,
+    dest: Option<SocketAddrV4>,
+    transport: Option<Transport>,
+    index: u32,
+) {
+    let response = match resolve(controller, dest, transport) {
+        Some(c) => uhppoted::set_event_index(&cfg, c, index, TIMEOUT),
+        None => uhppoted::set_event_index(&cfg, controller, index, TIMEOUT),
+    };
+
+    match response {
+        Ok(reply) => println!("{:#?}\n", reply),
+        Err(e) => error(e),
+    };
 }

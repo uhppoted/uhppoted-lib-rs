@@ -649,6 +649,10 @@ func expected(f lib.Function, t lib.FuncTest) any {
 		return uint32(lookup(reply, "index").(int))
 	}
 
+	if f.Name == "set event index" {
+		return lookup(t.Replies[0], "ok").(bool)
+	}
+
 	panic(fmt.Sprintf(">>>> OOOPS: %v", f.Name))
 }
 

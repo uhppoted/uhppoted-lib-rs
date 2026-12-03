@@ -27,7 +27,7 @@ var API = []types.Function{
 	lib.DeleteAllCards,
 	lib.GetEvent,
 	lib.GetEventIndex,
-	// lib.SetEventIndex,
+	lib.SetEventIndex,
 	// lib.RecordSpecialEvents,
 	// lib.GetTimeProfile,
 	// lib.SetTimeProfile,

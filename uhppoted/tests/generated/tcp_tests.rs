@@ -456,6 +456,23 @@ fn get_event_index() {
 }
 
 #[test]
+fn set_event_index() {
+    let stub = stub::tcp();
+
+    let expected = true;
+
+    let controller: u32 = 405419896;
+    let index: u32 = 13579;
+
+    let c = Controller::new(controller)
+        .with_address(DEST)
+        .with_transport(Transport::Tcp);
+    let result = uhppoted::set_event_index(&stub.cfg, c, index, TIMEOUT).unwrap();
+
+    assert_eq!(result, expected);
+}
+
+#[test]
 fn get_card_not_found() {
     let stub = stub::tcp();
     let controller: u32 = 405419896;

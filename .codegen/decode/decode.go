@@ -22,6 +22,9 @@ var templateDecodeTests string
 //go:embed templates/invalid_SOM_tests.rs
 var templateInvalidSOMTests string
 
+//go:embed templates/invalid_opcode_tests.rs
+var templateInvalidOpCodeTests string
+
 type test struct {
 	Name        string
 	Description string
@@ -31,7 +34,8 @@ type test struct {
 	Packet      []string
 	Annotations []string
 
-	InvalidSOM []string
+	InvalidSOM    []string
+	InvalidOpCode []string
 }
 
 type val struct {
@@ -63,7 +67,7 @@ func UnitTests() {
 		}
 	}
 
-	// .. invalid_SOM__tests.rs
+	// .. invalid_SOM_tests.rs
 	{
 		log.Println("generating invalid SOM unit tests")
 
@@ -76,6 +80,24 @@ func UnitTests() {
 			defer f.Close()
 
 			invalidSOMTests(f, tests)
+
+			log.Printf("generated %s", file)
+		}
+	}
+
+	// .. invalid_opcode_tests.rs
+	{
+		log.Println("generating invalid opcode unit tests")
+
+		tests := transmogrify(model.Responses)
+		file := ".generated/codec/invalid_opcode_tests.rs"
+
+		if f, err := os.Create(file); err != nil {
+			log.Fatalf("%v", err)
+		} else {
+			defer f.Close()
+
+			invalidOpCodeTests(f, tests)
 
 			log.Printf("generated %s", file)
 		}
@@ -108,6 +130,19 @@ func invalidSOMTests(f *os.File, tests []test) {
 	}
 }
 
+func invalidOpCodeTests(f *os.File, tests []test) {
+	var data = struct {
+		Tests []test
+	}{
+		Tests: tests,
+	}
+
+	tmpl := template.Must(template.New("invalid-opcode-tests").Funcs(codegen.Functions).Parse(templateInvalidOpCodeTests))
+	if err := tmpl.Execute(f, data); err != nil {
+		log.Fatalf("%v", err)
+	}
+}
+
 func transmogrify(responses []lib.Response) []test {
 	transmogrified := []test{}
 
@@ -125,6 +160,9 @@ func transmogrify(responses []lib.Response) []test {
 				annotations = append(annotations, "allow(non_snake_case)")
 			}
 
+			invalidSOM := append([]byte{0x13}, t.Response[1:]...)
+			invalidOpCode := append([]byte{0x17, t.Response[1] + 1}, t.Response[2:]...)
+
 			transmogrified = append(transmogrified, test{
 				Name:        fmt.Sprintf("%v", name),
 				Description: fmt.Sprintf("test decode %v request", response.Name),
@@ -134,7 +172,8 @@ func transmogrify(responses []lib.Response) []test {
 				Expected:    values(t),
 				Annotations: annotations,
 
-				InvalidSOM: packet(append([]byte{0x13}, t.Response[1:]...)),
+				InvalidSOM:    packet(invalidSOM),
+				InvalidOpCode: packet(invalidOpCode),
 			})
 		}
 	}

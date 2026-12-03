@@ -51,6 +51,30 @@ cd examples/cli && cargo build
 
 ## API
 
+The API is documented in the [API.md](API.md) file - for convenience the available functions are listed below:
+
+- [`find_controllers`](API.md#find_controllers)
+- [`get_controller`](API.md#get_controller)
+- [`set_ipv4`](API.md#set_ipv4)
+- [`get_time`](API.md#get_time)
+- [`set_time`](API.md#set_time)
+- [`get_listener`](API.md#get_listener)
+- [`set_listener_addr_port`](API.md#set_listener_addr_port)
+- [`get_door`](API.md#get_door)
+- [`set_door`](API.md#set_door)
+- [`set_door_passcodes`](API.md#set_door_passcodes)
+- [`open_door`](API.md#open_door)
+- [`get_status`](API.md#get_status)
+- [`get_cards`](API.md#get_cards)
+- [`get_card`](API.md#get_card)
+- [`get_card_at_index`](API.md#get_card_at_index)
+- [`put_card`](API.md#put_card)
+- [`delete_card`](API.md#delete_card)
+- [`delete_all_cards`](API.md#delete_all_cards)
+- [`get_event`](API.md#get_event)
+- [`get_event_index`](API.md#get_event_index)
+- [`set_event_index`](API.md#set_event_index)
+
 
 ## License
 

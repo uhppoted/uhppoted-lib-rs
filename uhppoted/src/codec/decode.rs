@@ -751,4 +751,5 @@ mod generated_tests {
 
     include!("generated/decode_tests.rs");
     include!("generated/invalid_SOM_tests.rs");
+    include!("generated/invalid_opcode_tests.rs");
 }

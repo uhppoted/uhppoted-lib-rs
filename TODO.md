@@ -4,43 +4,22 @@
 
 cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 
-- [x] udp::broadcast send-to-self
-- [x] decode trait
-- [x] decode validate macro
-- [x] config builder
-- [x] codegen - just use Go
-- [x] copy _remaining_ lambda to udp.rs
-- [x] copy _loop_ from _tcp.rs_
-- [x] CHANGELOG
-- [x] io::ErrorKind::ConnectionReset for TCP/UDP sendto
-- [x] door mode enum
-- [x] event type enum
-- [x] event direction enum
-- [x] event reason enum
-
-- [ ] README API summary
+- [x] README API summary
 - [ ] API.md
 - [ ] docstrings
 
 - [ ] CLI
-    - [x] clean up/restructure
     - [ ] --debug: set log level
     - (?) only log if debug
 
 - [ ] integration tests
-    - [x] broadcast
-    - [x] connected UDP
-    - [x] TCP
-    - [x] timeouts
-    - [x] invalid SOM
-    - [x] invalid opcode
-    - [x] incorrect controller
-    - [x] set TIMEOUT to 500
     - [ ] listen
 
 - [ ] codegen
     - [x] decode: invalid SOM unit tests
-    - [ ] decode: invalid opcode unit tests
+    - [x] decode: invalid opcode unit tests
+    - [x] README
+    - [ ] API.md
     - [ ] get-listener-address:port
     - [ ] replace args.comma with 'join'
 

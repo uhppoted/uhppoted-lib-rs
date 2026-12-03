@@ -7,16 +7,19 @@ import (
 	"codegen/decode"
 	"codegen/encode"
 	"codegen/integration-tests"
+	"codegen/readme"
 )
 
 var args = struct {
 	encode           bool
 	decode           bool
 	integrationTests bool
+	readme           bool
 }{
 	encode:           false,
 	decode:           false,
 	integrationTests: false,
+	readme:           false,
 }
 
 func main() {
@@ -34,10 +37,14 @@ func main() {
 			case "--integration-tests":
 				args.integrationTests = true
 
+			case "--README":
+				args.readme = true
+
 			case "--all":
 				args.encode = true
 				args.decode = true
 				args.integrationTests = true
+				args.readme = true
 			}
 		}
 	}
@@ -52,5 +59,9 @@ func main() {
 
 	if args.integrationTests {
 		integration_tests.IntegrationTests()
+	}
+
+	if args.readme {
+		readme.README()
 	}
 }

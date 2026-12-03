@@ -65,10 +65,7 @@ publish: release
 	@echo "Nothing to do
 
 debug: generate
-	$(CLI) get-controller --controller $(CONTROLLER)
-	$(CLI) get-controller --controller $(CONTROLLER) --dest $(DEST)
-	$(CLI) get-controller --controller $(CONTROLLER) --dest $(DEST) --udp
-	$(CLI) get-controller --controller $(CONTROLLER) --dest $(DEST) --tcp
+	cd .codegen && make debug
 
 usage: build
 	$(CLI)

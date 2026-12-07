@@ -4,10 +4,11 @@ import (
 	"fmt"
 	"os"
 
+	"codegen/API"
+	"codegen/README"
 	"codegen/decode"
 	"codegen/encode"
 	"codegen/integration-tests"
-	"codegen/readme"
 )
 
 var args = struct {
@@ -15,11 +16,13 @@ var args = struct {
 	decode           bool
 	integrationTests bool
 	readme           bool
+	api              bool
 }{
 	encode:           false,
 	decode:           false,
 	integrationTests: false,
 	readme:           false,
+	api:              false,
 }
 
 func main() {
@@ -40,11 +43,15 @@ func main() {
 			case "--README":
 				args.readme = true
 
+			case "--API":
+				args.api = true
+
 			case "--all":
 				args.encode = true
 				args.decode = true
 				args.integrationTests = true
 				args.readme = true
+				args.api = true
 			}
 		}
 	}
@@ -62,6 +69,10 @@ func main() {
 	}
 
 	if args.readme {
-		readme.README()
+		README.README()
+	}
+
+	if args.api {
+		API.Generate()
 	}
 }

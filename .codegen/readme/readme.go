@@ -1,4 +1,4 @@
-package readme
+package README
 
 import (
 	_ "embed"

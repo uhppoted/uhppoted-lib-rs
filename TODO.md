@@ -4,12 +4,12 @@
 
 cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 
-- [x] README API summary
-- [ ] API.md
 - [ ] docstrings
 
 - [x] CLI
     - [x] --debug: set log level
+    - [ ] rename enums to e.g. CmdFindControllers
+    - [ ] rename e.g. FindControllersArgs to FindControllers
 
 - [ ] integration tests
     - [ ] listen

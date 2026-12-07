@@ -28,10 +28,7 @@ vet:
 	go vet ./...
 
 debug: build
-	./bin/codegen --README
-	@awk '/^## API/ { print; exit } { print }' ../README.md > /tmp/README.md
-	@cat .generated/README.md >> /tmp/README.md
-	@awk '/^## API([[:space:]]|$$)/ { saw_api = 1; next } saw_api && /^## ([^#]|$$)/ { p = 1 } p' ../README.md >> /tmp/README.md
+	./bin/codegen --API
 
 generate: build
 	./bin/codegen --all
@@ -51,3 +48,4 @@ generate: build
 	@awk '/^## API([[:space:]]|$$)/ { saw_api = 1; next } saw_api && /^## ([^#]|$$)/ { p = 1 } p' ../README.md >> /tmp/README.md
 	cp /tmp/README.md ../README.md
 
+	cp .generated/API.md ../API.md

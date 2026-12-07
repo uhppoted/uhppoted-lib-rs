@@ -13,6 +13,9 @@ releases but please use _codeberg_ for reporting issues, etc._
 
 Rust crate for interfacing to the UHPPOTE access controllers.
 
+A basic example CLI illustrating the use of the library can be found in the
+[examples](https://codeberg.org/uhppoted/uhppoted-lib-rs/tree/main/examples/cli) folder.
+
 
 ## Release Notes
 

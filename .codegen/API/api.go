@@ -1,0 +1,87 @@
+package API
+
+import (
+	_ "embed"
+	"log"
+	"os"
+	"slices"
+	"text/template"
+
+	lib "codeberg.org/uhppoted/uhppoted-codegen/model/api"
+
+	"codegen/codegen"
+)
+
+//go:embed templates/API.md
+var mdAPI string
+
+type function struct {
+	Name string
+}
+
+type excludes struct {
+	functions []lib.Function
+}
+
+var API = []lib.Function{
+	lib.FindControllers,
+}
+
+func Generate() {
+	log.Println("generating API doc")
+
+	if err := os.MkdirAll(".generated", 0750); err != nil {
+		log.Fatal(err)
+	}
+
+	// ... API
+	{
+		exclude := excludes{
+			functions: []lib.Function{},
+		}
+
+		functions := transmogrify(API, exclude)
+		file := ".generated/API.md"
+
+		if f, err := os.Create(file); err != nil {
+			log.Fatalf("%v", err)
+		} else {
+			defer f.Close()
+
+			api(f, functions)
+
+			log.Printf("generated %s", file)
+		}
+	}
+}
+
+func api(f *os.File, functions []function) {
+	var data = struct {
+		Functions []function
+	}{
+		Functions: functions,
+	}
+
+	tmpl := template.Must(template.New("API.md").Funcs(codegen.Functions).Parse(mdAPI))
+	if err := tmpl.Execute(f, data); err != nil {
+		log.Fatalf("%v", err)
+	}
+}
+
+func transmogrify(functions []lib.Function, exclude excludes) []function {
+	transmogrified := []function{}
+
+	for _, f := range functions {
+		if slices.ContainsFunc(exclude.functions, func(g lib.Function) bool {
+			return g.Name == f.Name
+		}) {
+			continue
+		}
+
+		transmogrified = append(transmogrified, function{
+			Name: codegen.SnakeCase(f.Name),
+		})
+	}
+
+	return transmogrified
+}

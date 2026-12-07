@@ -8,9 +8,8 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 - [ ] API.md
 - [ ] docstrings
 
-- [ ] CLI
-    - [ ] --debug: set log level
-    - (?) only log if debug
+- [x] CLI
+    - [x] --debug: set log level
 
 - [ ] integration tests
     - [ ] listen
@@ -25,6 +24,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 
 - (?) move decode interface to decode.rs
 - (?) decode functions to codec.rs
+- (?) rework pack_xxx as trait
 
 - [x] find-controllers
 - [x] get-controller

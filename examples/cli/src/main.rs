@@ -12,11 +12,18 @@ mod commands;
 pub mod args;
 
 fn main() -> ExitCode {
-    env_logger::init();
+    let args = Args::parse();
+
+    if args.debug {
+        env_logger::init();
+    } else {
+        env_logger::Builder::new()
+            .filter_level(log::LevelFilter::Debug)
+            .filter_module("uhppoted", log::LevelFilter::Off)
+            .init();
+    }
 
     info!("uhppoted-lib-rs CLI v0.0.0");
-
-    let args = Args::parse();
 
     // ... config
     let mut cfg = uhppoted::Config::new();

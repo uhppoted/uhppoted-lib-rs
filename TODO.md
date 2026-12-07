@@ -47,7 +47,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 - [x] get-event
 - [x] get-event-index
 - [x] set-event-index
-- [ ] record-special-events
+- [x] record-special-events
 - [ ] get-time-profile
 - [ ] set-time-profile
 - [ ] clear-time-profiles
@@ -61,6 +61,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 - [ ] set-antipassback
 - [ ] set-firstcard
 - [ ] restore-default-parameters
+- [ ] listen
 
 
 ## To Be Done

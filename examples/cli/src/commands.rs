@@ -413,3 +413,21 @@ pub fn set_event_index(
         Err(e) => error(e),
     };
 }
+
+pub fn record_special_events(
+    cfg: uhppoted::Config,
+    controller: u32,
+    dest: Option<SocketAddrV4>,
+    transport: Option<Transport>,
+    enable: bool,
+) {
+    let response = match resolve(controller, dest, transport) {
+        Some(c) => uhppoted::record_special_events(&cfg, c, enable, TIMEOUT),
+        None => uhppoted::record_special_events(&cfg, controller, enable, TIMEOUT),
+    };
+
+    match response {
+        Ok(reply) => println!("{:#?}\n", reply),
+        Err(e) => error(e),
+    };
+}

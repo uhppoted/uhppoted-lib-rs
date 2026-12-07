@@ -334,6 +334,18 @@ pub fn set_event_index_request(controller: u32, index: u32) -> Result<Msg> {
     Ok(packet)
 }
 
+pub fn record_special_events_request(controller: u32, enabled: bool) -> Result<Msg> {
+    let mut packet = [0x00; 64];
+
+    packet[0] = 0x17;
+    packet[1] = 0x8e;
+
+    pack_uint32(controller, &mut packet, 4)?;
+    pack_bool(enabled, &mut packet, 8)?;
+
+    Ok(packet)
+}
+
 fn pack_uint8(v: u8, packet: &mut Msg, offset: usize) -> Result<()> {
     packet[offset] = v;
     Ok(())
@@ -360,6 +372,16 @@ fn pack_uint32(v: u32, packet: &mut Msg, offset: usize) -> Result<()> {
     let bytes = v.to_le_bytes();
 
     packet[offset..offset + 4].clone_from_slice(&bytes);
+    Ok(())
+}
+
+fn pack_bool(v: bool, packet: &mut Msg, offset: usize) -> Result<()> {
+    if v {
+        packet[offset] = 0x01;
+    } else {
+        packet[offset] = 0x00;
+    }
+
     Ok(())
 }
 

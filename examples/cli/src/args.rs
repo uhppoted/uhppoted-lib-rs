@@ -90,6 +90,9 @@ pub enum Commands {
 
     #[command(name = "set-event-index")]
     SetEventIndex(SetEventIndexArgs),
+
+    #[command(name = "record-special-events")]
+    RecordSpecialEvents(RecordSpecialEventsArgs),
 }
 
 #[derive(clap::Args, Debug)]
@@ -331,6 +334,15 @@ pub struct SetEventIndexArgs {
     pub index: u32,
 }
 
+#[derive(clap::Args, Debug)]
+pub struct RecordSpecialEventsArgs {
+    #[command(flatten)]
+    pub controller: ControllerArgs,
+
+    #[arg(long)]
+    pub enable: bool,
+}
+
 impl Commands {
     pub fn name(&self) -> &'static str {
         match self {
@@ -355,6 +367,7 @@ impl Commands {
             Commands::GetEvent { .. } => "get-event",
             Commands::GetEventIndex { .. } => "get-event-index",
             Commands::SetEventIndex { .. } => "set-event-index",
+            Commands::RecordSpecialEvents { .. } => "record-special-events",
         }
     }
 
@@ -381,6 +394,7 @@ impl Commands {
             Commands::GetEvent(cmd) => cmd.handle(cfg),
             Commands::GetEventIndex(cmd) => cmd.handle(cfg),
             Commands::SetEventIndex(cmd) => cmd.handle(cfg),
+            Commands::RecordSpecialEvents(cmd) => cmd.handle(cfg),
         }
     }
 
@@ -658,6 +672,18 @@ impl SetEventIndexArgs {
             self.controller.dest,
             self.controller.transport(),
             self.index,
+        );
+    }
+}
+
+impl RecordSpecialEventsArgs {
+    pub fn handle(&self, cfg: uhppoted::Config) {
+        commands::record_special_events(
+            cfg,
+            self.controller.controller,
+            self.controller.dest,
+            self.controller.transport(),
+            self.enable,
         );
     }
 }

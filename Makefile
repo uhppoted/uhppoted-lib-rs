@@ -23,6 +23,7 @@ DOORS ?= 1,2,4:29
 PIN ?= 7531
 FIRSTCARD ?= 1,3
 EVENT_INDEX ?= 13
+RECORD_SPECIAL_EVENTS ?= --enable
 
 clean:
 	cargo clean
@@ -139,3 +140,6 @@ get-event-index: build
 
 set-event-index: build
 	$(CLI) set-event-index --controller $(CONTROLLER) --index $(EVENT_INDEX)
+
+record-special-events: build
+	$(CLI) record-special-events --controller $(CONTROLLER) $(RECORD_SPECIAL_EVENTS)

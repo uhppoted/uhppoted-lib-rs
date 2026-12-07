@@ -589,3 +589,19 @@ pub fn set_event_index<T: controller::ControllerRef>(
 
     Ok(response.ok)
 }
+
+pub fn record_special_events<T: controller::ControllerRef>(
+    cfg: &Config,
+    controller: T,
+    enable: bool,
+    timeout: Duration,
+) -> Result<bool> {
+    let id = controller.id();
+    let request = encode::record_special_events_request(id, enable)?;
+    let reply = exec(cfg, controller, request, timeout)?;
+    let response = decode::record_special_events_response(&reply)?;
+
+    validate!(response.controller, id);
+
+    Ok(response.ok)
+}

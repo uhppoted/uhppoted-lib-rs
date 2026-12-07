@@ -27,7 +27,7 @@ var Requests = []types.Request{
 	lib.GetEventRequest,
 	lib.GetEventIndexRequest,
 	lib.SetEventIndexRequest,
-	// lib.RecordSpecialEventsRequest,
+	lib.RecordSpecialEventsRequest,
 	// lib.GetTimeProfileRequest,
 	// lib.SetTimeProfileRequest,
 	// lib.ClearTimeProfilesRequest,

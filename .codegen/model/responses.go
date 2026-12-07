@@ -29,7 +29,7 @@ var Responses = []types.Response{
 	lib.GetEventResponse,
 	lib.GetEventIndexResponse,
 	lib.SetEventIndexResponse,
-	// lib.RecordSpecialEventsResponse,
+	lib.RecordSpecialEventsResponse,
 	// lib.GetTimeProfileResponse,
 	// lib.SetTimeProfileResponse,
 	// lib.ClearTimeProfilesResponse,

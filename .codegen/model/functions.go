@@ -28,7 +28,7 @@ var API = []types.Function{
 	lib.GetEvent,
 	lib.GetEventIndex,
 	lib.SetEventIndex,
-	// lib.RecordSpecialEvents,
+	lib.RecordSpecialEvents,
 	// lib.GetTimeProfile,
 	// lib.SetTimeProfile,
 	// lib.ClearTimeProfiles,

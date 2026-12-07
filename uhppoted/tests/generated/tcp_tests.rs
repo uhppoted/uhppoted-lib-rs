@@ -70,8 +70,7 @@ fn set_IPv4() {
 fn get_time() {
     let stub = stub::tcp();
 
-    let expected =
-        NaiveDateTime::parse_from_str("2025-11-01 12:34:56", "%Y-%m-%d %H:%M:%S").unwrap();
+    let expected = NaiveDateTime::parse_from_str("2025-11-01 12:34:56", "%Y-%m-%d %H:%M:%S").unwrap();
 
     let controller: u32 = 405419896;
 
@@ -87,8 +86,7 @@ fn get_time() {
 fn set_time() {
     let stub = stub::tcp();
 
-    let expected =
-        NaiveDateTime::parse_from_str("2025-11-01 12:34:56", "%Y-%m-%d %H:%M:%S").unwrap();
+    let expected = NaiveDateTime::parse_from_str("2025-11-01 12:34:56", "%Y-%m-%d %H:%M:%S").unwrap();
 
     let controller: u32 = 405419896;
     let date_time: NaiveDateTime = "2025-11-04T12:34:56".parse().unwrap();
@@ -222,8 +220,7 @@ fn get_status() {
     let stub = stub::tcp();
 
     let expected = StatusRecord {
-        system_datetime: NaiveDateTime::parse_from_str("2022-08-23 09:49:39", "%Y-%m-%d %H:%M:%S")
-            .unwrap(),
+        system_datetime: NaiveDateTime::parse_from_str("2022-08-23 09:49:39", "%Y-%m-%d %H:%M:%S").unwrap(),
         system_error: 3,
         system_special_info: 39,
 
@@ -242,9 +239,7 @@ fn get_status() {
         event: Some(Event {
             index: 78,
             event: 2.into(),
-            timestamp: Some(
-                NaiveDateTime::parse_from_str("2022-08-23 09:47:06", "%Y-%m-%d %H:%M:%S").unwrap(),
-            ),
+            timestamp: Some(NaiveDateTime::parse_from_str("2022-08-23 09:47:06", "%Y-%m-%d %H:%M:%S").unwrap()),
             door: 3,
             direction: 1.into(),
             card: 8165537,
@@ -268,8 +263,7 @@ fn get_status_no_event() {
     let stub = stub::tcp();
 
     let expected = StatusRecord {
-        system_datetime: NaiveDateTime::parse_from_str("2025-11-23 14:37:53", "%Y-%m-%d %H:%M:%S")
-            .unwrap(),
+        system_datetime: NaiveDateTime::parse_from_str("2025-11-23 14:37:53", "%Y-%m-%d %H:%M:%S").unwrap(),
         system_error: 27,
         system_special_info: 39,
 
@@ -426,9 +420,7 @@ fn get_event() {
     let expected = Event {
         index: 13579,
         event: 2.into(),
-        timestamp: Some(
-            NaiveDateTime::parse_from_str("2025-11-17 12:34:56", "%Y-%m-%d %H:%M:%S").unwrap(),
-        ),
+        timestamp: Some(NaiveDateTime::parse_from_str("2025-11-17 12:34:56", "%Y-%m-%d %H:%M:%S").unwrap()),
         door: 4,
         direction: 2.into(),
         card: 10058400,
@@ -476,6 +468,23 @@ fn set_event_index() {
         .with_address(DEST)
         .with_transport(Transport::Tcp);
     let result = uhppoted::set_event_index(&stub.cfg, c, index, TIMEOUT).unwrap();
+
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn record_special_events() {
+    let stub = stub::tcp();
+
+    let expected = true;
+
+    let controller: u32 = 405419896;
+    let enabled = true;
+
+    let c = Controller::new(controller)
+        .with_address(DEST)
+        .with_transport(Transport::Tcp);
+    let result = uhppoted::record_special_events(&stub.cfg, c, enabled, TIMEOUT).unwrap();
 
     assert_eq!(result, expected);
 }

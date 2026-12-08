@@ -4,7 +4,9 @@ import (
 	_ "embed"
 	"log"
 	"os"
+	"regexp"
 	"slices"
+	"strings"
 	"text/template"
 
 	lib "codeberg.org/uhppoted/uhppoted-codegen/model/api"
@@ -16,7 +18,23 @@ import (
 var mdAPI string
 
 type function struct {
+	Name        string
+	Description []string
+	Args        []arg
+	Returns     returns
+	Errors      []err
+}
+
+type arg struct {
 	Name string
+}
+
+type returns struct {
+	Type string
+}
+
+type err struct {
+	Type string
 }
 
 type excludes struct {
@@ -79,9 +97,24 @@ func transmogrify(functions []lib.Function, exclude excludes) []function {
 		}
 
 		transmogrified = append(transmogrified, function{
-			Name: codegen.SnakeCase(f.Name),
+			Name:        codegen.SnakeCase(f.Name),
+			Description: format(f.Description),
+			Args:        []arg{},
+			Returns: returns{
+				Type: "Vec<ControllerRecord>",
+			},
+			Errors: []err{},
 		})
 	}
 
 	return transmogrified
+}
+
+func format(text []string) []string {
+	blob := strings.Join(text, " ")
+
+	re := regexp.MustCompile(`(?s).{1,120}\S*(?:\s+|$)`)
+	lines := re.FindAllString(blob, -1)
+
+	return lines
 }

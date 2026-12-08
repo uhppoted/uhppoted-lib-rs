@@ -10,7 +10,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
     - [x] --debug: set log level
     - [x] rename enums to e.g. CmdFindControllers
     - [x] rename e.g. FindControllersArgs to FindControllers
-    - [ ] main:: cmd.handle()
+    - [ ] main::cmd.handle()
 
 - [ ] integration tests
     - [ ] listen

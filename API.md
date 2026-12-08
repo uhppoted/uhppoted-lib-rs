@@ -5,6 +5,9 @@
 
 ---
 ## Overview
+
+### Configuration
+
 Invoking an API function requires a `uhppoted::Config` struct initialised with the required network information:
 to access a controller:
 ```
@@ -54,6 +57,43 @@ pub fn find_controllers(cfg: uhppoted::Config) {
 }
 ```
 
+### Controller
+
+Other than `find_controllers`, all API functions require a _controller_ parameter, which may be provided as:
+
+- `id: u32`, e.g.
+```
+use std::time::Duration;
+
+const TIMEOUT: Duration = Duration::from_millis(1250);
+
+let controller = 405419896u;
+let result = uhppoted::get_controller(&cfg, controller, TIMEOUT);
+```
+
+- `uhppoted::Controller{id: u32, address: SocketV4Addr, transport: tcp|udp}`, e.g.:
+```
+use std::net::{Ipv4Addr, SocketAddrV4};
+use std::time::Duration;
+use uhppoted::Transport;
+
+const TIMEOUT: Duration = Duration::from_millis(1250);
+
+let controller = uhppoted::Controller::new(405419896)
+                 .with_address(SocketAddrV4::new(Ipv4Addr::new(192, 168,1,100), 6000))
+                 .with_transport(Transport::Udp);
+
+let result = uhppoted::get_controller(&cfg, controller, TIMEOUT);
+```
+
+**Notes:**
+1. The _u32_ form uses UDP broadcast to connect to the controllers and is restricted to the local LAN.
+2. The _uhppoted::Controller_ form uses:
+- UDP broadcast if the _address_ is not provided
+- connected UDP if the _address_ is provided and the transport is  `udp` (not provided)
+- TCP if the _address_ is provided and the transport is `tcp`.
+
+
 ### Logging
 
 The network request/response packets are logged to the standard Rust _debug_ logger and can be displayed by setting the `RUST_LOG` environment 
@@ -79,4 +119,18 @@ Or more selectively:
 ## API
 
 ### `find_controllers`
+
+Retrieves a list of all UHPPOTE controllers accessible via UDP broadcast on the local LAN. The returned list contains all 
+controllers that replied within the time limit and may be empty.
+
+```
+pub fn find_controllers(cfg: &Config, timeout: Duration) -> Result<Vec<ControllerRecord>>
+
+where:
+- cfg      network configuration
+- timeout  time limit to wait for a response
+```
+Returns `Ok(Vec<ControllerRecord>)` or `Error`.
+
+
 

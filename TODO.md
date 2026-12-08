@@ -8,8 +8,9 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 
 - [x] CLI
     - [x] --debug: set log level
-    - [ ] rename enums to e.g. CmdFindControllers
-    - [ ] rename e.g. FindControllersArgs to FindControllers
+    - [x] rename enums to e.g. CmdFindControllers
+    - [x] rename e.g. FindControllersArgs to FindControllers
+    - [ ] main:: cmd.handle()
 
 - [ ] integration tests
     - [ ] listen
@@ -25,6 +26,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 - (?) move decode interface to decode.rs
 - (?) decode functions to codec.rs
 - (?) rework pack_xxx as trait
+- (?) rework unpack_xxx as trait
 
 - [x] find-controllers
 - [x] get-controller

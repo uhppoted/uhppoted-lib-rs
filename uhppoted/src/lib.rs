@@ -663,8 +663,8 @@ pub fn get_time_profile<T: controller::ControllerRef>(
         profile: response.profile,
         start_date: response.start_date,
         end_date: response.end_date,
-        weekdays: weekdays,
-        segments: segments,
-        linked: linked,
+        weekdays,
+        segments,
+        linked,
     })
 }

@@ -29,73 +29,73 @@ pub struct Args {
 #[derive(Subcommand, Debug)]
 pub enum Commands {
     #[command(name = "find-controllers")]
-    FindControllers(FindControllerArgs),
+    FindControllersCmd(FindController),
 
     #[command(name = "get-controller")]
-    GetController(GetControllerArgs),
+    GetControllerCmd(GetController),
 
     #[command(name = "set-IPv4")]
-    SetIPv4(SetIPv4Args),
+    SetIPv4Cmd(SetIPv4),
 
     #[command(name = "get-time")]
-    GetTime(GetTimeArgs),
+    GetTimeCmd(GetTime),
 
     #[command(name = "set-time")]
-    SetTime(SetTimeArgs),
+    SetTimeCmd(SetTime),
 
     #[command(name = "get-listener")]
-    GetListener(GetListenerArgs),
+    GetListenerCmd(GetListener),
 
     #[command(name = "set-listener")]
-    SetListener(SetListenerArgs),
+    SetListenerCmd(SetListener),
 
     #[command(name = "get-door")]
-    GetDoor(GetDoorArgs),
+    GetDoorCmd(GetDoor),
 
     #[command(name = "set-door")]
-    SetDoor(SetDoorArgs),
+    SetDoorCmd(SetDoor),
 
     #[command(name = "set-door-passcodes")]
-    SetDoorPasscodes(SetDoorPasscodesArgs),
+    SetDoorPasscodesCmd(SetDoorPasscodes),
 
     #[command(name = "open-door")]
-    OpenDoor(OpenDoorArgs),
+    OpenDoorCmd(OpenDoor),
 
     #[command(name = "get-status")]
-    GetStatus(GetStatusArgs),
+    GetStatusCmd(GetStatus),
 
     #[command(name = "get-cards")]
-    GetCards(GetCardsArgs),
+    GetCardsCmd(GetCards),
 
     #[command(name = "get-card")]
-    GetCard(GetCardArgs),
+    GetCardCmd(GetCard),
 
     #[command(name = "get-card-at-index")]
-    GetCardAtIndex(GetCardAtIndexArgs),
+    GetCardAtIndexCmd(GetCardAtIndex),
 
     #[command(name = "put-card")]
-    PutCard(PutCardArgs),
+    PutCardCmd(PutCard),
 
     #[command(name = "delete-card")]
-    DeleteCard(DeleteCardArgs),
+    DeleteCardCmd(DeleteCard),
 
     #[command(name = "delete-all-cards")]
-    DeleteAllCards(DeleteAllCardsArgs),
+    DeleteAllCardsCmd(DeleteAllCards),
 
     #[command(name = "get-event")]
-    GetEvent(GetEventArgs),
+    GetEventCmd(GetEvent),
 
     #[command(name = "get-event-index")]
-    GetEventIndex(GetEventIndexArgs),
+    GetEventIndexCmd(GetEventIndex),
 
     #[command(name = "set-event-index")]
-    SetEventIndex(SetEventIndexArgs),
+    SetEventIndexCmd(SetEventIndex),
 
     #[command(name = "record-special-events")]
-    RecordSpecialEvents(RecordSpecialEventsArgs),
+    RecordSpecialEventsCmd(RecordSpecialEvents),
 
     #[command(name = "get-time-profile")]
-    GetTimeProfile(GetTimeProfileArgs),
+    GetTimeProfileCmd(GetTimeProfile),
 }
 
 #[derive(clap::Args, Debug)]
@@ -126,16 +126,16 @@ impl ControllerArgs {
 }
 
 #[derive(clap::Args, Debug)]
-pub struct FindControllerArgs {}
+pub struct FindController {}
 
 #[derive(clap::Args, Debug)]
-pub struct GetControllerArgs {
+pub struct GetController {
     #[command(flatten)]
     pub controller: ControllerArgs,
 }
 
 #[derive(clap::Args, Debug)]
-pub struct SetIPv4Args {
+pub struct SetIPv4 {
     #[command(flatten)]
     pub controller: ControllerArgs,
 
@@ -150,25 +150,25 @@ pub struct SetIPv4Args {
 }
 
 #[derive(clap::Args, Debug)]
-pub struct GetTimeArgs {
+pub struct GetTime {
     #[command(flatten)]
     pub controller: ControllerArgs,
 }
 
 #[derive(clap::Args, Debug)]
-pub struct SetTimeArgs {
+pub struct SetTime {
     #[command(flatten)]
     pub controller: ControllerArgs,
 }
 
 #[derive(clap::Args, Debug)]
-pub struct GetListenerArgs {
+pub struct GetListener {
     #[command(flatten)]
     pub controller: ControllerArgs,
 }
 
 #[derive(clap::Args, Debug)]
-pub struct SetListenerArgs {
+pub struct SetListener {
     #[command(flatten)]
     pub controller: ControllerArgs,
 
@@ -180,7 +180,7 @@ pub struct SetListenerArgs {
 }
 
 #[derive(clap::Args, Debug)]
-pub struct GetDoorArgs {
+pub struct GetDoor {
     #[command(flatten)]
     pub controller: ControllerArgs,
 
@@ -189,7 +189,7 @@ pub struct GetDoorArgs {
 }
 
 #[derive(clap::Args, Debug)]
-pub struct SetDoorArgs {
+pub struct SetDoor {
     #[command(flatten)]
     pub controller: ControllerArgs,
 
@@ -224,7 +224,7 @@ impl From<DoorModeArg> for uhppoted::DoorMode {
 }
 
 #[derive(clap::Args, Debug)]
-pub struct SetDoorPasscodesArgs {
+pub struct SetDoorPasscodes {
     #[command(flatten)]
     pub controller: ControllerArgs,
 
@@ -236,7 +236,7 @@ pub struct SetDoorPasscodesArgs {
 }
 
 #[derive(clap::Args, Debug)]
-pub struct OpenDoorArgs {
+pub struct OpenDoor {
     #[command(flatten)]
     pub controller: ControllerArgs,
 
@@ -245,19 +245,19 @@ pub struct OpenDoorArgs {
 }
 
 #[derive(clap::Args, Debug)]
-pub struct GetStatusArgs {
+pub struct GetStatus {
     #[command(flatten)]
     pub controller: ControllerArgs,
 }
 
 #[derive(clap::Args, Debug)]
-pub struct GetCardsArgs {
+pub struct GetCards {
     #[command(flatten)]
     pub controller: ControllerArgs,
 }
 
 #[derive(clap::Args, Debug)]
-pub struct GetCardArgs {
+pub struct GetCard {
     #[command(flatten)]
     pub controller: ControllerArgs,
 
@@ -266,7 +266,7 @@ pub struct GetCardArgs {
 }
 
 #[derive(clap::Args, Debug)]
-pub struct GetCardAtIndexArgs {
+pub struct GetCardAtIndex {
     #[command(flatten)]
     pub controller: ControllerArgs,
 
@@ -275,7 +275,7 @@ pub struct GetCardAtIndexArgs {
 }
 
 #[derive(clap::Args, Debug)]
-pub struct PutCardArgs {
+pub struct PutCard {
     #[command(flatten)]
     pub controller: ControllerArgs,
 
@@ -299,7 +299,7 @@ pub struct PutCardArgs {
 }
 
 #[derive(clap::Args, Debug)]
-pub struct DeleteCardArgs {
+pub struct DeleteCard {
     #[command(flatten)]
     pub controller: ControllerArgs,
 
@@ -308,28 +308,13 @@ pub struct DeleteCardArgs {
 }
 
 #[derive(clap::Args, Debug)]
-pub struct DeleteAllCardsArgs {
+pub struct DeleteAllCards {
     #[command(flatten)]
     pub controller: ControllerArgs,
 }
 
 #[derive(clap::Args, Debug)]
-pub struct GetEventArgs {
-    #[command(flatten)]
-    pub controller: ControllerArgs,
-
-    #[arg(long)]
-    pub index: u32,
-}
-
-#[derive(clap::Args, Debug)]
-pub struct GetEventIndexArgs {
-    #[command(flatten)]
-    pub controller: ControllerArgs,
-}
-
-#[derive(clap::Args, Debug)]
-pub struct SetEventIndexArgs {
+pub struct GetEvent {
     #[command(flatten)]
     pub controller: ControllerArgs,
 
@@ -338,7 +323,22 @@ pub struct SetEventIndexArgs {
 }
 
 #[derive(clap::Args, Debug)]
-pub struct RecordSpecialEventsArgs {
+pub struct GetEventIndex {
+    #[command(flatten)]
+    pub controller: ControllerArgs,
+}
+
+#[derive(clap::Args, Debug)]
+pub struct SetEventIndex {
+    #[command(flatten)]
+    pub controller: ControllerArgs,
+
+    #[arg(long)]
+    pub index: u32,
+}
+
+#[derive(clap::Args, Debug)]
+pub struct RecordSpecialEvents {
     #[command(flatten)]
     pub controller: ControllerArgs,
 
@@ -347,7 +347,7 @@ pub struct RecordSpecialEventsArgs {
 }
 
 #[derive(clap::Args, Debug)]
-pub struct GetTimeProfileArgs {
+pub struct GetTimeProfile {
     #[command(flatten)]
     pub controller: ControllerArgs,
 
@@ -358,57 +358,57 @@ pub struct GetTimeProfileArgs {
 impl Commands {
     pub fn name(&self) -> &'static str {
         match self {
-            Commands::FindControllers { .. } => "find-controllers",
-            Commands::GetController { .. } => "get-controller",
-            Commands::SetIPv4 { .. } => "set-IPv4",
-            Commands::GetTime { .. } => "get-time",
-            Commands::SetTime { .. } => "set-time",
-            Commands::GetListener { .. } => "get-listener",
-            Commands::SetListener { .. } => "set-listener",
-            Commands::GetDoor { .. } => "get-door",
-            Commands::SetDoor { .. } => "set-door",
-            Commands::SetDoorPasscodes { .. } => "set-door-passcodes",
-            Commands::OpenDoor { .. } => "open-door",
-            Commands::GetStatus { .. } => "get-status",
-            Commands::GetCards { .. } => "get-cards",
-            Commands::GetCard { .. } => "get-card",
-            Commands::GetCardAtIndex { .. } => "get-card-at-index",
-            Commands::PutCard { .. } => "put-card",
-            Commands::DeleteCard { .. } => "delete-card",
-            Commands::DeleteAllCards { .. } => "delete-all-cards",
-            Commands::GetEvent { .. } => "get-event",
-            Commands::GetEventIndex { .. } => "get-event-index",
-            Commands::SetEventIndex { .. } => "set-event-index",
-            Commands::RecordSpecialEvents { .. } => "record-special-events",
-            Commands::GetTimeProfile { .. } => "get-time-profile",
+            Commands::FindControllersCmd { .. } => "find-controllers",
+            Commands::GetControllerCmd { .. } => "get-controller",
+            Commands::SetIPv4Cmd { .. } => "set-IPv4",
+            Commands::GetTimeCmd { .. } => "get-time",
+            Commands::SetTimeCmd { .. } => "set-time",
+            Commands::GetListenerCmd { .. } => "get-listener",
+            Commands::SetListenerCmd { .. } => "set-listener",
+            Commands::GetDoorCmd { .. } => "get-door",
+            Commands::SetDoorCmd { .. } => "set-door",
+            Commands::SetDoorPasscodesCmd { .. } => "set-door-passcodes",
+            Commands::OpenDoorCmd { .. } => "open-door",
+            Commands::GetStatusCmd { .. } => "get-status",
+            Commands::GetCardsCmd { .. } => "get-cards",
+            Commands::GetCardCmd { .. } => "get-card",
+            Commands::GetCardAtIndexCmd { .. } => "get-card-at-index",
+            Commands::PutCardCmd { .. } => "put-card",
+            Commands::DeleteCardCmd { .. } => "delete-card",
+            Commands::DeleteAllCardsCmd { .. } => "delete-all-cards",
+            Commands::GetEventCmd { .. } => "get-event",
+            Commands::GetEventIndexCmd { .. } => "get-event-index",
+            Commands::SetEventIndexCmd { .. } => "set-event-index",
+            Commands::RecordSpecialEventsCmd { .. } => "record-special-events",
+            Commands::GetTimeProfileCmd { .. } => "get-time-profile",
         }
     }
 
     pub fn handle(&self, cfg: uhppoted::Config) {
         match self {
-            Commands::FindControllers(cmd) => cmd.handle(cfg),
-            Commands::GetController(cmd) => cmd.handle(cfg),
-            Commands::SetIPv4(cmd) => cmd.handle(cfg),
-            Commands::GetTime(cmd) => cmd.handle(cfg),
-            Commands::SetTime(cmd) => cmd.handle(cfg),
-            Commands::GetListener(cmd) => cmd.handle(cfg),
-            Commands::SetListener(cmd) => cmd.handle(cfg),
-            Commands::GetDoor(cmd) => cmd.handle(cfg),
-            Commands::SetDoor(cmd) => cmd.handle(cfg),
-            Commands::SetDoorPasscodes(cmd) => cmd.handle(cfg),
-            Commands::OpenDoor(cmd) => cmd.handle(cfg),
-            Commands::GetStatus(cmd) => cmd.handle(cfg),
-            Commands::GetCards(cmd) => cmd.handle(cfg),
-            Commands::GetCard(cmd) => cmd.handle(cfg),
-            Commands::GetCardAtIndex(cmd) => cmd.handle(cfg),
-            Commands::PutCard(cmd) => cmd.handle(cfg),
-            Commands::DeleteCard(cmd) => cmd.handle(cfg),
-            Commands::DeleteAllCards(cmd) => cmd.handle(cfg),
-            Commands::GetEvent(cmd) => cmd.handle(cfg),
-            Commands::GetEventIndex(cmd) => cmd.handle(cfg),
-            Commands::SetEventIndex(cmd) => cmd.handle(cfg),
-            Commands::RecordSpecialEvents(cmd) => cmd.handle(cfg),
-            Commands::GetTimeProfile(cmd) => cmd.handle(cfg),
+            Commands::FindControllersCmd(cmd) => cmd.handle(cfg),
+            Commands::GetControllerCmd(cmd) => cmd.handle(cfg),
+            Commands::SetIPv4Cmd(cmd) => cmd.handle(cfg),
+            Commands::GetTimeCmd(cmd) => cmd.handle(cfg),
+            Commands::SetTimeCmd(cmd) => cmd.handle(cfg),
+            Commands::GetListenerCmd(cmd) => cmd.handle(cfg),
+            Commands::SetListenerCmd(cmd) => cmd.handle(cfg),
+            Commands::GetDoorCmd(cmd) => cmd.handle(cfg),
+            Commands::SetDoorCmd(cmd) => cmd.handle(cfg),
+            Commands::SetDoorPasscodesCmd(cmd) => cmd.handle(cfg),
+            Commands::OpenDoorCmd(cmd) => cmd.handle(cfg),
+            Commands::GetStatusCmd(cmd) => cmd.handle(cfg),
+            Commands::GetCardsCmd(cmd) => cmd.handle(cfg),
+            Commands::GetCardCmd(cmd) => cmd.handle(cfg),
+            Commands::GetCardAtIndexCmd(cmd) => cmd.handle(cfg),
+            Commands::PutCardCmd(cmd) => cmd.handle(cfg),
+            Commands::DeleteCardCmd(cmd) => cmd.handle(cfg),
+            Commands::DeleteAllCardsCmd(cmd) => cmd.handle(cfg),
+            Commands::GetEventCmd(cmd) => cmd.handle(cfg),
+            Commands::GetEventIndexCmd(cmd) => cmd.handle(cfg),
+            Commands::SetEventIndexCmd(cmd) => cmd.handle(cfg),
+            Commands::RecordSpecialEventsCmd(cmd) => cmd.handle(cfg),
+            Commands::GetTimeProfileCmd(cmd) => cmd.handle(cfg),
         }
     }
 
@@ -440,13 +440,13 @@ impl Commands {
     }
 }
 
-impl FindControllerArgs {
+impl FindController {
     pub fn handle(&self, cfg: uhppoted::Config) {
         commands::find_controllers(cfg);
     }
 }
 
-impl GetControllerArgs {
+impl GetController {
     pub fn handle(&self, cfg: uhppoted::Config) {
         commands::get_controller(
             cfg,
@@ -457,7 +457,7 @@ impl GetControllerArgs {
     }
 }
 
-impl SetIPv4Args {
+impl SetIPv4 {
     pub fn handle(&self, cfg: uhppoted::Config) {
         commands::set_IPv4(
             cfg,
@@ -471,7 +471,7 @@ impl SetIPv4Args {
     }
 }
 
-impl GetTimeArgs {
+impl GetTime {
     pub fn handle(&self, cfg: uhppoted::Config) {
         commands::get_time(
             cfg,
@@ -482,7 +482,7 @@ impl GetTimeArgs {
     }
 }
 
-impl SetTimeArgs {
+impl SetTime {
     pub fn handle(&self, cfg: uhppoted::Config) {
         let datetime = Local::now().naive_local();
 
@@ -496,7 +496,7 @@ impl SetTimeArgs {
     }
 }
 
-impl GetListenerArgs {
+impl GetListener {
     pub fn handle(&self, cfg: uhppoted::Config) {
         commands::get_listener(
             cfg,
@@ -507,7 +507,7 @@ impl GetListenerArgs {
     }
 }
 
-impl SetListenerArgs {
+impl SetListener {
     pub fn handle(&self, cfg: uhppoted::Config) {
         commands::set_listener(
             cfg,
@@ -520,7 +520,7 @@ impl SetListenerArgs {
     }
 }
 
-impl GetDoorArgs {
+impl GetDoor {
     pub fn handle(&self, cfg: uhppoted::Config) {
         commands::get_door(
             cfg,
@@ -532,7 +532,7 @@ impl GetDoorArgs {
     }
 }
 
-impl SetDoorArgs {
+impl SetDoor {
     pub fn handle(&self, cfg: uhppoted::Config) {
         commands::set_door(
             cfg,
@@ -546,7 +546,7 @@ impl SetDoorArgs {
     }
 }
 
-impl SetDoorPasscodesArgs {
+impl SetDoorPasscodes {
     pub fn handle(&self, cfg: uhppoted::Config) {
         commands::set_door_passcodes(
             cfg,
@@ -559,7 +559,7 @@ impl SetDoorPasscodesArgs {
     }
 }
 
-impl OpenDoorArgs {
+impl OpenDoor {
     pub fn handle(&self, cfg: uhppoted::Config) {
         commands::open_door(
             cfg,
@@ -571,7 +571,7 @@ impl OpenDoorArgs {
     }
 }
 
-impl GetStatusArgs {
+impl GetStatus {
     pub fn handle(&self, cfg: uhppoted::Config) {
         commands::get_status(
             cfg,
@@ -582,7 +582,7 @@ impl GetStatusArgs {
     }
 }
 
-impl GetCardsArgs {
+impl GetCards {
     pub fn handle(&self, cfg: uhppoted::Config) {
         commands::get_cards(
             cfg,
@@ -593,7 +593,7 @@ impl GetCardsArgs {
     }
 }
 
-impl GetCardArgs {
+impl GetCard {
     pub fn handle(&self, cfg: uhppoted::Config) {
         commands::get_card(
             cfg,
@@ -605,7 +605,7 @@ impl GetCardArgs {
     }
 }
 
-impl GetCardAtIndexArgs {
+impl GetCardAtIndex {
     pub fn handle(&self, cfg: uhppoted::Config) {
         commands::get_card_at_index(
             cfg,
@@ -617,7 +617,7 @@ impl GetCardAtIndexArgs {
     }
 }
 
-impl PutCardArgs {
+impl PutCard {
     pub fn handle(&self, cfg: uhppoted::Config) {
         commands::put_card(
             cfg,
@@ -634,7 +634,7 @@ impl PutCardArgs {
     }
 }
 
-impl DeleteCardArgs {
+impl DeleteCard {
     pub fn handle(&self, cfg: uhppoted::Config) {
         commands::delete_card(
             cfg,
@@ -646,7 +646,7 @@ impl DeleteCardArgs {
     }
 }
 
-impl DeleteAllCardsArgs {
+impl DeleteAllCards {
     pub fn handle(&self, cfg: uhppoted::Config) {
         commands::delete_all_cards(
             cfg,
@@ -657,7 +657,7 @@ impl DeleteAllCardsArgs {
     }
 }
 
-impl GetEventArgs {
+impl GetEvent {
     pub fn handle(&self, cfg: uhppoted::Config) {
         commands::get_event(
             cfg,
@@ -669,7 +669,7 @@ impl GetEventArgs {
     }
 }
 
-impl GetEventIndexArgs {
+impl GetEventIndex {
     pub fn handle(&self, cfg: uhppoted::Config) {
         commands::get_event_index(
             cfg,
@@ -680,7 +680,7 @@ impl GetEventIndexArgs {
     }
 }
 
-impl SetEventIndexArgs {
+impl SetEventIndex {
     pub fn handle(&self, cfg: uhppoted::Config) {
         commands::set_event_index(
             cfg,
@@ -692,7 +692,7 @@ impl SetEventIndexArgs {
     }
 }
 
-impl RecordSpecialEventsArgs {
+impl RecordSpecialEvents {
     pub fn handle(&self, cfg: uhppoted::Config) {
         commands::record_special_events(
             cfg,
@@ -704,7 +704,7 @@ impl RecordSpecialEventsArgs {
     }
 }
 
-impl GetTimeProfileArgs {
+impl GetTimeProfile {
     pub fn handle(&self, cfg: uhppoted::Config) {
         commands::get_time_profile(
             cfg,

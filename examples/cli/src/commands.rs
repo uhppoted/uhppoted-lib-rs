@@ -431,3 +431,21 @@ pub fn record_special_events(
         Err(e) => error(e),
     };
 }
+
+pub fn get_time_profile(
+    cfg: uhppoted::Config,
+    controller: u32,
+    dest: Option<SocketAddrV4>,
+    transport: Option<Transport>,
+    profile: u8,
+) {
+    let response = match resolve(controller, dest, transport) {
+        Some(c) => uhppoted::get_time_profile(&cfg, c, profile, TIMEOUT),
+        None => uhppoted::get_time_profile(&cfg, controller, profile, TIMEOUT),
+    };
+
+    match response {
+        Ok(reply) => println!("{:#?}\n", reply),
+        Err(e) => error(e),
+    };
+}

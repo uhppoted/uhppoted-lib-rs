@@ -93,6 +93,9 @@ pub enum Commands {
 
     #[command(name = "record-special-events")]
     RecordSpecialEvents(RecordSpecialEventsArgs),
+
+    #[command(name = "get-time-profile")]
+    GetTimeProfile(GetTimeProfileArgs),
 }
 
 #[derive(clap::Args, Debug)]
@@ -343,6 +346,15 @@ pub struct RecordSpecialEventsArgs {
     pub enable: bool,
 }
 
+#[derive(clap::Args, Debug)]
+pub struct GetTimeProfileArgs {
+    #[command(flatten)]
+    pub controller: ControllerArgs,
+
+    #[arg(long)]
+    pub profile: u8,
+}
+
 impl Commands {
     pub fn name(&self) -> &'static str {
         match self {
@@ -368,6 +380,7 @@ impl Commands {
             Commands::GetEventIndex { .. } => "get-event-index",
             Commands::SetEventIndex { .. } => "set-event-index",
             Commands::RecordSpecialEvents { .. } => "record-special-events",
+            Commands::GetTimeProfile { .. } => "get-time-profile",
         }
     }
 
@@ -395,6 +408,7 @@ impl Commands {
             Commands::GetEventIndex(cmd) => cmd.handle(cfg),
             Commands::SetEventIndex(cmd) => cmd.handle(cfg),
             Commands::RecordSpecialEvents(cmd) => cmd.handle(cfg),
+            Commands::GetTimeProfile(cmd) => cmd.handle(cfg),
         }
     }
 
@@ -420,6 +434,8 @@ impl Commands {
             "get-event",
             "get-event-index",
             "set-event-index",
+            "record-special-events",
+            "get-time-profile",
         ]
     }
 }
@@ -684,6 +700,18 @@ impl RecordSpecialEventsArgs {
             self.controller.dest,
             self.controller.transport(),
             self.enable,
+        );
+    }
+}
+
+impl GetTimeProfileArgs {
+    pub fn handle(&self, cfg: uhppoted::Config) {
+        commands::get_time_profile(
+            cfg,
+            self.controller.controller,
+            self.controller.dest,
+            self.controller.transport(),
+            self.profile,
         );
     }
 }

@@ -1,4 +1,4 @@
-use chrono::{NaiveDate, NaiveDateTime};
+use chrono::{NaiveDate, NaiveDateTime, NaiveTime, Weekday};
 use std::collections::HashMap;
 use std::net::{Ipv4Addr, SocketAddrV4};
 
@@ -97,4 +97,42 @@ pub struct EventRecord {
     pub card: u32,
     pub access_granted: bool,
     pub reason: Reason,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct TimeProfile {
+    pub profile: u8,
+    pub start_date: Option<NaiveDate>,
+    pub end_date: Option<NaiveDate>,
+    pub weekdays: HashMap<Weekday, bool>,
+    pub segments: Vec<Segment>,
+    pub linked: Option<u8>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Segment {
+    pub start: NaiveTime,
+    pub end: NaiveTime,
+}
+
+impl Segment {
+    pub fn from(start: Option<NaiveTime>, end: Option<NaiveTime>) -> Option<Self> {
+        let unknown = NaiveTime::from_hms_opt(0, 0, 0)?;
+
+        let segment = match (start, end) {
+            (Some(p), Some(q)) => Self { start: p, end: q },
+            (Some(p), None) => Self { start: p, end: unknown },
+            (None, Some(q)) => Self { start: unknown, end: q },
+            (None, None) => Self {
+                start: unknown,
+                end: unknown,
+            },
+        };
+
+        if segment.start == unknown && segment.end == unknown {
+            None
+        } else {
+            Some(segment)
+        }
+    }
 }

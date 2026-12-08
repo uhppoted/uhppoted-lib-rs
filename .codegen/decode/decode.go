@@ -216,6 +216,18 @@ func values(t lib.ResponseTest) []val {
 				Value: str(a.Value),
 			})
 
+		case a.Type == "datetime":
+			values = append(values, val{
+				Name:  codegen.SnakeCase(a.Name),
+				Value: datetime(a.Value),
+			})
+
+		case a.Type == "optional datetime":
+			values = append(values, val{
+				Name:  codegen.SnakeCase(a.Name),
+				Value: optionalDateTime(a.Value),
+			})
+
 		case a.Type == "date":
 			values = append(values, val{
 				Name:  codegen.SnakeCase(a.Name),
@@ -240,16 +252,10 @@ func values(t lib.ResponseTest) []val {
 				Value: timeOnly(a.Value),
 			})
 
-		case a.Type == "datetime":
+		case a.Type == "HHmm":
 			values = append(values, val{
 				Name:  codegen.SnakeCase(a.Name),
-				Value: datetime(a.Value),
-			})
-
-		case a.Type == "optional datetime":
-			values = append(values, val{
-				Name:  codegen.SnakeCase(a.Name),
-				Value: optionalDateTime(a.Value),
+				Value: hhmm(a.Value),
 			})
 
 		default:
@@ -274,6 +280,28 @@ func str(v any) string {
 	s := fmt.Sprintf("%v", v)
 
 	return fmt.Sprintf(`"%v".to_string()`, s)
+}
+
+func datetime(v any) string {
+	s := fmt.Sprintf("%v", v)
+
+	if datetime, err := time.ParseInLocation("2006-01-02 15:04:05", s, time.Local); err != nil {
+		panic(fmt.Sprintf("invalid datetime (%v)", v))
+	} else {
+		return fmt.Sprintf(`NaiveDateTime::parse_from_str("%v", "%%Y-%%m-%%d %%H:%%M:%%S").unwrap()`, datetime.Format("2006-01-02 15:04:05"))
+	}
+}
+
+func optionalDateTime(v any) string {
+	s := fmt.Sprintf("%v", v)
+
+	if s == "" || s == "0001-01-01 00:00:00" {
+		return "None"
+	} else if datetime, err := time.ParseInLocation("2006-01-02 15:04:05", s, time.Local); err != nil {
+		panic(fmt.Sprintf("invalid datetime (%v)", v))
+	} else {
+		return fmt.Sprintf(`Some(NaiveDateTime::parse_from_str("%v", "%%Y-%%m-%%d %%H:%%M:%%S").unwrap())`, datetime.Format("2006-01-02 15:04:05"))
+	}
 }
 
 func dateOnly(v any) string {
@@ -318,24 +346,12 @@ func timeOnly(v any) string {
 	}
 }
 
-func datetime(v any) string {
+func hhmm(v any) string {
 	s := fmt.Sprintf("%v", v)
 
-	if datetime, err := time.ParseInLocation("2006-01-02 15:04:05", s, time.Local); err != nil {
-		panic(fmt.Sprintf("invalid datetime (%v)", v))
+	if t, err := time.ParseInLocation("15:04", s, time.Local); err != nil {
+		panic(fmt.Sprintf("invalid time (%v)", v))
 	} else {
-		return fmt.Sprintf(`NaiveDateTime::parse_from_str("%v", "%%Y-%%m-%%d %%H:%%M:%%S").unwrap()`, datetime.Format("2006-01-02 15:04:05"))
-	}
-}
-
-func optionalDateTime(v any) string {
-	s := fmt.Sprintf("%v", v)
-
-	if s == "" || s == "0001-01-01 00:00:00" {
-		return "None"
-	} else if datetime, err := time.ParseInLocation("2006-01-02 15:04:05", s, time.Local); err != nil {
-		panic(fmt.Sprintf("invalid datetime (%v)", v))
-	} else {
-		return fmt.Sprintf(`Some(NaiveDateTime::parse_from_str("%v", "%%Y-%%m-%%d %%H:%%M:%%S").unwrap())`, datetime.Format("2006-01-02 15:04:05"))
+		return fmt.Sprintf(`Some(NaiveTime::parse_from_str("%v", "%%H:%%M").unwrap())`, t.Format("15:04"))
 	}
 }

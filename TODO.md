@@ -48,7 +48,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 - [x] get-event-index
 - [x] set-event-index
 - [x] record-special-events
-- [ ] get-time-profile
+- [x] get-time-profile
 - [ ] set-time-profile
 - [ ] clear-time-profiles
 - [ ] add-task

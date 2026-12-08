@@ -78,6 +78,7 @@ The API is documented in the [API.md](API.md) file - for convenience the availab
 - [`get_event_index`](API.md#get_event_index)
 - [`set_event_index`](API.md#set_event_index)
 - [`record_special_events`](API.md#record_special_events)
+- [`get_time_profile`](API.md#get_time_profile)
 
 
 ## License

@@ -24,6 +24,7 @@ PIN ?= 7531
 FIRSTCARD ?= 1,3
 EVENT_INDEX ?= 13
 RECORD_SPECIAL_EVENTS ?= --enable
+PROFILE_ID ?= 29
 
 clean:
 	cargo clean
@@ -143,3 +144,6 @@ set-event-index: build
 
 record-special-events: build
 	$(CLI) record-special-events --controller $(CONTROLLER) $(RECORD_SPECIAL_EVENTS)
+
+get-time-profile: build
+	$(CLI) get-time-profile --controller $(CONTROLLER) --profile $(PROFILE_ID)

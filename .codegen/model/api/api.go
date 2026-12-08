@@ -83,6 +83,20 @@ type EventRecord struct {
 	Reason        uint8
 }
 
+type TimeProfile struct {
+	Profile   uint8
+	StartDate time.Time
+	EndDate   time.Time
+	Weekdays  map[time.Weekday]bool
+	Segments  []Segment
+	Linked    uint8
+}
+
+type Segment struct {
+	Start time.Time
+	End   time.Time
+}
+
 func (v ControllerList) String() string {
 	var b strings.Builder
 
@@ -226,6 +240,47 @@ func (v Event) String() string {
 	fmt.Fprintf(&b, "        card: %v,\n", v.Card)
 	fmt.Fprintf(&b, "        access_granted: %v,\n", v.AccessGranted)
 	fmt.Fprintf(&b, "        reason: %v.into(),\n", v.Reason)
+	fmt.Fprintf(&b, "    }")
+
+	return b.String()
+}
+
+func (v TimeProfile) String() string {
+	var b strings.Builder
+
+	start := fmt.Sprintf("Some(NaiveDate::parse_from_str(\"%v\", \"%%Y-%%m-%%d\").unwrap())", v.StartDate.Format("2006-01-02"))
+	end := fmt.Sprintf("Some(NaiveDate::parse_from_str(\"%v\", \"%%Y-%%m-%%d\").unwrap())", v.EndDate.Format("2006-01-02"))
+
+	weekdays := []string{
+		fmt.Sprintf("(Weekday::Mon,%v)", v.Weekdays[time.Monday]),
+		fmt.Sprintf("(Weekday::Tue,%v)", v.Weekdays[time.Tuesday]),
+		fmt.Sprintf("(Weekday::Wed,%v)", v.Weekdays[time.Wednesday]),
+		fmt.Sprintf("(Weekday::Thu,%v)", v.Weekdays[time.Thursday]),
+		fmt.Sprintf("(Weekday::Fri,%v)", v.Weekdays[time.Friday]),
+		fmt.Sprintf("(Weekday::Sat,%v)", v.Weekdays[time.Saturday]),
+		fmt.Sprintf("(Weekday::Sun,%v)", v.Weekdays[time.Sunday]),
+	}
+
+	segments := []string{}
+
+	for _, segment := range v.Segments {
+		start := fmt.Sprintf("NaiveTime::from_hms_opt(%v, %v, 0)", segment.Start.Hour(), segment.Start.Minute())
+		end := fmt.Sprintf("NaiveTime::from_hms_opt(%v, %v, 0)", segment.End.Hour(), segment.End.Minute())
+		segments = append(segments, fmt.Sprintf("Segment::from(%v, %v).unwrap()", start, end))
+	}
+
+	linked := "None"
+	if v.Linked > 0 {
+		linked = fmt.Sprintf("Some(%v)", v.Linked)
+	}
+
+	fmt.Fprintf(&b, "%s {\n", "TimeProfile")
+	fmt.Fprintf(&b, "        profile: %v,\n", v.Profile)
+	fmt.Fprintf(&b, "        start_date: %v,\n", start)
+	fmt.Fprintf(&b, "        end_date: %v,\n", end)
+	fmt.Fprintf(&b, "        weekdays: %v,\n", fmt.Sprintf("HashMap::from([%v])", strings.Join(weekdays, ", ")))
+	fmt.Fprintf(&b, "        segments: %v,\n", fmt.Sprintf("vec![%v]", strings.Join(segments, ", ")))
+	fmt.Fprintf(&b, "        linked: %v,\n", linked)
 	fmt.Fprintf(&b, "    }")
 
 	return b.String()

@@ -1,4 +1,4 @@
-use chrono::NaiveDateTime;
+use chrono::{NaiveDateTime, Weekday};
 use std::collections::HashMap;
 use std::net::{Ipv4Addr, SocketAddrV4};
 use std::time::Duration;
@@ -43,10 +43,12 @@ pub type StatusRecord = structs::StatusRecord;
 pub type DoorRecord = structs::DoorRecord;
 pub type CardRecord = structs::CardRecord;
 pub type EventRecord = structs::EventRecord;
+pub type TimeProfile = structs::TimeProfile;
 
 pub type Doors = structs::Doors;
 pub type Alarms = structs::Alarms;
 pub type Event = structs::Event;
+pub type Segment = structs::Segment;
 
 pub type DoorMode = enums::DoorMode;
 
@@ -604,4 +606,65 @@ pub fn record_special_events<T: controller::ControllerRef>(
     validate!(response.controller, id);
 
     Ok(response.ok)
+}
+
+pub fn get_time_profile<T: controller::ControllerRef>(
+    cfg: &Config,
+    controller: T,
+    profile: u8,
+    timeout: Duration,
+) -> Result<TimeProfile> {
+    let id = controller.id();
+    let request = encode::get_time_profile_request(id, profile)?;
+    let reply = exec(cfg, controller, request, timeout)?;
+    let response = decode::get_time_profile_response(&reply)?;
+
+    validate!(response.controller, id);
+
+    if response.profile == 0 {
+        return Err(error::ErrorKind::ProfileNotFound.into());
+    }
+
+    if response.profile != profile {
+        return Err(error::ErrorKind::InvalidResponse.into());
+    }
+
+    let weekdays: HashMap<Weekday, bool> = HashMap::from([
+        (Weekday::Mon, response.monday),
+        (Weekday::Tue, response.tuesday),
+        (Weekday::Wed, response.wednesday),
+        (Weekday::Thu, response.thursday),
+        (Weekday::Fri, response.friday),
+        (Weekday::Sat, response.saturday),
+        (Weekday::Sun, response.sunday),
+    ]);
+
+    let mut segments: Vec<Segment> = vec![];
+
+    if let Some(segment) = Segment::from(response.segment_1_start, response.segment_1_end) {
+        segments.push(segment);
+    }
+
+    if let Some(segment) = Segment::from(response.segment_2_start, response.segment_2_end) {
+        segments.push(segment);
+    }
+
+    if let Some(segment) = Segment::from(response.segment_3_start, response.segment_3_end) {
+        segments.push(segment);
+    }
+
+    let linked = match response.linked_profile {
+        0 => None,
+        1 => None,
+        _ => Some(response.linked_profile),
+    };
+
+    Ok(TimeProfile {
+        profile: response.profile,
+        start_date: response.start_date,
+        end_date: response.end_date,
+        weekdays: weekdays,
+        segments: segments,
+        linked: linked,
+    })
 }

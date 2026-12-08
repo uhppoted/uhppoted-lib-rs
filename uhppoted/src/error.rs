@@ -21,6 +21,7 @@ pub enum ErrorKind {
     CardDeleted,
     EventNotFound,
     EventOverwritten,
+    ProfileNotFound,
     IO,
     Other,
 }
@@ -79,6 +80,7 @@ impl ErrorKind {
             CardDeleted => "Card deleted",
             EventNotFound => "Event not found",
             EventOverwritten => "Event overwritten",
+            ProfileNotFound => "Profile not found",
             IO => "I/O",
             Other => "Other",
         }

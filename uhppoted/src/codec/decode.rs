@@ -541,6 +541,57 @@ impl codec::Decode for RecordSpecialEventsResponse {
     }
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct GetTimeProfileResponse {
+    pub controller: u32,
+    pub profile: u8,
+    pub start_date: Option<NaiveDate>,
+    pub end_date: Option<NaiveDate>,
+    pub monday: bool,
+    pub tuesday: bool,
+    pub wednesday: bool,
+    pub thursday: bool,
+    pub friday: bool,
+    pub saturday: bool,
+    pub sunday: bool,
+    pub segment_1_start: Option<NaiveTime>,
+    pub segment_1_end: Option<NaiveTime>,
+    pub segment_2_start: Option<NaiveTime>,
+    pub segment_2_end: Option<NaiveTime>,
+    pub segment_3_start: Option<NaiveTime>,
+    pub segment_3_end: Option<NaiveTime>,
+    pub linked_profile: u8,
+}
+
+impl codec::Decode for GetTimeProfileResponse {
+    fn decode(packet: &Msg) -> Result<GetTimeProfileResponse> {
+        validate!(packet, 0x98);
+
+        let response = GetTimeProfileResponse {
+            controller: unpack_uint32(packet, 4)?,
+            profile: unpack_uint8(packet, 8)?,
+            start_date: unpack_optional_date(packet, 9)?,
+            end_date: unpack_optional_date(packet, 13)?,
+            monday: unpack_bool(packet, 17)?,
+            tuesday: unpack_bool(packet, 18)?,
+            wednesday: unpack_bool(packet, 19)?,
+            thursday: unpack_bool(packet, 20)?,
+            friday: unpack_bool(packet, 21)?,
+            saturday: unpack_bool(packet, 22)?,
+            sunday: unpack_bool(packet, 23)?,
+            segment_1_start: unpack_HHmm(packet, 24)?,
+            segment_1_end: unpack_HHmm(packet, 26)?,
+            segment_2_start: unpack_HHmm(packet, 28)?,
+            segment_2_end: unpack_HHmm(packet, 30)?,
+            segment_3_start: unpack_HHmm(packet, 32)?,
+            segment_3_end: unpack_HHmm(packet, 34)?,
+            linked_profile: unpack_uint8(packet, 36)?,
+        };
+
+        Ok(response)
+    }
+}
+
 pub fn get_controller_response(packet: &Msg) -> Result<GetControllerResponse> {
     GetControllerResponse::decode(packet)
 }
@@ -626,6 +677,10 @@ pub fn record_special_events_response(packet: &Msg) -> Result<RecordSpecialEvent
     RecordSpecialEventsResponse::decode(packet)
 }
 
+pub fn get_time_profile_response(packet: &Msg) -> Result<GetTimeProfileResponse> {
+    GetTimeProfileResponse::decode(packet)
+}
+
 #[macro_export]
 macro_rules! bcd2string {
     ($slice:expr) => {{
@@ -708,6 +763,26 @@ fn unpack_version(packet: &Msg, offset: usize) -> Result<String> {
     Ok(format!("v{major:x}.{minor:02x}").to_string())
 }
 
+fn unpack_datetime(packet: &Msg, offset: usize) -> Result<NaiveDateTime> {
+    let slice: &[u8; 7] = packet[offset..offset + 7].try_into().unwrap();
+    let s: String = bcd2string!(slice);
+
+    match NaiveDateTime::parse_from_str(&s, "%Y%m%d%H%M%S") {
+        Ok(datetime) => Ok(datetime),
+        Err(_) => Err(Error::from(format!("invalid date/time string {}", s))),
+    }
+}
+
+fn unpack_optional_datetime(packet: &Msg, offset: usize) -> Result<Option<NaiveDateTime>> {
+    let slice: &[u8; 7] = packet[offset..offset + 7].try_into().unwrap();
+    let s: String = bcd2string!(slice);
+
+    match NaiveDateTime::parse_from_str(&s, "%Y%m%d%H%M%S") {
+        Ok(datetime) => Ok(Some(datetime)),
+        Err(_) => Ok(None),
+    }
+}
+
 fn unpack_date(packet: &Msg, offset: usize) -> Result<NaiveDate> {
     let slice: &[u8; 4] = packet[offset..offset + 4].try_into().unwrap();
     let s = bcd2string!(slice);
@@ -748,23 +823,14 @@ fn unpack_time(packet: &Msg, offset: usize) -> Result<NaiveTime> {
     }
 }
 
-fn unpack_datetime(packet: &Msg, offset: usize) -> Result<NaiveDateTime> {
-    let slice: &[u8; 7] = packet[offset..offset + 7].try_into().unwrap();
+#[allow(non_snake_case)]
+fn unpack_HHmm(packet: &Msg, offset: usize) -> Result<Option<NaiveTime>> {
+    let slice: &[u8; 2] = packet[offset..offset + 2].try_into().unwrap();
     let s: String = bcd2string!(slice);
 
-    match NaiveDateTime::parse_from_str(&s, "%Y%m%d%H%M%S") {
-        Ok(datetime) => Ok(datetime),
-        Err(_) => Err(Error::from(format!("invalid date/time string {}", s))),
-    }
-}
-
-fn unpack_optional_datetime(packet: &Msg, offset: usize) -> Result<Option<NaiveDateTime>> {
-    let slice: &[u8; 7] = packet[offset..offset + 7].try_into().unwrap();
-    let s: String = bcd2string!(slice);
-
-    match NaiveDateTime::parse_from_str(&s, "%Y%m%d%H%M%S") {
-        Ok(datetime) => Ok(Some(datetime)),
-        Err(_) => Ok(None),
+    match NaiveTime::parse_from_str(&s, "%H%M") {
+        Ok(time) => Ok(Some(time)),
+        Err(_) => Err(Error::from(format!("invalid HH:mm string {}", s))),
     }
 }
 

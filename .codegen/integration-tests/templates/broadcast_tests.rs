@@ -1,4 +1,4 @@
-use chrono::{NaiveDate, NaiveDateTime};
+use chrono::{NaiveDate, NaiveDateTime, NaiveTime, Weekday};
 use std::collections::HashMap;
 use std::net::{Ipv4Addr, SocketAddrV4};
 use std::time::Duration;
@@ -8,10 +8,12 @@ use uhppoted::DoorRecord;
 use uhppoted::ListenerRecord;
 use uhppoted::StatusRecord;
 use uhppoted::CardRecord;
+use uhppoted::TimeProfile;
 
 use uhppoted::Alarms;
 use uhppoted::Doors;
 use uhppoted::Event;
+use uhppoted::Segment;
 
 use uhppoted::DoorMode;
 

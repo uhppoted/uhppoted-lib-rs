@@ -657,6 +657,52 @@ func expected(f lib.Function, t lib.FuncTest) any {
 		return lookup(t.Replies[0], "ok").(bool)
 	}
 
+	if f.Name == "get time profile" {
+		reply := t.Replies[0]
+
+		weekdays := map[time.Weekday]bool{
+			time.Monday:    lookup(reply, "monday").(bool),
+			time.Tuesday:   lookup(reply, "tuesday").(bool),
+			time.Wednesday: lookup(reply, "wednesday").(bool),
+			time.Thursday:  lookup(reply, "thursday").(bool),
+			time.Friday:    lookup(reply, "friday").(bool),
+			time.Saturday:  lookup(reply, "saturday").(bool),
+			time.Sunday:    lookup(reply, "sunday").(bool),
+		}
+
+		segments := []api.Segment{}
+
+		{
+			start := HHmm(lookup(reply, "segment 1 start"))
+			end := HHmm(lookup(reply, "segment 1 end"))
+
+			segments = append(segments, api.Segment{start, end})
+		}
+
+		{
+			start := HHmm(lookup(reply, "segment 2 start"))
+			end := HHmm(lookup(reply, "segment 2 end"))
+
+			segments = append(segments, api.Segment{start, end})
+		}
+
+		{
+			start := HHmm(lookup(reply, "segment 3 start"))
+			end := HHmm(lookup(reply, "segment 3 end"))
+
+			segments = append(segments, api.Segment{start, end})
+		}
+
+		return api.TimeProfile{
+			Profile:   uint8(lookup(reply, "profile").(int)),
+			StartDate: api.ParseOptionalDate((lookup(reply, "start date").(string))),
+			EndDate:   api.ParseOptionalDate((lookup(reply, "end date").(string))),
+			Weekdays:  weekdays,
+			Segments:  segments,
+			Linked:    uint8(lookup(reply, "linked profile").(int)),
+		}
+	}
+
 	panic(fmt.Sprintf(">>>> OOOPS: %v", f.Name))
 }
 
@@ -732,5 +778,15 @@ func toDate(v any) time.Time {
 		panic(fmt.Sprintf("invalid date (%v)", v))
 	} else {
 		return date
+	}
+}
+
+func HHmm(v any) time.Time {
+	s := fmt.Sprintf("%v", v)
+
+	if hhmm, err := time.ParseInLocation("15:04", s, time.Local); err != nil {
+		panic(fmt.Sprintf("invalid HH:mm (%v)", v))
+	} else {
+		return hhmm
 	}
 }

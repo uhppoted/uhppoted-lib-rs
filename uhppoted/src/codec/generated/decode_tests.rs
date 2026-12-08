@@ -532,3 +532,38 @@ fn record_special_events() {
 
     assert_eq!(response, expected);
 }
+
+#[test]
+fn get_time_profile() {
+    let packet: Msg = [
+        0x17, 0x98, 0x00, 0x00, 0x78, 0x37, 0x2a, 0x18, 0x25, 0x20, 0x25, 0x11, 0x26, 0x20, 0x25, 0x12, 0x29, 0x01,
+        0x01, 0x00, 0x01, 0x00, 0x01, 0x01, 0x08, 0x30, 0x09, 0x45, 0x11, 0x35, 0x13, 0x15, 0x14, 0x01, 0x17, 0x59,
+        0x13, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    ];
+
+    let expected = GetTimeProfileResponse {
+        controller: 405419896,
+        profile: 37,
+        start_date: Some(NaiveDate::parse_from_str("2025-11-26", "%Y-%m-%d").unwrap()),
+        end_date: Some(NaiveDate::parse_from_str("2025-12-29", "%Y-%m-%d").unwrap()),
+        monday: true,
+        tuesday: true,
+        wednesday: false,
+        thursday: true,
+        friday: false,
+        saturday: true,
+        sunday: true,
+        segment_1_start: Some(NaiveTime::parse_from_str("08:30", "%H:%M").unwrap()),
+        segment_1_end: Some(NaiveTime::parse_from_str("09:45", "%H:%M").unwrap()),
+        segment_2_start: Some(NaiveTime::parse_from_str("11:35", "%H:%M").unwrap()),
+        segment_2_end: Some(NaiveTime::parse_from_str("13:15", "%H:%M").unwrap()),
+        segment_3_start: Some(NaiveTime::parse_from_str("14:01", "%H:%M").unwrap()),
+        segment_3_end: Some(NaiveTime::parse_from_str("17:59", "%H:%M").unwrap()),
+        linked_profile: 19,
+    };
+
+    let response = get_time_profile_response(&packet).unwrap();
+
+    assert_eq!(response, expected);
+}

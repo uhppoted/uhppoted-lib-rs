@@ -346,6 +346,18 @@ pub fn record_special_events_request(controller: u32, enabled: bool) -> Result<M
     Ok(packet)
 }
 
+pub fn get_time_profile_request(controller: u32, profile: u8) -> Result<Msg> {
+    let mut packet = [0x00; 64];
+
+    packet[0] = 0x17;
+    packet[1] = 0x98;
+
+    pack_uint32(controller, &mut packet, 4)?;
+    pack_uint8(profile, &mut packet, 8)?;
+
+    Ok(packet)
+}
+
 fn pack_uint8(v: u8, packet: &mut Msg, offset: usize) -> Result<()> {
     packet[offset] = v;
     Ok(())

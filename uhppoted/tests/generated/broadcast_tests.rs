@@ -1,4 +1,4 @@
-use chrono::{NaiveDate, NaiveDateTime};
+use chrono::{NaiveDate, NaiveDateTime, NaiveTime, Weekday};
 use std::collections::HashMap;
 use std::net::{Ipv4Addr, SocketAddrV4};
 use std::time::Duration;
@@ -8,10 +8,12 @@ use uhppoted::ControllerRecord;
 use uhppoted::DoorRecord;
 use uhppoted::ListenerRecord;
 use uhppoted::StatusRecord;
+use uhppoted::TimeProfile;
 
 use uhppoted::Alarms;
 use uhppoted::Doors;
 use uhppoted::Event;
+use uhppoted::Segment;
 
 use uhppoted::DoorMode;
 
@@ -455,6 +457,39 @@ fn record_special_events() {
     let enabled = true;
 
     let result = uhppoted::record_special_events(&stub.cfg, controller, enabled, TIMEOUT).unwrap();
+
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn get_time_profile() {
+    let stub = stub::broadcast();
+
+    let expected = TimeProfile {
+        profile: 37,
+        start_date: Some(NaiveDate::parse_from_str("2025-11-26", "%Y-%m-%d").unwrap()),
+        end_date: Some(NaiveDate::parse_from_str("2025-12-29", "%Y-%m-%d").unwrap()),
+        weekdays: HashMap::from([
+            (Weekday::Mon, true),
+            (Weekday::Tue, true),
+            (Weekday::Wed, false),
+            (Weekday::Thu, true),
+            (Weekday::Fri, false),
+            (Weekday::Sat, true),
+            (Weekday::Sun, true),
+        ]),
+        segments: vec![
+            Segment::from(NaiveTime::from_hms_opt(8, 30, 0), NaiveTime::from_hms_opt(9, 45, 0)).unwrap(),
+            Segment::from(NaiveTime::from_hms_opt(11, 35, 0), NaiveTime::from_hms_opt(13, 15, 0)).unwrap(),
+            Segment::from(NaiveTime::from_hms_opt(14, 1, 0), NaiveTime::from_hms_opt(17, 59, 0)).unwrap(),
+        ],
+        linked: Some(19),
+    };
+
+    let controller: u32 = 405419896;
+    let profile: u8 = 37;
+
+    let result = uhppoted::get_time_profile(&stub.cfg, controller, profile, TIMEOUT).unwrap();
 
     assert_eq!(result, expected);
 }

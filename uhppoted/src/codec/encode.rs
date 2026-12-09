@@ -1,4 +1,4 @@
-use chrono::{NaiveDate, NaiveDateTime};
+use chrono::{NaiveDate, NaiveDateTime, NaiveTime};
 use std::net::{Ipv4Addr, SocketAddrV4};
 
 use super::Msg;
@@ -358,6 +358,54 @@ pub fn get_time_profile_request(controller: u32, profile: u8) -> Result<Msg> {
     Ok(packet)
 }
 
+#[allow(clippy::too_many_arguments)]
+pub fn set_time_profile_request(
+    controller: u32,
+    profile: u8,
+    start_date: NaiveDate,
+    end_date: NaiveDate,
+    monday: bool,
+    tuesday: bool,
+    wednesday: bool,
+    thursday: bool,
+    friday: bool,
+    saturday: bool,
+    sunday: bool,
+    segment1_start: NaiveTime,
+    segment1_end: NaiveTime,
+    segment2_start: NaiveTime,
+    segment2_end: NaiveTime,
+    segment3_start: NaiveTime,
+    segment3_end: NaiveTime,
+    linked: u8,
+) -> Result<Msg> {
+    let mut packet = [0x00; 64];
+
+    packet[0] = 0x17;
+    packet[1] = 0x88;
+
+    pack_uint32(controller, &mut packet, 4)?;
+    pack_uint8(profile, &mut packet, 8)?;
+    pack_date(start_date, &mut packet, 9)?;
+    pack_date(end_date, &mut packet, 13)?;
+    pack_bool(monday, &mut packet, 17)?;
+    pack_bool(tuesday, &mut packet, 18)?;
+    pack_bool(wednesday, &mut packet, 19)?;
+    pack_bool(thursday, &mut packet, 20)?;
+    pack_bool(friday, &mut packet, 21)?;
+    pack_bool(saturday, &mut packet, 22)?;
+    pack_bool(sunday, &mut packet, 23)?;
+    pack_HHmm(segment1_start, &mut packet, 24)?;
+    pack_HHmm(segment1_end, &mut packet, 26)?;
+    pack_HHmm(segment2_start, &mut packet, 28)?;
+    pack_HHmm(segment2_end, &mut packet, 30)?;
+    pack_HHmm(segment3_start, &mut packet, 32)?;
+    pack_HHmm(segment3_end, &mut packet, 34)?;
+    pack_uint8(linked, &mut packet, 36)?;
+
+    Ok(packet)
+}
+
 fn pack_uint8(v: u8, packet: &mut Msg, offset: usize) -> Result<()> {
     packet[offset] = v;
     Ok(())
@@ -418,6 +466,15 @@ fn pack_datetime(v: NaiveDateTime, packet: &mut Msg, offset: usize) -> Result<()
     let bcd = string2bcd!(s.to_string(), 7);
 
     packet[offset..offset + 7].clone_from_slice(&bcd);
+    Ok(())
+}
+
+#[allow(non_snake_case)]
+fn pack_HHmm(v: NaiveTime, packet: &mut Msg, offset: usize) -> Result<()> {
+    let s = v.format("%H%M");
+    let bcd = string2bcd!(s.to_string(), 2);
+
+    packet[offset..offset + 2].clone_from_slice(&bcd);
     Ok(())
 }
 

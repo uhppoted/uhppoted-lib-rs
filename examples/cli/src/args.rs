@@ -1,4 +1,5 @@
-use chrono::{Local, NaiveDate};
+use chrono::{Local, NaiveDate, NaiveTime, Weekday};
+use regex::Regex;
 use std::net::{Ipv4Addr, SocketAddrV4};
 
 use clap::{Parser, Subcommand};
@@ -96,6 +97,9 @@ pub enum Commands {
 
     #[command(name = "get-time-profile")]
     GetTimeProfileCmd(GetTimeProfile),
+
+    #[command(name = "set-time-profile")]
+    SetTimeProfileCmd(SetTimeProfile),
 }
 
 #[derive(clap::Args, Debug)]
@@ -355,6 +359,15 @@ pub struct GetTimeProfile {
     pub profile: u8,
 }
 
+#[derive(clap::Args, Debug)]
+pub struct SetTimeProfile {
+    #[command(flatten)]
+    pub controller: ControllerArgs,
+
+    #[arg(long)]
+    pub profile: String,
+}
+
 impl Commands {
     pub fn name(&self) -> &'static str {
         match self {
@@ -381,6 +394,7 @@ impl Commands {
             Commands::SetEventIndexCmd { .. } => "set-event-index",
             Commands::RecordSpecialEventsCmd { .. } => "record-special-events",
             Commands::GetTimeProfileCmd { .. } => "get-time-profile",
+            Commands::SetTimeProfileCmd { .. } => "set-time-profile",
         }
     }
 
@@ -409,6 +423,7 @@ impl Commands {
             Commands::SetEventIndexCmd(cmd) => cmd.handle(cfg),
             Commands::RecordSpecialEventsCmd(cmd) => cmd.handle(cfg),
             Commands::GetTimeProfileCmd(cmd) => cmd.handle(cfg),
+            Commands::SetTimeProfileCmd(cmd) => cmd.handle(cfg),
         }
     }
 
@@ -436,6 +451,7 @@ impl Commands {
             "set-event-index",
             "record-special-events",
             "get-time-profile",
+            "set-time-profile",
         ]
     }
 }
@@ -712,6 +728,65 @@ impl GetTimeProfile {
             self.controller.dest,
             self.controller.transport(),
             self.profile,
+        );
+    }
+}
+
+impl SetTimeProfile {
+    pub fn handle(&self, cfg: uhppoted::Config) {
+        let re = Regex::new(
+            r"^\s*(\d+)\s*::\s*([^,]*)\s*,\s*([^,]*)\s*,\s*\[([^\]]*)\]\s*,\s*\[([^\]]*)\]\s*(?:,\s*(\d*))?\s*$",
+        )
+        .unwrap();
+
+        let _profile = self.profile.to_lowercase();
+        let fields = re.captures(&_profile).unwrap();
+
+        let profile_id: u8 = fields[1].parse().unwrap();
+
+        let start_date = NaiveDate::parse_from_str(&fields[2], "%Y-%m-%d").unwrap();
+        let end_date = NaiveDate::parse_from_str(&fields[3], "%Y-%m-%d").unwrap();
+
+        let weekdays: Vec<Weekday> = fields[4]
+            .contains("mon")
+            .then_some(Weekday::Mon)
+            .into_iter()
+            .chain(fields[4].contains("tue").then_some(Weekday::Tue))
+            .chain(fields[4].contains("wed").then_some(Weekday::Wed))
+            .chain(fields[4].contains("thu").then_some(Weekday::Thu))
+            .chain(fields[4].contains("fri").then_some(Weekday::Fri))
+            .chain(fields[4].contains("sat").then_some(Weekday::Sat))
+            .chain(fields[4].contains("sun").then_some(Weekday::Sun))
+            .collect();
+
+        let segments: Vec<uhppoted::Segment> = fields[5]
+            .split(',')
+            .filter(|s| !s.is_empty())
+            .map(|token| {
+                let (start, end) = token.split_once('-').unwrap();
+                uhppoted::Segment {
+                    start: NaiveTime::parse_from_str(start, "%H:%M").unwrap(),
+                    end: NaiveTime::parse_from_str(end, "%H:%M").unwrap(),
+                }
+            })
+            .collect();
+
+        let mut profile = uhppoted::TimeProfile::new(profile_id)
+            .with_start_date(start_date)
+            .with_end_date(end_date)
+            .with_weekdays(weekdays)
+            .with_segments(segments);
+
+        if let Ok(linked) = fields[6].parse::<u8>() {
+            profile = profile.with_linked(linked);
+        }
+
+        commands::set_time_profile(
+            cfg,
+            self.controller.controller,
+            self.controller.dest,
+            self.controller.transport(),
+            profile,
         );
     }
 }

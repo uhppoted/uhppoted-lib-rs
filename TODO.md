@@ -14,6 +14,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 
 - [ ] integration tests
     - [ ] listen
+    - [ ] get-time-profile::ProfileNotFound
 
 - [ ] codegen
     - [x] decode: invalid SOM unit tests
@@ -51,7 +52,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 - [x] set-event-index
 - [x] record-special-events
 - [x] get-time-profile
-- [ ] set-time-profile
+- [x] set-time-profile
 - [ ] clear-time-profiles
 - [ ] add-task
 - [ ] refresh-tasklist

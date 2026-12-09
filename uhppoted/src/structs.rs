@@ -115,6 +115,59 @@ pub struct Segment {
     pub end: NaiveTime,
 }
 
+impl TimeProfile {
+    pub fn new(profile: u8) -> Self {
+        Self {
+            profile,
+            start_date: None,
+            end_date: None,
+            weekdays: HashMap::new(),
+            segments: Vec::new(),
+            linked: None,
+        }
+    }
+
+    pub fn with_start_date(mut self, date: NaiveDate) -> Self {
+        self.start_date = Some(date);
+        self
+    }
+
+    pub fn with_end_date(mut self, date: NaiveDate) -> Self {
+        self.end_date = Some(date);
+        self
+    }
+
+    pub fn with_weekday(mut self, day: Weekday) -> Self {
+        self.weekdays.insert(day, true);
+        self
+    }
+
+    pub fn with_weekdays(mut self, days: impl IntoIterator<Item = Weekday>) -> Self {
+        for day in days {
+            self.weekdays.insert(day, true);
+        }
+        self
+    }
+
+    pub fn with_segment(mut self, segment: Segment) -> Self {
+        self.segments.push(segment);
+        self
+    }
+
+    pub fn with_segments<I>(mut self, segments: I) -> Self
+    where
+        I: IntoIterator<Item = Segment>,
+    {
+        self.segments.extend(segments);
+        self
+    }
+
+    pub fn with_linked(mut self, linked: u8) -> Self {
+        self.linked = Some(linked);
+        self
+    }
+}
+
 impl Segment {
     pub fn from(start: Option<NaiveTime>, end: Option<NaiveTime>) -> Option<Self> {
         let unknown = NaiveTime::from_hms_opt(0, 0, 0)?;

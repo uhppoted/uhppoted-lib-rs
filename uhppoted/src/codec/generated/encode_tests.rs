@@ -425,3 +425,56 @@ fn get_time_profile() {
 
     assert_eq!(result, expected);
 }
+
+#[test]
+fn set_time_profile() {
+    let expected: Msg = [
+        0x17, 0x88, 0x00, 0x00, 0x78, 0x37, 0x2a, 0x18, 0x25, 0x20, 0x25, 0x11, 0x26, 0x20, 0x25, 0x12, 0x29, 0x01,
+        0x01, 0x00, 0x01, 0x00, 0x01, 0x01, 0x08, 0x30, 0x09, 0x45, 0x11, 0x35, 0x13, 0x15, 0x14, 0x01, 0x17, 0x59,
+        0x13, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    ];
+
+    let controller = 405419896;
+    let profile = 37;
+    let start_date = NaiveDate::parse_from_str("2025-11-26", "%Y-%m-%d").unwrap();
+    let end_date = NaiveDate::parse_from_str("2025-12-29", "%Y-%m-%d").unwrap();
+    let monday = true;
+    let tuesday = true;
+    let wednesday = false;
+    let thursday = true;
+    let friday = false;
+    let saturday = true;
+    let sunday = true;
+    let segment_1_start = NaiveTime::parse_from_str("08:30", "%H:%M").unwrap();
+    let segment_1_end = NaiveTime::parse_from_str("09:45", "%H:%M").unwrap();
+    let segment_2_start = NaiveTime::parse_from_str("11:35", "%H:%M").unwrap();
+    let segment_2_end = NaiveTime::parse_from_str("13:15", "%H:%M").unwrap();
+    let segment_3_start = NaiveTime::parse_from_str("14:01", "%H:%M").unwrap();
+    let segment_3_end = NaiveTime::parse_from_str("17:59", "%H:%M").unwrap();
+    let linked_profile_id = 19;
+
+    let result = set_time_profile_request(
+        controller,
+        profile,
+        start_date,
+        end_date,
+        monday,
+        tuesday,
+        wednesday,
+        thursday,
+        friday,
+        saturday,
+        sunday,
+        segment_1_start,
+        segment_1_end,
+        segment_2_start,
+        segment_2_end,
+        segment_3_start,
+        segment_3_end,
+        linked_profile_id,
+    )
+    .unwrap();
+
+    assert_eq!(result, expected);
+}

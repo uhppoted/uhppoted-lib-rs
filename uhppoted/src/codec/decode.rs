@@ -592,6 +592,25 @@ impl codec::Decode for GetTimeProfileResponse {
     }
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct SetTimeProfileResponse {
+    pub controller: u32,
+    pub ok: bool,
+}
+
+impl codec::Decode for SetTimeProfileResponse {
+    fn decode(packet: &Msg) -> Result<SetTimeProfileResponse> {
+        validate!(packet, 0x88);
+
+        let response = SetTimeProfileResponse {
+            controller: unpack_uint32(packet, 4)?,
+            ok: unpack_bool(packet, 8)?,
+        };
+
+        Ok(response)
+    }
+}
+
 pub fn get_controller_response(packet: &Msg) -> Result<GetControllerResponse> {
     GetControllerResponse::decode(packet)
 }
@@ -679,6 +698,10 @@ pub fn record_special_events_response(packet: &Msg) -> Result<RecordSpecialEvent
 
 pub fn get_time_profile_response(packet: &Msg) -> Result<GetTimeProfileResponse> {
     GetTimeProfileResponse::decode(packet)
+}
+
+pub fn set_time_profile_response(packet: &Msg) -> Result<SetTimeProfileResponse> {
+    SetTimeProfileResponse::decode(packet)
 }
 
 #[macro_export]

@@ -528,6 +528,42 @@ fn get_time_profile() {
 }
 
 #[test]
+fn set_time_profile() {
+    let stub = stub::udp();
+
+    let expected = true;
+
+    let controller: u32 = 405419896;
+    let profile = TimeProfile {
+        profile: 37,
+        start_date: Some(NaiveDate::parse_from_str("2025-11-26", "%Y-%m-%d").unwrap()),
+        end_date: Some(NaiveDate::parse_from_str("2025-12-29", "%Y-%m-%d").unwrap()),
+        weekdays: HashMap::from([
+            (Weekday::Mon, true),
+            (Weekday::Tue, true),
+            (Weekday::Wed, false),
+            (Weekday::Thu, true),
+            (Weekday::Fri, false),
+            (Weekday::Sat, true),
+            (Weekday::Sun, true),
+        ]),
+        segments: vec![
+            Segment::from(NaiveTime::from_hms_opt(8, 30, 0), NaiveTime::from_hms_opt(9, 45, 0)).unwrap(),
+            Segment::from(NaiveTime::from_hms_opt(11, 35, 0), NaiveTime::from_hms_opt(13, 15, 0)).unwrap(),
+            Segment::from(NaiveTime::from_hms_opt(14, 1, 0), NaiveTime::from_hms_opt(17, 59, 0)).unwrap(),
+        ],
+        linked: Some(19),
+    };
+
+    let c = Controller::new(controller)
+        .with_address(DEST)
+        .with_transport(Transport::Udp);
+    let result = uhppoted::set_time_profile(&stub.cfg, c, profile, TIMEOUT).unwrap();
+
+    assert_eq!(result, expected);
+}
+
+#[test]
 fn get_card_not_found() {
     let stub = stub::udp();
     let controller: u32 = 405419896;

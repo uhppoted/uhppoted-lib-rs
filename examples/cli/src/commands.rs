@@ -449,3 +449,21 @@ pub fn get_time_profile(
         Err(e) => error(e),
     };
 }
+
+pub fn set_time_profile(
+    cfg: uhppoted::Config,
+    controller: u32,
+    dest: Option<SocketAddrV4>,
+    transport: Option<Transport>,
+    profile: uhppoted::TimeProfile,
+) {
+    let response = match resolve(controller, dest, transport) {
+        Some(c) => uhppoted::set_time_profile(&cfg, c, profile, TIMEOUT),
+        None => uhppoted::set_time_profile(&cfg, controller, profile, TIMEOUT),
+    };
+
+    match response {
+        Ok(reply) => println!("{:#?}\n", reply),
+        Err(e) => error(e),
+    };
+}

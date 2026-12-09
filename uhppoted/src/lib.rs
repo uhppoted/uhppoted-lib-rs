@@ -1,4 +1,4 @@
-use chrono::{NaiveDateTime, Weekday};
+use chrono::{NaiveDateTime, NaiveTime, Weekday};
 use std::collections::HashMap;
 use std::net::{Ipv4Addr, SocketAddrV4};
 use std::time::Duration;
@@ -667,4 +667,71 @@ pub fn get_time_profile<T: controller::ControllerRef>(
         segments,
         linked,
     })
+}
+
+pub fn set_time_profile<T: controller::ControllerRef>(
+    cfg: &Config,
+    controller: T,
+    profile: TimeProfile,
+    timeout: Duration,
+) -> Result<bool> {
+    let id = controller.id();
+    let profile_id = profile.profile;
+
+    let start_date = match profile.start_date {
+        Some(date) => date,
+        None => return Err(error::ErrorKind::InvalidStartDate.into()),
+    };
+
+    let end_date = match profile.end_date {
+        Some(date) => date,
+        None => return Err(error::ErrorKind::InvalidEndDate.into()),
+    };
+
+    let monday = profile.weekdays.get(&Weekday::Mon).copied().unwrap_or(false);
+    let tuesday = profile.weekdays.get(&Weekday::Tue).copied().unwrap_or(false);
+    let wednesday = profile.weekdays.get(&Weekday::Wed).copied().unwrap_or(false);
+    let thursday = profile.weekdays.get(&Weekday::Thu).copied().unwrap_or(false);
+    let friday = profile.weekdays.get(&Weekday::Fri).copied().unwrap_or(false);
+    let saturday = profile.weekdays.get(&Weekday::Sat).copied().unwrap_or(false);
+    let sunday = profile.weekdays.get(&Weekday::Sun).copied().unwrap_or(false);
+
+    #[allow(clippy::get_first)]
+    let segment1_start = profile.segments.get(0).map(|s| s.start).unwrap_or(NaiveTime::MIN);
+    #[allow(clippy::get_first)]
+    let segment1_end = profile.segments.get(0).map(|s| s.end).unwrap_or(NaiveTime::MIN);
+    let segment2_start = profile.segments.get(1).map(|s| s.start).unwrap_or(NaiveTime::MIN);
+    let segment2_end = profile.segments.get(1).map(|s| s.end).unwrap_or(NaiveTime::MIN);
+    let segment3_start = profile.segments.get(2).map(|s| s.start).unwrap_or(NaiveTime::MIN);
+    let segment3_end = profile.segments.get(2).map(|s| s.end).unwrap_or(NaiveTime::MIN);
+
+    let linked = profile.linked.unwrap_or(0);
+
+    let request = encode::set_time_profile_request(
+        id,
+        profile_id,
+        start_date,
+        end_date,
+        monday,
+        tuesday,
+        wednesday,
+        thursday,
+        friday,
+        saturday,
+        sunday,
+        segment1_start,
+        segment1_end,
+        segment2_start,
+        segment2_end,
+        segment3_start,
+        segment3_end,
+        linked,
+    )?;
+
+    let reply = exec(cfg, controller, request, timeout)?;
+    let response = decode::set_time_profile_response(&reply)?;
+
+    validate!(response.controller, id);
+
+    Ok(response.ok)
 }

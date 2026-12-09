@@ -323,6 +323,45 @@ func args(t lib.FuncTest) []arg {
 		return args
 	}
 
+	if t.Name == "set-time-profile" {
+		args = append(args, arg{
+			Name:  "controller",
+			Type:  ": u32",
+			Value: lookup("controller"),
+		})
+
+		profile := api.TimeProfile{
+			Profile:   uint8(lookup("profile").(int)),
+			StartDate: toDate(lookup("start date").(string)),
+			EndDate:   toDate(lookup("end date").(string)),
+
+			Weekdays: map[time.Weekday]bool{
+				time.Monday:    lookup("monday").(bool),
+				time.Tuesday:   lookup("tuesday").(bool),
+				time.Wednesday: lookup("wednesday").(bool),
+				time.Thursday:  lookup("thursday").(bool),
+				time.Friday:    lookup("friday").(bool),
+				time.Saturday:  lookup("saturday").(bool),
+				time.Sunday:    lookup("sunday").(bool),
+			},
+
+			Segments: []api.Segment{
+				{HHmm(lookup("segment 1 start").(string)), HHmm(lookup("segment 1 end").(string))},
+				{HHmm(lookup("segment 2 start").(string)), HHmm(lookup("segment 2 end").(string))},
+				{HHmm(lookup("segment 3 start").(string)), HHmm(lookup("segment 3 end").(string))},
+			},
+			Linked: uint8(lookup("linked profile id").(int)),
+		}
+
+		args = append(args, arg{
+			Name:  "profile",
+			Type:  "",
+			Value: profile,
+		})
+
+		return args
+	}
+
 	for _, a := range t.Args {
 		switch {
 		case t.Name == "set-listener-addr-port" && a.Name == "interval":
@@ -701,6 +740,10 @@ func expected(f lib.Function, t lib.FuncTest) any {
 			Segments:  segments,
 			Linked:    uint8(lookup(reply, "linked profile").(int)),
 		}
+	}
+
+	if f.Name == "set time profile" {
+		return lookup(t.Replies[0], "ok").(bool)
 	}
 
 	panic(fmt.Sprintf(">>>> OOOPS: %v", f.Name))

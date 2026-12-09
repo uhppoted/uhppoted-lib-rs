@@ -146,6 +146,13 @@ func args(t lib.RequestTest) []arg {
 				Comma: comma,
 			})
 
+		case a.Type == "HHmm":
+			args = append(args, arg{
+				Name:  codegen.SnakeCase(a.Name),
+				Value: HHmm(a.Value),
+				Comma: comma,
+			})
+
 		case a.Type == "pin":
 			args = append(args, arg{
 				Name:  codegen.SnakeCase(a.Name),
@@ -204,27 +211,12 @@ func datetime(v any) string {
 	}
 }
 
-// func date(v any) string {
-// 	s := fmt.Sprintf("%v", v)
-// 	if d, err := time.ParseInLocation("2006-01-02", s, time.Local); err != nil {
-// 		panic(fmt.Sprintf("invalid date (%v)", v))
-// 	} else {
-// 		year, month, day := d.Date()
+func HHmm(v any) string {
+	s := fmt.Sprintf("%v", v)
 
-// 		return fmt.Sprintf(
-// 			"(Year => %v, Month => %v, Day => %v)",
-// 			uint16(year), uint8(month), uint8(day))
-// 	}
-// }
-
-// func HHmm(v any) string {
-// 	s := fmt.Sprintf("%v", v)
-// 	if hhmm, err := time.ParseInLocation("15:04", s, time.Local); err != nil {
-// 		panic(fmt.Sprintf("invalid HHmm (%v)", v))
-// 	} else {
-// 		hour := hhmm.Hour()
-// 		minute := hhmm.Minute()
-
-// 		return fmt.Sprintf("(Hour => %v, Minute => %v)", uint8(hour), uint8(minute))
-// 	}
-// }
+	if hhmm, err := time.ParseInLocation("15:04", s, time.Local); err != nil {
+		panic(fmt.Sprintf("invalid HHmm (%v)", v))
+	} else {
+		return fmt.Sprintf(`NaiveTime::parse_from_str("%v", "%%H:%%M").unwrap()`, hhmm.Format("15:04"))
+	}
+}

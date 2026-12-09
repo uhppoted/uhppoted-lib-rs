@@ -42,6 +42,7 @@ fn main() -> ExitCode {
 
     // ... execute
     if let Some(cmd) = args.command {
+        println!(">>>>>> WTF {:?}", cmd);
         cmd.handle(cfg);
 
         return ExitCode::SUCCESS;

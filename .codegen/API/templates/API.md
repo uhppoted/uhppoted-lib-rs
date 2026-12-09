@@ -123,14 +123,13 @@ Or more selectively:
 {{ . }}{{ end }}
 
 ```
-pub fn {{ .Name }}(cfg: &Config, timeout: Duration) -> Result<Vec<ControllerRecord>>
+pub fn {{ .Name }}(cfg: &Config{{ range .Args }}, {{ .Name }}: {{ .Type }}{{ end }}, timeout: Duration) -> Result<Vec<ControllerRecord>>
 
 where:
-- cfg      network configuration
+- {{ pad 10 "cfg"     }}  network configuration
 {{- range .Args }}
-- {{ .Name }}
-{{end}}
-- timeout  time limit to wait for a response
+- {{ pad 10 .Name     }}  {{ .Description }}{{end}}
+- {{ pad 10 "timeout" }}  time limit to wait for a response
 ```
 Returns `Ok({{ .Returns.Type }})` or `Error`.
 {{ if gt (len .Errors) 0 }}

@@ -26,7 +26,9 @@ type function struct {
 }
 
 type arg struct {
-	Name string
+	Name        string
+	Type        string
+	Description string
 }
 
 type returns struct {
@@ -43,6 +45,7 @@ type excludes struct {
 
 var API = []lib.Function{
 	lib.FindControllers,
+	lib.GetController,
 }
 
 func Generate() {
@@ -96,10 +99,20 @@ func transmogrify(functions []lib.Function, exclude excludes) []function {
 			continue
 		}
 
+		args := []arg{}
+
+		for _, a := range f.Args {
+			args = append(args, arg{
+				Name:        codegen.SnakeCase(a.Name),
+				Type:        typeof(a.Type),
+				Description: a.Description,
+			})
+		}
+
 		transmogrified = append(transmogrified, function{
 			Name:        codegen.SnakeCase(f.Name),
 			Description: format(f.Description),
-			Args:        []arg{},
+			Args:        args,
 			Returns: returns{
 				Type: "Vec<ControllerRecord>",
 			},
@@ -117,4 +130,17 @@ func format(text []string) []string {
 	lines := re.FindAllString(blob, -1)
 
 	return lines
+}
+
+func typeof(t string) string {
+	switch t {
+	case "uint32":
+		return "u32"
+
+	case "TController":
+		return "controller::ControllerRef"
+
+	default:
+		return "?"
+	}
 }

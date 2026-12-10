@@ -2,6 +2,7 @@
 
 - [`find_controllers`](#find_controllers)
 - [`get_controller`](#get_controller)
+- [`set_ipv4`](#set_ipv4)
 
 
 ---
@@ -129,24 +130,40 @@ pub fn find_controllers(cfg: &Config, timeout: Duration) -> Result<Vec<Controlle
 
 where:
 - cfg         network configuration
-- timeout     time limit to wait for a response
+- timeout     time limit on waiting for a response
 ```
 Returns `Ok(Vec<ControllerRecord>)` or `Error`.
 
 
 ### `get_controller`
 
-Retrieves the controller information for a single UHPPOTE controller..
+Retrieves the controller information for a single UHPPOTE controller.
 
 ```
-pub fn get_controller(cfg: &Config, controller: controller::ControllerRef, timeout: Duration) -> Result<Vec<ControllerRecord>>
+pub fn get_controller(cfg: &Config, controller: controller::ControllerRef, timeout: Duration) -> Result<ControllerRecord>
 
 where:
 - cfg         network configuration
-- controller  controller serial number or Controller struct.
-- timeout     time limit to wait for a response
+- controller  controller serial number or Controller struct
+- timeout     time limit on waiting for a response
 ```
-Returns `Ok(Vec<ControllerRecord>)` or `Error`.
+Returns `Ok(ControllerRecord)` or `Error`.
 
 
+### `set_ipv4`
+
+Sets the controller IPv4 address, netmask and gateway.
+
+```
+pub fn set_ipv4(cfg: &Config, controller: controller::ControllerRef, address: Ipv4Addr, netmask: Ipv4Addr, gateway: Ipv4Addr, timeout: Duration) -> Result<bool>
+
+where:
+- cfg         network configuration
+- controller  controller serial number or Controller struct
+- address     controller IPv4 address
+- netmask     controller IPv4 subnet mask
+- gateway     network gateway IPv4 address
+- timeout     time limit on waiting for a response
+```
+Returns `Ok(bool)` or `Error`.
 

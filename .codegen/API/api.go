@@ -2,6 +2,7 @@ package API
 
 import (
 	_ "embed"
+	"fmt"
 	"log"
 	"os"
 	"regexp"
@@ -21,7 +22,7 @@ type function struct {
 	Name        string
 	Description []string
 	Args        []arg
-	Returns     returns
+	Returns     string
 	Errors      []err
 }
 
@@ -29,10 +30,6 @@ type arg struct {
 	Name        string
 	Type        string
 	Description string
-}
-
-type returns struct {
-	Type string
 }
 
 type err struct {
@@ -46,6 +43,7 @@ type excludes struct {
 var API = []lib.Function{
 	lib.FindControllers,
 	lib.GetController,
+	lib.SetIPv4,
 }
 
 func Generate() {
@@ -113,10 +111,8 @@ func transmogrify(functions []lib.Function, exclude excludes) []function {
 			Name:        codegen.SnakeCase(f.Name),
 			Description: format(f.Description),
 			Args:        args,
-			Returns: returns{
-				Type: "Vec<ControllerRecord>",
-			},
-			Errors: []err{},
+			Returns:     typeof(f.Response),
+			Errors:      []err{},
 		})
 	}
 
@@ -132,15 +128,26 @@ func format(text []string) []string {
 	return lines
 }
 
-func typeof(t string) string {
-	switch t {
+func typeof(t any) string {
+	switch fmt.Sprintf("%v", t) {
+	case "bool":
+		return "bool"
+
 	case "uint32":
 		return "u32"
+
+	case "IPv4Addr":
+		return "Ipv4Addr"
 
 	case "TController":
 		return "controller::ControllerRef"
 
-	default:
-		return "?"
+	case "ControllerRecordList":
+		return "Vec<ControllerRecord>"
+
+	case "ControllerRecord":
+		return "ControllerRecord"
 	}
+
+	panic(fmt.Sprintf("missing type conversion '%v'", t))
 }

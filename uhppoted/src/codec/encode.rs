@@ -7,6 +7,10 @@ use super::error::Error;
 
 const MAGIC: u32 = 0x55aaaa55;
 
+#[allow(non_camel_case_types)]
+struct u24(u32);
+struct HHmm(NaiveTime);
+
 #[macro_export]
 macro_rules! string2bcd {
     ($bcd:expr, $size:expr) => {{
@@ -31,6 +35,15 @@ macro_rules! string2bcd {
     }};
 }
 
+#[allow(non_camel_case_types)]
+trait pack {
+    fn pack(&self, packet: &mut Msg, offset: usize) -> Result<()>;
+}
+
+fn pack<T: pack + ?Sized>(v: &T, packet: &mut Msg, offset: usize) -> Result<()> {
+    v.pack(packet, offset)
+}
+
 fn bcd(ch: char) -> Result<u8> {
     match ch {
         '0' => Ok(0),
@@ -53,7 +66,7 @@ pub fn get_controller_request(controller: u32) -> Result<Msg> {
     packet[0] = 0x17;
     packet[1] = 0x94;
 
-    pack_uint32(controller, &mut packet, 4)?;
+    pack(&controller, &mut packet, 4)?;
 
     Ok(packet)
 }
@@ -65,11 +78,11 @@ pub fn set_IPv4_request(controller: u32, address: Ipv4Addr, netmask: Ipv4Addr, g
     packet[0] = 0x17;
     packet[1] = 0x96;
 
-    pack_uint32(controller, &mut packet, 4)?;
-    pack_IPv4(address, &mut packet, 8)?;
-    pack_IPv4(netmask, &mut packet, 12)?;
-    pack_IPv4(gateway, &mut packet, 16)?;
-    pack_uint32(MAGIC, &mut packet, 20)?;
+    pack(&controller, &mut packet, 4)?;
+    pack(&address, &mut packet, 8)?;
+    pack(&netmask, &mut packet, 12)?;
+    pack(&gateway, &mut packet, 16)?;
+    pack(&MAGIC, &mut packet, 20)?;
 
     Ok(packet)
 }
@@ -80,7 +93,7 @@ pub fn get_time_request(controller: u32) -> Result<Msg> {
     packet[0] = 0x17;
     packet[1] = 0x32;
 
-    pack_uint32(controller, &mut packet, 4)?;
+    pack(&controller, &mut packet, 4)?;
 
     Ok(packet)
 }
@@ -91,8 +104,8 @@ pub fn set_time_request(controller: u32, datetime: NaiveDateTime) -> Result<Msg>
     packet[0] = 0x17;
     packet[1] = 0x30;
 
-    pack_uint32(controller, &mut packet, 4)?;
-    pack_datetime(datetime, &mut packet, 8)?;
+    pack(&controller, &mut packet, 4)?;
+    pack(&datetime, &mut packet, 8)?;
 
     Ok(packet)
 }
@@ -103,7 +116,7 @@ pub fn get_listener_request(controller: u32) -> Result<Msg> {
     packet[0] = 0x17;
     packet[1] = 0x92;
 
-    pack_uint32(controller, &mut packet, 4)?;
+    pack(&controller, &mut packet, 4)?;
 
     Ok(packet)
 }
@@ -114,10 +127,10 @@ pub fn set_listener_request(controller: u32, address: SocketAddrV4, interval: u8
     packet[0] = 0x17;
     packet[1] = 0x90;
 
-    pack_uint32(controller, &mut packet, 4)?;
-    pack_IPv4(*address.ip(), &mut packet, 8)?;
-    pack_uint16(address.port(), &mut packet, 12)?;
-    pack_uint8(interval, &mut packet, 14)?;
+    pack(&controller, &mut packet, 4)?;
+    pack(address.ip(), &mut packet, 8)?;
+    pack(&address.port(), &mut packet, 12)?;
+    pack(&interval, &mut packet, 14)?;
 
     Ok(packet)
 }
@@ -128,8 +141,8 @@ pub fn get_door_request(controller: u32, door: u8) -> Result<Msg> {
     packet[0] = 0x17;
     packet[1] = 0x82;
 
-    pack_uint32(controller, &mut packet, 4)?;
-    pack_uint8(door, &mut packet, 8)?;
+    pack(&controller, &mut packet, 4)?;
+    pack(&door, &mut packet, 8)?;
 
     Ok(packet)
 }
@@ -140,10 +153,10 @@ pub fn set_door_request(controller: u32, door: u8, mode: u8, delay: u8) -> Resul
     packet[0] = 0x17;
     packet[1] = 0x80;
 
-    pack_uint32(controller, &mut packet, 4)?;
-    pack_uint8(door, &mut packet, 8)?;
-    pack_uint8(mode, &mut packet, 9)?;
-    pack_uint8(delay, &mut packet, 10)?;
+    pack(&controller, &mut packet, 4)?;
+    pack(&door, &mut packet, 8)?;
+    pack(&mode, &mut packet, 9)?;
+    pack(&delay, &mut packet, 10)?;
 
     Ok(packet)
 }
@@ -161,23 +174,23 @@ pub fn set_door_passcodes_request(
     packet[0] = 0x17;
     packet[1] = 0x8c;
 
-    pack_uint32(controller, &mut packet, 4)?;
-    pack_uint8(door, &mut packet, 8)?;
+    pack(&controller, &mut packet, 4)?;
+    pack(&door, &mut packet, 8)?;
 
     if passcode1 <= 999999 {
-        pack_uint32(passcode1, &mut packet, 12)?;
+        pack(&passcode1, &mut packet, 12)?;
     }
 
     if passcode2 <= 999999 {
-        pack_uint32(passcode2, &mut packet, 16)?;
+        pack(&passcode2, &mut packet, 16)?;
     }
 
     if passcode3 <= 999999 {
-        pack_uint32(passcode3, &mut packet, 20)?;
+        pack(&passcode3, &mut packet, 20)?;
     }
 
     if passcode4 < 999999 {
-        pack_uint32(passcode4, &mut packet, 24)?;
+        pack(&passcode4, &mut packet, 24)?;
     }
 
     Ok(packet)
@@ -189,8 +202,8 @@ pub fn open_door_request(controller: u32, door: u8) -> Result<Msg> {
     packet[0] = 0x17;
     packet[1] = 0x40;
 
-    pack_uint32(controller, &mut packet, 4)?;
-    pack_uint8(door, &mut packet, 8)?;
+    pack(&controller, &mut packet, 4)?;
+    pack(&door, &mut packet, 8)?;
 
     Ok(packet)
 }
@@ -201,7 +214,7 @@ pub fn get_status_request(controller: u32) -> Result<Msg> {
     packet[0] = 0x17;
     packet[1] = 0x20;
 
-    pack_uint32(controller, &mut packet, 4)?;
+    pack(&controller, &mut packet, 4)?;
 
     Ok(packet)
 }
@@ -212,7 +225,7 @@ pub fn get_cards_request(controller: u32) -> Result<Msg> {
     packet[0] = 0x17;
     packet[1] = 0x58;
 
-    pack_uint32(controller, &mut packet, 4)?;
+    pack(&controller, &mut packet, 4)?;
 
     Ok(packet)
 }
@@ -223,8 +236,8 @@ pub fn get_card_request(controller: u32, card: u32) -> Result<Msg> {
     packet[0] = 0x17;
     packet[1] = 0x5a;
 
-    pack_uint32(controller, &mut packet, 4)?;
-    pack_uint32(card, &mut packet, 8)?;
+    pack(&controller, &mut packet, 4)?;
+    pack(&card, &mut packet, 8)?;
 
     Ok(packet)
 }
@@ -235,8 +248,8 @@ pub fn get_card_at_index_request(controller: u32, index: u32) -> Result<Msg> {
     packet[0] = 0x17;
     packet[1] = 0x5c;
 
-    pack_uint32(controller, &mut packet, 4)?;
-    pack_uint32(index, &mut packet, 8)?;
+    pack(&controller, &mut packet, 4)?;
+    pack(&index, &mut packet, 8)?;
 
     Ok(packet)
 }
@@ -260,16 +273,16 @@ pub fn put_card_request(
     packet[0] = 0x17;
     packet[1] = 0x50;
 
-    pack_uint32(controller, &mut packet, 4)?;
-    pack_uint32(card, &mut packet, 8)?;
-    pack_date(start_date, &mut packet, 12)?;
-    pack_date(end_date, &mut packet, 16)?;
-    pack_uint8(door1, &mut packet, 20)?;
-    pack_uint8(door2, &mut packet, 21)?;
-    pack_uint8(door3, &mut packet, 22)?;
-    pack_uint8(door4, &mut packet, 23)?;
-    pack_uint24(PIN, &mut packet, 24)?;
-    pack_uint8(firstcard, &mut packet, 27)?;
+    pack(&controller, &mut packet, 4)?;
+    pack(&card, &mut packet, 8)?;
+    pack(&start_date, &mut packet, 12)?;
+    pack(&end_date, &mut packet, 16)?;
+    pack(&door1, &mut packet, 20)?;
+    pack(&door2, &mut packet, 21)?;
+    pack(&door3, &mut packet, 22)?;
+    pack(&door4, &mut packet, 23)?;
+    pack(&u24(PIN), &mut packet, 24)?;
+    pack(&firstcard, &mut packet, 27)?;
 
     Ok(packet)
 }
@@ -280,8 +293,8 @@ pub fn delete_card_request(controller: u32, card: u32) -> Result<Msg> {
     packet[0] = 0x17;
     packet[1] = 0x52;
 
-    pack_uint32(controller, &mut packet, 4)?;
-    pack_uint32(card, &mut packet, 8)?;
+    pack(&controller, &mut packet, 4)?;
+    pack(&card, &mut packet, 8)?;
 
     Ok(packet)
 }
@@ -292,8 +305,8 @@ pub fn delete_cards_request(controller: u32) -> Result<Msg> {
     packet[0] = 0x17;
     packet[1] = 0x54;
 
-    pack_uint32(controller, &mut packet, 4)?;
-    pack_uint32(MAGIC, &mut packet, 8)?;
+    pack(&controller, &mut packet, 4)?;
+    pack(&MAGIC, &mut packet, 8)?;
 
     Ok(packet)
 }
@@ -304,8 +317,8 @@ pub fn get_event_request(controller: u32, index: u32) -> Result<Msg> {
     packet[0] = 0x17;
     packet[1] = 0xb0;
 
-    pack_uint32(controller, &mut packet, 4)?;
-    pack_uint32(index, &mut packet, 8)?;
+    pack(&controller, &mut packet, 4)?;
+    pack(&index, &mut packet, 8)?;
 
     Ok(packet)
 }
@@ -316,7 +329,7 @@ pub fn get_event_index_request(controller: u32) -> Result<Msg> {
     packet[0] = 0x17;
     packet[1] = 0xb4;
 
-    pack_uint32(controller, &mut packet, 4)?;
+    pack(&controller, &mut packet, 4)?;
 
     Ok(packet)
 }
@@ -327,9 +340,9 @@ pub fn set_event_index_request(controller: u32, index: u32) -> Result<Msg> {
     packet[0] = 0x17;
     packet[1] = 0xb2;
 
-    pack_uint32(controller, &mut packet, 4)?;
-    pack_uint32(index, &mut packet, 8)?;
-    pack_uint32(MAGIC, &mut packet, 12)?;
+    pack(&controller, &mut packet, 4)?;
+    pack(&index, &mut packet, 8)?;
+    pack(&MAGIC, &mut packet, 12)?;
 
     Ok(packet)
 }
@@ -340,8 +353,8 @@ pub fn record_special_events_request(controller: u32, enabled: bool) -> Result<M
     packet[0] = 0x17;
     packet[1] = 0x8e;
 
-    pack_uint32(controller, &mut packet, 4)?;
-    pack_bool(enabled, &mut packet, 8)?;
+    pack(&controller, &mut packet, 4)?;
+    pack(&enabled, &mut packet, 8)?;
 
     Ok(packet)
 }
@@ -352,8 +365,8 @@ pub fn get_time_profile_request(controller: u32, profile: u8) -> Result<Msg> {
     packet[0] = 0x17;
     packet[1] = 0x98;
 
-    pack_uint32(controller, &mut packet, 4)?;
-    pack_uint8(profile, &mut packet, 8)?;
+    pack(&controller, &mut packet, 4)?;
+    pack(&profile, &mut packet, 8)?;
 
     Ok(packet)
 }
@@ -384,24 +397,24 @@ pub fn set_time_profile_request(
     packet[0] = 0x17;
     packet[1] = 0x88;
 
-    pack_uint32(controller, &mut packet, 4)?;
-    pack_uint8(profile, &mut packet, 8)?;
-    pack_date(start_date, &mut packet, 9)?;
-    pack_date(end_date, &mut packet, 13)?;
-    pack_bool(monday, &mut packet, 17)?;
-    pack_bool(tuesday, &mut packet, 18)?;
-    pack_bool(wednesday, &mut packet, 19)?;
-    pack_bool(thursday, &mut packet, 20)?;
-    pack_bool(friday, &mut packet, 21)?;
-    pack_bool(saturday, &mut packet, 22)?;
-    pack_bool(sunday, &mut packet, 23)?;
-    pack_HHmm(segment1_start, &mut packet, 24)?;
-    pack_HHmm(segment1_end, &mut packet, 26)?;
-    pack_HHmm(segment2_start, &mut packet, 28)?;
-    pack_HHmm(segment2_end, &mut packet, 30)?;
-    pack_HHmm(segment3_start, &mut packet, 32)?;
-    pack_HHmm(segment3_end, &mut packet, 34)?;
-    pack_uint8(linked, &mut packet, 36)?;
+    pack(&controller, &mut packet, 4)?;
+    pack(&profile, &mut packet, 8)?;
+    pack(&start_date, &mut packet, 9)?;
+    pack(&end_date, &mut packet, 13)?;
+    pack(&monday, &mut packet, 17)?;
+    pack(&tuesday, &mut packet, 18)?;
+    pack(&wednesday, &mut packet, 19)?;
+    pack(&thursday, &mut packet, 20)?;
+    pack(&friday, &mut packet, 21)?;
+    pack(&saturday, &mut packet, 22)?;
+    pack(&sunday, &mut packet, 23)?;
+    pack(&HHmm(segment1_start), &mut packet, 24)?;
+    pack(&HHmm(segment1_end), &mut packet, 26)?;
+    pack(&HHmm(segment2_start), &mut packet, 28)?;
+    pack(&HHmm(segment2_end), &mut packet, 30)?;
+    pack(&HHmm(segment3_start), &mut packet, 32)?;
+    pack(&HHmm(segment3_end), &mut packet, 34)?;
+    pack(&linked, &mut packet, 36)?;
 
     Ok(packet)
 }
@@ -412,82 +425,98 @@ pub fn clear_time_profiles_request(controller: u32) -> Result<Msg> {
     packet[0] = 0x17;
     packet[1] = 0x8a;
 
-    pack_uint32(controller, &mut packet, 4)?;
-    pack_uint32(MAGIC, &mut packet, 8)?;
+    pack(&controller, &mut packet, 4)?;
+    pack(&MAGIC, &mut packet, 8)?;
 
     Ok(packet)
 }
 
-fn pack_uint8(v: u8, packet: &mut Msg, offset: usize) -> Result<()> {
-    packet[offset] = v;
-    Ok(())
-}
-
-fn pack_uint16(v: u16, packet: &mut Msg, offset: usize) -> Result<()> {
-    let bytes = v.to_le_bytes();
-
-    packet[offset..offset + 2].clone_from_slice(&bytes);
-    Ok(())
-}
-
-fn pack_uint24(v: u32, packet: &mut Msg, offset: usize) -> Result<()> {
-    let bytes = v.to_le_bytes();
-
-    packet[offset] = bytes[0];
-    packet[offset + 1] = bytes[1];
-    packet[offset + 2] = bytes[2];
-
-    Ok(())
-}
-
-fn pack_uint32(v: u32, packet: &mut Msg, offset: usize) -> Result<()> {
-    let bytes = v.to_le_bytes();
-
-    packet[offset..offset + 4].clone_from_slice(&bytes);
-    Ok(())
-}
-
-fn pack_bool(v: bool, packet: &mut Msg, offset: usize) -> Result<()> {
-    if v {
-        packet[offset] = 0x01;
-    } else {
-        packet[offset] = 0x00;
+impl pack for u8 {
+    fn pack(&self, packet: &mut Msg, offset: usize) -> Result<()> {
+        packet[offset] = *self;
+        Ok(())
     }
-
-    Ok(())
 }
 
-#[allow(non_snake_case)]
-fn pack_IPv4(v: Ipv4Addr, packet: &mut Msg, offset: usize) -> Result<()> {
-    let addr = v.octets();
+impl pack for u16 {
+    fn pack(&self, packet: &mut Msg, offset: usize) -> Result<()> {
+        let bytes = self.to_le_bytes();
 
-    packet[offset..offset + 4].clone_from_slice(&addr);
-    Ok(())
+        packet[offset..offset + 2].clone_from_slice(&bytes);
+        Ok(())
+    }
 }
 
-fn pack_date(v: NaiveDate, packet: &mut Msg, offset: usize) -> Result<()> {
-    let s = v.format("%Y%m%d");
-    let bcd = string2bcd!(s.to_string(), 4);
+impl pack for u24 {
+    fn pack(&self, packet: &mut Msg, offset: usize) -> Result<()> {
+        let bytes = self.0.to_le_bytes();
 
-    packet[offset..offset + 4].clone_from_slice(&bcd);
-    Ok(())
+        packet[offset] = bytes[0];
+        packet[offset + 1] = bytes[1];
+        packet[offset + 2] = bytes[2];
+
+        Ok(())
+    }
 }
 
-fn pack_datetime(v: NaiveDateTime, packet: &mut Msg, offset: usize) -> Result<()> {
-    let s = v.format("%Y%m%d%H%M%S");
-    let bcd = string2bcd!(s.to_string(), 7);
+impl pack for u32 {
+    fn pack(&self, packet: &mut Msg, offset: usize) -> Result<()> {
+        let bytes = self.to_le_bytes();
 
-    packet[offset..offset + 7].clone_from_slice(&bcd);
-    Ok(())
+        packet[offset..offset + 4].clone_from_slice(&bytes);
+        Ok(())
+    }
 }
 
-#[allow(non_snake_case)]
-fn pack_HHmm(v: NaiveTime, packet: &mut Msg, offset: usize) -> Result<()> {
-    let s = v.format("%H%M");
-    let bcd = string2bcd!(s.to_string(), 2);
+impl pack for bool {
+    fn pack(&self, packet: &mut Msg, offset: usize) -> Result<()> {
+        if *self {
+            packet[offset] = 0x01;
+        } else {
+            packet[offset] = 0x00;
+        }
 
-    packet[offset..offset + 2].clone_from_slice(&bcd);
-    Ok(())
+        Ok(())
+    }
+}
+
+impl pack for Ipv4Addr {
+    fn pack(&self, packet: &mut Msg, offset: usize) -> Result<()> {
+        let addr = self.octets();
+
+        packet[offset..offset + 4].clone_from_slice(&addr);
+        Ok(())
+    }
+}
+
+impl pack for NaiveDate {
+    fn pack(&self, packet: &mut Msg, offset: usize) -> Result<()> {
+        let s = self.format("%Y%m%d");
+        let bcd = string2bcd!(s.to_string(), 4);
+
+        packet[offset..offset + 4].clone_from_slice(&bcd);
+        Ok(())
+    }
+}
+
+impl pack for NaiveDateTime {
+    fn pack(&self, packet: &mut Msg, offset: usize) -> Result<()> {
+        let s = self.format("%Y%m%d%H%M%S");
+        let bcd = string2bcd!(s.to_string(), 7);
+
+        packet[offset..offset + 7].clone_from_slice(&bcd);
+        Ok(())
+    }
+}
+
+impl pack for HHmm {
+    fn pack(&self, packet: &mut Msg, offset: usize) -> Result<()> {
+        let s = self.0.format("%H%M");
+        let bcd = string2bcd!(s.to_string(), 2);
+
+        packet[offset..offset + 2].clone_from_slice(&bcd);
+        Ok(())
+    }
 }
 
 #[cfg(test)]

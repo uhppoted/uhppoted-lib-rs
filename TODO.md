@@ -5,6 +5,7 @@
 cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 
 - [x] CLI
+- [x] rework pack_xxx as trait + free function
 - [ ] docstrings
 
 - [ ] integration tests
@@ -21,8 +22,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 
 - (?) move decode interface to decode.rs
 - (?) decode functions to codec.rs
-- (?) rework pack_xxx as trait
-- (?) rework unpack_xxx as trait
+- (?) rework unpack_xxx as trait + free function
 
 - [x] find-controllers
 - [x] get-controller

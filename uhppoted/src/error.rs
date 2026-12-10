@@ -80,7 +80,7 @@ impl ErrorKind {
             CardDeleted => "Card deleted",
             EventNotFound => "Event not found",
             EventOverwritten => "Event overwritten",
-            ProfileNotFound => "Profile not found",
+            ProfileNotFound => "Time profile not found",
             IO => "I/O",
             Other => "Other",
         }

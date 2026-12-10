@@ -94,7 +94,14 @@ func IntegrationTests() {
 	{
 		exclude := excludes{
 			functions: []lib.Function{},
-			tests:     []string{"get-card-not-found", "get-card-at-index-not-found", "get-card-at-index-deleted", "get-event-not-found", "get-event-overwritten"},
+			tests: []string{
+				"get-card-not-found",
+				"get-card-at-index-not-found",
+				"get-card-at-index-deleted",
+				"get-event-not-found",
+				"get-event-overwritten",
+				"get-time-profile-not-found",
+			},
 		}
 
 		tests := transmogrify(model.API, exclude)
@@ -115,7 +122,14 @@ func IntegrationTests() {
 	{
 		exclude := excludes{
 			functions: []lib.Function{model.FindControllers},
-			tests:     []string{"get-card-not-found", "get-card-at-index-not-found", "get-card-at-index-deleted", "get-event-not-found", "get-event-overwritten"},
+			tests: []string{
+				"get-card-not-found",
+				"get-card-at-index-not-found",
+				"get-card-at-index-deleted",
+				"get-event-not-found",
+				"get-event-overwritten",
+				"get-time-profile-not-found",
+			},
 		}
 
 		tests := transmogrify(model.API, exclude)
@@ -136,7 +150,14 @@ func IntegrationTests() {
 	{
 		exclude := excludes{
 			functions: []lib.Function{model.FindControllers},
-			tests:     []string{"get-card-not-found", "get-card-at-index-not-found", "get-card-at-index-deleted", "get-event-not-found", "get-event-overwritten"},
+			tests: []string{
+				"get-card-not-found",
+				"get-card-at-index-not-found",
+				"get-card-at-index-deleted",
+				"get-event-not-found",
+				"get-event-overwritten",
+				"get-time-profile-not-found",
+			},
 		}
 
 		tests := transmogrify(model.API, exclude)

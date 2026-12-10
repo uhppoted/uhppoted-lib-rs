@@ -8,8 +8,8 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 - [ ] docstrings
 
 - [ ] integration tests
+    - [x] get-time-profile::ProfileNotFound
     - [ ] listen
-    - [ ] get-time-profile::ProfileNotFound
 
 - [ ] codegen
     - [x] decode: invalid SOM unit tests

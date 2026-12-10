@@ -32,7 +32,7 @@ var Responses = []types.Response{
 	lib.RecordSpecialEventsResponse,
 	lib.GetTimeProfileResponse,
 	lib.SetTimeProfileResponse,
-	// lib.ClearTimeProfilesResponse,
+	lib.ClearTimeProfilesResponse,
 	// lib.AddTaskResponse,
 	// lib.RefreshTaskListResponse,
 	// lib.ClearTaskListResponse,

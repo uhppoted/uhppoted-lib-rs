@@ -30,7 +30,7 @@ var Requests = []types.Request{
 	lib.RecordSpecialEventsRequest,
 	lib.GetTimeProfileRequest,
 	lib.SetTimeProfileRequest,
-	// lib.ClearTimeProfilesRequest,
+	lib.ClearTimeProfilesRequest,
 	// lib.AddTaskRequest,
 	// lib.RefreshTaskListRequest,
 	// lib.ClearTaskListRequest,

@@ -467,3 +467,20 @@ pub fn set_time_profile(
         Err(e) => error(e),
     };
 }
+
+pub fn clear_time_profiles(
+    cfg: uhppoted::Config,
+    controller: u32,
+    dest: Option<SocketAddrV4>,
+    transport: Option<Transport>,
+) {
+    let response = match resolve(controller, dest, transport) {
+        Some(c) => uhppoted::clear_time_profiles(&cfg, c, TIMEOUT),
+        None => uhppoted::clear_time_profiles(&cfg, controller, TIMEOUT),
+    };
+
+    match response {
+        Ok(reply) => println!("{:#?}\n", reply),
+        Err(e) => error(e),
+    };
+}

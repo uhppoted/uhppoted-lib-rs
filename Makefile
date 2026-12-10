@@ -151,3 +151,6 @@ get-time-profile: build
 
 set-time-profile: build
 	$(CLI) set-time-profile --controller $(CONTROLLER) --profile $(PROFILE_ID)::$(PROFILE)
+
+clear-time-profiles: build
+	$(CLI) clear-time-profiles --controller $(CONTROLLER)

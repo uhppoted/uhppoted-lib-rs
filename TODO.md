@@ -4,13 +4,8 @@
 
 cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 
-- [ ] docstrings
-
 - [x] CLI
-    - [x] --debug: set log level
-    - [x] rename enums to e.g. CmdFindControllers
-    - [x] rename e.g. FindControllersArgs to FindControllers
-    - [x] ~~main::cmd.handle()~~
+- [ ] docstrings
 
 - [ ] integration tests
     - [ ] listen
@@ -53,7 +48,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 - [x] record-special-events
 - [x] get-time-profile
 - [x] set-time-profile
-- [ ] clear-time-profiles
+- [x] clear-time-profiles
 - [ ] add-task
 - [ ] refresh-tasklist
 - [ ] clear-tasklist

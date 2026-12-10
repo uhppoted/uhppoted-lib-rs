@@ -611,6 +611,25 @@ impl codec::Decode for SetTimeProfileResponse {
     }
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct ClearTimeProfilesResponse {
+    pub controller: u32,
+    pub ok: bool,
+}
+
+impl codec::Decode for ClearTimeProfilesResponse {
+    fn decode(packet: &Msg) -> Result<ClearTimeProfilesResponse> {
+        validate!(packet, 0x8a);
+
+        let response = ClearTimeProfilesResponse {
+            controller: unpack_uint32(packet, 4)?,
+            ok: unpack_bool(packet, 8)?,
+        };
+
+        Ok(response)
+    }
+}
+
 pub fn get_controller_response(packet: &Msg) -> Result<GetControllerResponse> {
     GetControllerResponse::decode(packet)
 }
@@ -702,6 +721,10 @@ pub fn get_time_profile_response(packet: &Msg) -> Result<GetTimeProfileResponse>
 
 pub fn set_time_profile_response(packet: &Msg) -> Result<SetTimeProfileResponse> {
     SetTimeProfileResponse::decode(packet)
+}
+
+pub fn clear_time_profiles_response(packet: &Msg) -> Result<ClearTimeProfilesResponse> {
+    ClearTimeProfilesResponse::decode(packet)
 }
 
 #[macro_export]

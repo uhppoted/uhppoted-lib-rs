@@ -1,6 +1,7 @@
 # API
 
 - [`find_controllers`](#find_controllers)
+- [`get_controller`](#get_controller)
 
 
 ---
@@ -127,8 +128,23 @@ controllers that replied within the time limit and may be empty.
 pub fn find_controllers(cfg: &Config, timeout: Duration) -> Result<Vec<ControllerRecord>>
 
 where:
-- cfg      network configuration
-- timeout  time limit to wait for a response
+- cfg         network configuration
+- timeout     time limit to wait for a response
+```
+Returns `Ok(Vec<ControllerRecord>)` or `Error`.
+
+
+### `get_controller`
+
+Retrieves the controller information for a single UHPPOTE controller..
+
+```
+pub fn get_controller(cfg: &Config, controller: controller::ControllerRef, timeout: Duration) -> Result<Vec<ControllerRecord>>
+
+where:
+- cfg         network configuration
+- controller  controller serial number or Controller struct.
+- timeout     time limit to wait for a response
 ```
 Returns `Ok(Vec<ControllerRecord>)` or `Error`.
 

@@ -100,6 +100,9 @@ pub enum Commands {
 
     #[command(name = "set-time-profile")]
     SetTimeProfile(SetTimeProfileArgs),
+
+    #[command(name = "clear-time-profiles")]
+    ClearTimeProfiles(ClearTimeProfilesArgs),
 }
 
 #[derive(clap::Args, Debug)]
@@ -368,6 +371,12 @@ pub struct SetTimeProfileArgs {
     pub profile: String,
 }
 
+#[derive(clap::Args, Debug)]
+pub struct ClearTimeProfilesArgs {
+    #[command(flatten)]
+    pub controller: ControllerArgs,
+}
+
 impl Commands {
     pub fn name(&self) -> &'static str {
         match self {
@@ -395,6 +404,7 @@ impl Commands {
             Commands::RecordSpecialEvents { .. } => "record-special-events",
             Commands::GetTimeProfile { .. } => "get-time-profile",
             Commands::SetTimeProfile { .. } => "set-time-profile",
+            Commands::ClearTimeProfiles { .. } => "clear-time-profiles",
         }
     }
 
@@ -424,6 +434,7 @@ impl Commands {
             Commands::RecordSpecialEvents(cmd) => cmd.handle(cfg),
             Commands::GetTimeProfile(cmd) => cmd.handle(cfg),
             Commands::SetTimeProfile(cmd) => cmd.handle(cfg),
+            Commands::ClearTimeProfiles(cmd) => cmd.handle(cfg),
         }
     }
 
@@ -452,6 +463,7 @@ impl Commands {
             "record-special-events",
             "get-time-profile",
             "set-time-profile",
+            "clear-time-profiles",
         ]
     }
 }
@@ -787,6 +799,17 @@ impl SetTimeProfileArgs {
             self.controller.dest,
             self.controller.transport(),
             profile,
+        );
+    }
+}
+
+impl ClearTimeProfilesArgs {
+    pub fn handle(&self, cfg: uhppoted::Config) {
+        commands::clear_time_profiles(
+            cfg,
+            self.controller.controller,
+            self.controller.dest,
+            self.controller.transport(),
         );
     }
 }

@@ -406,6 +406,18 @@ pub fn set_time_profile_request(
     Ok(packet)
 }
 
+pub fn clear_time_profiles_request(controller: u32) -> Result<Msg> {
+    let mut packet = [0x00; 64];
+
+    packet[0] = 0x17;
+    packet[1] = 0x8a;
+
+    pack_uint32(controller, &mut packet, 4)?;
+    pack_uint32(MAGIC, &mut packet, 8)?;
+
+    Ok(packet)
+}
+
 fn pack_uint8(v: u8, packet: &mut Msg, offset: usize) -> Result<()> {
     packet[offset] = v;
     Ok(())

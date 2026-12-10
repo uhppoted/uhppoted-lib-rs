@@ -31,7 +31,7 @@ var API = []types.Function{
 	lib.RecordSpecialEvents,
 	lib.GetTimeProfile,
 	lib.SetTimeProfile,
-	// lib.ClearTimeProfiles,
+	lib.ClearTimeProfiles,
 	// lib.AddTask,
 	// lib.RefreshTaskList,
 	// lib.ClearTaskList,

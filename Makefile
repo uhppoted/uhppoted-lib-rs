@@ -26,6 +26,7 @@ EVENT_INDEX ?= 13
 RECORD_SPECIAL_EVENTS ?= --enable
 PROFILE_ID ?= 29
 PROFILE ?= "2026-01-01,2026-12-31,[Mon,Tue,Fri],[08:30-11:30,12:15-16:45],33"
+TASK ?= "unlock door,2026-01-01,2026-12-31,[Mon,Tues,Fri],08:30,3,13"
 
 clean:
 	cargo clean
@@ -154,3 +155,6 @@ set-time-profile: build
 
 clear-time-profiles: build
 	$(CLI) clear-time-profiles --controller $(CONTROLLER)
+
+add-task: build
+	$(CLI) add-task --controller $(CONTROLLER) --task $(TASK)

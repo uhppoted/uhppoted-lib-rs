@@ -367,9 +367,9 @@ func args(t lib.FuncTest) []arg {
 			},
 
 			Segments: []api.Segment{
-				{HHmm(lookup("segment 1 start").(string)), HHmm(lookup("segment 1 end").(string))},
-				{HHmm(lookup("segment 2 start").(string)), HHmm(lookup("segment 2 end").(string))},
-				{HHmm(lookup("segment 3 start").(string)), HHmm(lookup("segment 3 end").(string))},
+				{toHHmm(lookup("segment 1 start").(string)), toHHmm(lookup("segment 1 end").(string))},
+				{toHHmm(lookup("segment 2 start").(string)), toHHmm(lookup("segment 2 end").(string))},
+				{toHHmm(lookup("segment 3 start").(string)), toHHmm(lookup("segment 3 end").(string))},
 			},
 			Linked: uint8(lookup("linked profile id").(int)),
 		}
@@ -378,6 +378,42 @@ func args(t lib.FuncTest) []arg {
 			Name:  "profile",
 			Type:  "",
 			Value: profile,
+		})
+
+		return args
+	}
+
+	if t.Name == "add-task" {
+		args = append(args, arg{
+			Name:  "controller",
+			Type:  ": u32",
+			Value: lookup("controller"),
+		})
+
+		task := api.Task{
+			Task:      uint8(lookup("task").(int)),
+			StartDate: toDate(lookup("start date").(string)),
+			EndDate:   toDate(lookup("end date").(string)),
+
+			Weekdays: map[time.Weekday]bool{
+				time.Monday:    lookup("monday").(bool),
+				time.Tuesday:   lookup("tuesday").(bool),
+				time.Wednesday: lookup("wednesday").(bool),
+				time.Thursday:  lookup("thursday").(bool),
+				time.Friday:    lookup("friday").(bool),
+				time.Saturday:  lookup("saturday").(bool),
+				time.Sunday:    lookup("sunday").(bool),
+			},
+
+			StartTime: toHHmm(lookup("start time").(string)),
+			Door:      uint8(lookup("door").(int)),
+			MoreCards: uint8(lookup("more cards").(int)),
+		}
+
+		args = append(args, arg{
+			Name:  "task",
+			Type:  "",
+			Value: task,
 		})
 
 		return args
@@ -771,6 +807,10 @@ func expected(f lib.Function, t lib.FuncTest) any {
 		return lookup(t.Replies[0], "ok").(bool)
 	}
 
+	if f.Name == "add task" {
+		return lookup(t.Replies[0], "ok").(bool)
+	}
+
 	panic(fmt.Sprintf(">>>> OOOPS: %v", f.Name))
 }
 
@@ -839,6 +879,16 @@ func optional_timestamp(v any) string {
 	}
 }
 
+func HHmm(v any) time.Time {
+	s := fmt.Sprintf("%v", v)
+
+	if hhmm, err := time.ParseInLocation("15:04", s, time.Local); err != nil {
+		panic(fmt.Sprintf("invalid HH:mm (%v)", v))
+	} else {
+		return hhmm
+	}
+}
+
 func toDate(v any) time.Time {
 	s := fmt.Sprintf("%v", v)
 
@@ -849,7 +899,7 @@ func toDate(v any) time.Time {
 	}
 }
 
-func HHmm(v any) time.Time {
+func toHHmm(v any) time.Time {
 	s := fmt.Sprintf("%v", v)
 
 	if hhmm, err := time.ParseInLocation("15:04", s, time.Local); err != nil {

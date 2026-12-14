@@ -494,3 +494,36 @@ fn clear_time_profiles() {
 
     assert_eq!(result, expected);
 }
+
+#[test]
+fn add_task() {
+    let expected: Msg = [
+        0x17, 0xa8, 0x00, 0x00, 0x78, 0x37, 0x2a, 0x18, 0x20, 0x25, 0x01, 0x01, 0x20, 0x25, 0x12, 0x31, 0x01, 0x01,
+        0x00, 0x01, 0x00, 0x01, 0x01, 0x08, 0x45, 0x03, 0x02, 0x07, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    ];
+
+    let controller = 405419896;
+    let task = 2;
+    let start_date = NaiveDate::parse_from_str("2025-01-01", "%Y-%m-%d").unwrap();
+    let end_date = NaiveDate::parse_from_str("2025-12-31", "%Y-%m-%d").unwrap();
+    let monday = true;
+    let tuesday = true;
+    let wednesday = false;
+    let thursday = true;
+    let friday = false;
+    let saturday = true;
+    let sunday = true;
+    let start_time = NaiveTime::parse_from_str("08:45", "%H:%M").unwrap();
+    let door = 3;
+    let more_cards = 7;
+
+    let result = add_task_request(
+        controller, task, start_date, end_date, monday, tuesday, wednesday, thursday, friday, saturday, sunday,
+        start_time, door, more_cards,
+    )
+    .unwrap();
+
+    assert_eq!(result, expected);
+}

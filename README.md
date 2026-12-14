@@ -81,6 +81,7 @@ The API is documented in the [API.md](API.md) file - for convenience the availab
 - [`get_time_profile`](API.md#get_time_profile)
 - [`set_time_profile`](API.md#set_time_profile)
 - [`clear_time_profiles`](API.md#clear_time_profiles)
+- [`add_task`](API.md#add_task)
 
 
 ## License

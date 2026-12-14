@@ -32,7 +32,7 @@ var API = []types.Function{
 	lib.GetTimeProfile,
 	lib.SetTimeProfile,
 	lib.ClearTimeProfiles,
-	// lib.AddTask,
+	lib.AddTask,
 	// lib.RefreshTaskList,
 	// lib.ClearTaskList,
 	// lib.SetPCControl,

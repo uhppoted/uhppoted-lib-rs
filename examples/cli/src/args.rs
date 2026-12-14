@@ -103,6 +103,9 @@ pub enum Commands {
 
     #[command(name = "clear-time-profiles")]
     ClearTimeProfiles(ClearTimeProfilesArgs),
+
+    #[command(name = "add-task")]
+    AddTask(AddTaskArgs),
 }
 
 #[derive(clap::Args, Debug)]
@@ -377,6 +380,15 @@ pub struct ClearTimeProfilesArgs {
     pub controller: ControllerArgs,
 }
 
+#[derive(clap::Args, Debug)]
+pub struct AddTaskArgs {
+    #[command(flatten)]
+    pub controller: ControllerArgs,
+
+    #[arg(long)]
+    pub task: String,
+}
+
 impl Commands {
     pub fn name(&self) -> &'static str {
         match self {
@@ -405,6 +417,7 @@ impl Commands {
             Commands::GetTimeProfile { .. } => "get-time-profile",
             Commands::SetTimeProfile { .. } => "set-time-profile",
             Commands::ClearTimeProfiles { .. } => "clear-time-profiles",
+            Commands::AddTask { .. } => "add-task",
         }
     }
 
@@ -435,6 +448,7 @@ impl Commands {
             Commands::GetTimeProfile(cmd) => cmd.handle(cfg),
             Commands::SetTimeProfile(cmd) => cmd.handle(cfg),
             Commands::ClearTimeProfiles(cmd) => cmd.handle(cfg),
+            Commands::AddTask(cmd) => cmd.handle(cfg),
         }
     }
 
@@ -464,6 +478,7 @@ impl Commands {
             "get-time-profile",
             "set-time-profile",
             "clear-time-profiles",
+            "add-task",
         ]
     }
 }
@@ -746,6 +761,7 @@ impl GetTimeProfileArgs {
 
 impl SetTimeProfileArgs {
     pub fn handle(&self, cfg: uhppoted::Config) {
+        // FIXME unnecessarily complicated regex
         let re = Regex::new(
             r"^\s*(\d+)\s*::\s*([^,]*)\s*,\s*([^,]*)\s*,\s*\[([^\]]*)\]\s*,\s*\[([^\]]*)\]\s*(?:,\s*(\d*))?\s*$",
         )
@@ -755,7 +771,6 @@ impl SetTimeProfileArgs {
         let fields = re.captures(&_profile).unwrap();
 
         let profile_id: u8 = fields[1].parse().unwrap();
-
         let start_date = NaiveDate::parse_from_str(&fields[2], "%Y-%m-%d").unwrap();
         let end_date = NaiveDate::parse_from_str(&fields[3], "%Y-%m-%d").unwrap();
 
@@ -810,6 +825,78 @@ impl ClearTimeProfilesArgs {
             self.controller.controller,
             self.controller.dest,
             self.controller.transport(),
+        );
+    }
+}
+
+impl AddTaskArgs {
+    pub fn handle(&self, cfg: uhppoted::Config) {
+        let re = Regex::new(r"^(.*?),(.*?),(.*?),\[(.*?)\],(.*?),(\d+)(?:,(\d+))?$").unwrap();
+        let _task = self.task.to_lowercase();
+        let fields = re.captures(&_task).unwrap();
+
+        let task: String = fields[1].parse().unwrap();
+        let start_date = NaiveDate::parse_from_str(&fields[2], "%Y-%m-%d").unwrap();
+        let end_date = NaiveDate::parse_from_str(&fields[3], "%Y-%m-%d").unwrap();
+
+        let weekdays: Vec<Weekday> = fields[4]
+            .contains("mon")
+            .then_some(Weekday::Mon)
+            .into_iter()
+            .chain(fields[4].contains("tue").then_some(Weekday::Tue))
+            .chain(fields[4].contains("wed").then_some(Weekday::Wed))
+            .chain(fields[4].contains("thu").then_some(Weekday::Thu))
+            .chain(fields[4].contains("fri").then_some(Weekday::Fri))
+            .chain(fields[4].contains("sat").then_some(Weekday::Sat))
+            .chain(fields[4].contains("sun").then_some(Weekday::Sun))
+            .collect();
+
+        let start_time = NaiveTime::parse_from_str(&fields[5], "%H:%M").unwrap();
+        let door = fields[6].parse::<u8>().unwrap();
+
+        let more_cards = match fields[7].parse::<u8>() {
+            Ok(v) => Some(v),
+            _ => None,
+        };
+
+        let task_id: uhppoted::TaskType = match task.as_str() {
+            "control door" => uhppoted::TaskType::DoorControlled,
+            "unlock door" => uhppoted::TaskType::DoorNormallyOpen,
+            "lock door" => uhppoted::TaskType::DoorNormallyClosed,
+            "disable time profiles" => uhppoted::TaskType::DisableTimeProfile,
+            "enable time profiles" => uhppoted::TaskType::EnableTimeProfile,
+            "enable card (no PIN)" => uhppoted::TaskType::CardNoPassword,
+            "enable card IN PIN" => uhppoted::TaskType::CardInPassword,
+            "enable card PIN" => uhppoted::TaskType::CardInOutPassword,
+            "enable more cards" => uhppoted::TaskType::EnableMoreCards,
+            "disable more cards" => uhppoted::TaskType::DisableMoreCards,
+            "trigger once" => uhppoted::TaskType::TriggerOnce,
+            "disable pushbutton" => uhppoted::TaskType::DisablePushButton,
+            "enable pushbutton" => uhppoted::TaskType::EnablePushButton,
+            _ => {
+                println!();
+                println!("   *** ERROR: unknown task '{}'", task);
+                println!();
+                return;
+            }
+        };
+
+        let mut task = uhppoted::Task::new(task_id, door)
+            .with_start_date(start_date)
+            .with_end_date(end_date)
+            .with_weekdays(weekdays)
+            .with_start_time(start_time);
+
+        if let Some(v) = more_cards {
+            task = task.with_more_cards(v);
+        }
+
+        commands::add_task(
+            cfg,
+            self.controller.controller,
+            self.controller.dest,
+            self.controller.transport(),
+            task,
         );
     }
 }

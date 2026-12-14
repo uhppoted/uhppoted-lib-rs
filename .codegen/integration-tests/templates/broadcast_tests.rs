@@ -3,11 +3,12 @@ use std::collections::HashMap;
 use std::net::{Ipv4Addr, SocketAddrV4};
 use std::time::Duration;
 
+use uhppoted::CardRecord;
 use uhppoted::ControllerRecord;
 use uhppoted::DoorRecord;
 use uhppoted::ListenerRecord;
 use uhppoted::StatusRecord;
-use uhppoted::CardRecord;
+use uhppoted::Task;
 use uhppoted::TimeProfile;
 
 use uhppoted::Alarms;
@@ -16,6 +17,7 @@ use uhppoted::Event;
 use uhppoted::Segment;
 
 use uhppoted::DoorMode;
+use uhppoted::TaskType;
 
 use crate::stub;
 

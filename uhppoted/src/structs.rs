@@ -2,7 +2,7 @@ use chrono::{NaiveDate, NaiveDateTime, NaiveTime, Weekday};
 use std::collections::HashMap;
 use std::net::{Ipv4Addr, SocketAddrV4};
 
-use crate::enums::{Direction, DoorMode, EventType, Reason};
+use crate::enums::{Direction, DoorMode, EventType, Reason, TaskType};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct ControllerRecord {
@@ -187,5 +187,62 @@ impl Segment {
         } else {
             Some(segment)
         }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Task {
+    pub task: TaskType,
+    pub door: u8,
+    pub start_date: Option<NaiveDate>,
+    pub end_date: Option<NaiveDate>,
+    pub weekdays: HashMap<Weekday, bool>,
+    pub start_time: Option<NaiveTime>,
+    pub more_cards: Option<u8>,
+}
+
+impl Task {
+    pub fn new(task: TaskType, door: u8) -> Self {
+        Self {
+            task,
+            door,
+            start_date: None,
+            end_date: None,
+            weekdays: HashMap::new(),
+            start_time: None,
+            more_cards: None,
+        }
+    }
+
+    pub fn with_start_date(mut self, date: NaiveDate) -> Self {
+        self.start_date = Some(date);
+        self
+    }
+
+    pub fn with_end_date(mut self, date: NaiveDate) -> Self {
+        self.end_date = Some(date);
+        self
+    }
+
+    pub fn with_weekday(mut self, day: Weekday) -> Self {
+        self.weekdays.insert(day, true);
+        self
+    }
+
+    pub fn with_weekdays(mut self, days: impl IntoIterator<Item = Weekday>) -> Self {
+        for day in days {
+            self.weekdays.insert(day, true);
+        }
+        self
+    }
+
+    pub fn with_start_time(mut self, time: NaiveTime) -> Self {
+        self.start_time = Some(time);
+        self
+    }
+
+    pub fn with_more_cards(mut self, more_cards: u8) -> Self {
+        self.more_cards = Some(more_cards);
+        self
     }
 }

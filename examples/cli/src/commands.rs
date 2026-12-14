@@ -484,3 +484,21 @@ pub fn clear_time_profiles(
         Err(e) => error(e),
     };
 }
+
+pub fn add_task(
+    cfg: uhppoted::Config,
+    controller: u32,
+    dest: Option<SocketAddrV4>,
+    transport: Option<Transport>,
+    task: uhppoted::Task,
+) {
+    let response = match resolve(controller, dest, transport) {
+        Some(c) => uhppoted::add_task(&cfg, c, task, TIMEOUT),
+        None => uhppoted::add_task(&cfg, controller, task, TIMEOUT),
+    };
+
+    match response {
+        Ok(reply) => println!("{:#?}\n", reply),
+        Err(e) => error(e),
+    };
+}

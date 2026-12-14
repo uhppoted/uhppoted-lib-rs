@@ -143,3 +143,40 @@ impl From<u8> for Reason {
         }
     }
 }
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum TaskType {
+    DoorControlled,
+    DoorNormallyOpen,
+    DoorNormallyClosed,
+    DisableTimeProfile,
+    EnableTimeProfile,
+    CardNoPassword,
+    CardInPassword,
+    CardInOutPassword,
+    EnableMoreCards,
+    DisableMoreCards,
+    TriggerOnce,
+    DisablePushButton,
+    EnablePushButton,
+}
+
+impl From<TaskType> for u8 {
+    fn from(task: TaskType) -> u8 {
+        match task {
+            TaskType::DoorControlled => 0,
+            TaskType::DoorNormallyOpen => 1,
+            TaskType::DoorNormallyClosed => 2,
+            TaskType::DisableTimeProfile => 3,
+            TaskType::EnableTimeProfile => 4,
+            TaskType::CardNoPassword => 5,
+            TaskType::CardInPassword => 6,
+            TaskType::CardInOutPassword => 7,
+            TaskType::EnableMoreCards => 8,
+            TaskType::DisableMoreCards => 9,
+            TaskType::TriggerOnce => 10,
+            TaskType::DisablePushButton => 11,
+            TaskType::EnablePushButton => 12,
+        }
+    }
+}

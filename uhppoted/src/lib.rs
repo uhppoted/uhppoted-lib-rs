@@ -44,6 +44,7 @@ pub type DoorRecord = structs::DoorRecord;
 pub type CardRecord = structs::CardRecord;
 pub type EventRecord = structs::EventRecord;
 pub type TimeProfile = structs::TimeProfile;
+pub type Task = structs::Task;
 
 pub type Doors = structs::Doors;
 pub type Alarms = structs::Alarms;
@@ -51,6 +52,7 @@ pub type Event = structs::Event;
 pub type Segment = structs::Segment;
 
 pub type DoorMode = enums::DoorMode;
+pub type TaskType = enums::TaskType;
 
 macro_rules! validate {
     ($controller:expr, $id: expr) => {
@@ -745,6 +747,54 @@ pub fn clear_time_profiles<T: controller::ControllerRef>(
     let request = encode::clear_time_profiles_request(id)?;
     let reply = exec(cfg, controller, request, timeout)?;
     let response = decode::clear_time_profiles_response(&reply)?;
+
+    validate!(response.controller, id);
+
+    Ok(response.ok)
+}
+
+pub fn add_task<T: controller::ControllerRef>(
+    cfg: &Config,
+    controller: T,
+    task: Task,
+    timeout: Duration,
+) -> Result<bool> {
+    let id = controller.id();
+    let task_id: u8 = task.task.into();
+    let door = task.door;
+
+    let start_date = match task.start_date {
+        Some(date) => date,
+        None => return Err(error::ErrorKind::InvalidStartDate.into()),
+    };
+
+    let end_date = match task.end_date {
+        Some(date) => date,
+        None => return Err(error::ErrorKind::InvalidEndDate.into()),
+    };
+
+    let monday = task.weekdays.get(&Weekday::Mon).copied().unwrap_or(false);
+    let tuesday = task.weekdays.get(&Weekday::Tue).copied().unwrap_or(false);
+    let wednesday = task.weekdays.get(&Weekday::Wed).copied().unwrap_or(false);
+    let thursday = task.weekdays.get(&Weekday::Thu).copied().unwrap_or(false);
+    let friday = task.weekdays.get(&Weekday::Fri).copied().unwrap_or(false);
+    let saturday = task.weekdays.get(&Weekday::Sat).copied().unwrap_or(false);
+    let sunday = task.weekdays.get(&Weekday::Sun).copied().unwrap_or(false);
+
+    let start_time = match task.start_time {
+        Some(time) => time,
+        None => NaiveTime::MIN,
+    };
+
+    let more_cards = task.more_cards.unwrap_or(0);
+
+    let request = encode::add_task_request(
+        id, task_id, start_date, end_date, monday, tuesday, wednesday, thursday, friday, saturday, sunday, start_time,
+        door, more_cards,
+    )?;
+
+    let reply = exec(cfg, controller, request, timeout)?;
+    let response = decode::add_task_response(&reply)?;
 
     validate!(response.controller, id);
 

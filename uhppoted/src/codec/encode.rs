@@ -371,7 +371,6 @@ pub fn get_time_profile_request(controller: u32, profile: u8) -> Result<Msg> {
     Ok(packet)
 }
 
-#[allow(clippy::too_many_arguments)]
 pub fn set_time_profile_request(
     controller: u32,
     profile: u8,
@@ -415,6 +414,45 @@ pub fn set_time_profile_request(
     pack(&HHmm(segment3_start), &mut packet, 32)?;
     pack(&HHmm(segment3_end), &mut packet, 34)?;
     pack(&linked, &mut packet, 36)?;
+
+    Ok(packet)
+}
+
+pub fn add_task_request(
+    controller: u32,
+    task: u8,
+    start_date: NaiveDate,
+    end_date: NaiveDate,
+    monday: bool,
+    tuesday: bool,
+    wednesday: bool,
+    thursday: bool,
+    friday: bool,
+    saturday: bool,
+    sunday: bool,
+    start_time: NaiveTime,
+    door: u8,
+    more_cards: u8,
+) -> Result<Msg> {
+    let mut packet = [0x00; 64];
+
+    packet[0] = 0x17;
+    packet[1] = 0xa8;
+
+    pack(&controller, &mut packet, 4)?;
+    pack(&start_date, &mut packet, 8)?;
+    pack(&end_date, &mut packet, 12)?;
+    pack(&monday, &mut packet, 16)?;
+    pack(&tuesday, &mut packet, 17)?;
+    pack(&wednesday, &mut packet, 18)?;
+    pack(&thursday, &mut packet, 19)?;
+    pack(&friday, &mut packet, 20)?;
+    pack(&saturday, &mut packet, 21)?;
+    pack(&sunday, &mut packet, 22)?;
+    pack(&HHmm(start_time), &mut packet, 23)?;
+    pack(&door, &mut packet, 25)?;
+    pack(&task, &mut packet, 26)?;
+    pack(&more_cards, &mut packet, 27)?;
 
     Ok(packet)
 }

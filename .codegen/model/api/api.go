@@ -97,6 +97,16 @@ type Segment struct {
 	End   time.Time
 }
 
+type Task struct {
+	Task      uint8
+	StartDate time.Time
+	EndDate   time.Time
+	Weekdays  map[time.Weekday]bool
+	StartTime time.Time
+	Door      uint8
+	MoreCards uint8
+}
+
 func (v ControllerList) String() string {
 	var b strings.Builder
 
@@ -281,6 +291,71 @@ func (v TimeProfile) String() string {
 	fmt.Fprintf(&b, "        weekdays: %v,\n", fmt.Sprintf("HashMap::from([%v])", strings.Join(weekdays, ", ")))
 	fmt.Fprintf(&b, "        segments: %v,\n", fmt.Sprintf("vec![%v]", strings.Join(segments, ", ")))
 	fmt.Fprintf(&b, "        linked: %v,\n", linked)
+	fmt.Fprintf(&b, "    }")
+
+	return b.String()
+}
+
+func (v Task) String() string {
+	var b strings.Builder
+
+	start := fmt.Sprintf("Some(NaiveDate::parse_from_str(\"%v\", \"%%Y-%%m-%%d\").unwrap())", v.StartDate.Format("2006-01-02"))
+	end := fmt.Sprintf("Some(NaiveDate::parse_from_str(\"%v\", \"%%Y-%%m-%%d\").unwrap())", v.EndDate.Format("2006-01-02"))
+	at := fmt.Sprintf("Some(NaiveTime::parse_from_str(\"%v\", \"%%H:%%M\").unwrap())", v.StartTime.Format("15:04"))
+
+	weekdays := []string{
+		fmt.Sprintf("(Weekday::Mon,%v)", v.Weekdays[time.Monday]),
+		fmt.Sprintf("(Weekday::Tue,%v)", v.Weekdays[time.Tuesday]),
+		fmt.Sprintf("(Weekday::Wed,%v)", v.Weekdays[time.Wednesday]),
+		fmt.Sprintf("(Weekday::Thu,%v)", v.Weekdays[time.Thursday]),
+		fmt.Sprintf("(Weekday::Fri,%v)", v.Weekdays[time.Friday]),
+		fmt.Sprintf("(Weekday::Sat,%v)", v.Weekdays[time.Saturday]),
+		fmt.Sprintf("(Weekday::Sun,%v)", v.Weekdays[time.Sunday]),
+	}
+
+	moreCards := "None"
+	if v.MoreCards > 0 {
+		moreCards = fmt.Sprintf("Some(%v)", v.MoreCards)
+	}
+
+	task := "???"
+	switch v.Task {
+	case 0:
+		task = "TaskType::DoorControlled"
+	case 1:
+		task = "TaskType::DoorNormallyOpen"
+	case 2:
+		task = "TaskType::DoorNormallyClosed"
+	case 3:
+		task = "TaskType::DisableTimeProfile"
+	case 4:
+		task = "TaskType::EnableTimeProfile"
+	case 5:
+		task = "TaskType::CardNoPassword"
+	case 6:
+		task = "TaskType::CardInPassword"
+	case 7:
+		task = "TaskType::CardInOutPassword"
+	case 8:
+		task = "TaskType::EnableMoreCards"
+	case 9:
+		task = "TaskType::DisableMoreCards"
+	case 10:
+		task = "TaskType::TriggerOnce"
+	case 11:
+		task = "TaskType::DisablePushButton"
+	case 12:
+		task = "TaskType::EnablePushButton"
+	}
+
+	fmt.Fprintf(&b, "%s {\n", "Task")
+	fmt.Fprintf(&b, "        task: %v,\n", task)
+	fmt.Fprintf(&b, "        door: %v,\n", v.Door)
+	fmt.Fprintf(&b, "        start_date: %v,\n", start)
+	fmt.Fprintf(&b, "        end_date: %v,\n", end)
+	fmt.Fprintf(&b, "        weekdays: %v,\n", fmt.Sprintf("HashMap::from([%v])", strings.Join(weekdays, ", ")))
+	fmt.Fprintf(&b, "        start_time: %v,\n", at)
+	fmt.Fprintf(&b, "        more_cards: %v,\n", moreCards)
 	fmt.Fprintf(&b, "    }")
 
 	return b.String()

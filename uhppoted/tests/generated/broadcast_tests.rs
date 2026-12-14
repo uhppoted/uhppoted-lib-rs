@@ -8,6 +8,7 @@ use uhppoted::ControllerRecord;
 use uhppoted::DoorRecord;
 use uhppoted::ListenerRecord;
 use uhppoted::StatusRecord;
+use uhppoted::Task;
 use uhppoted::TimeProfile;
 
 use uhppoted::Alarms;
@@ -16,6 +17,7 @@ use uhppoted::Event;
 use uhppoted::Segment;
 
 use uhppoted::DoorMode;
+use uhppoted::TaskType;
 
 use crate::stub;
 
@@ -536,6 +538,36 @@ fn clear_time_profiles() {
     let controller: u32 = 405419896;
 
     let result = uhppoted::clear_time_profiles(&stub.cfg, controller, TIMEOUT).unwrap();
+
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn add_task() {
+    let stub = stub::broadcast();
+
+    let expected = true;
+
+    let controller: u32 = 405419896;
+    let task = Task {
+        task: TaskType::DoorNormallyClosed,
+        door: 3,
+        start_date: Some(NaiveDate::parse_from_str("2025-01-01", "%Y-%m-%d").unwrap()),
+        end_date: Some(NaiveDate::parse_from_str("2025-12-31", "%Y-%m-%d").unwrap()),
+        weekdays: HashMap::from([
+            (Weekday::Mon, true),
+            (Weekday::Tue, true),
+            (Weekday::Wed, false),
+            (Weekday::Thu, true),
+            (Weekday::Fri, false),
+            (Weekday::Sat, true),
+            (Weekday::Sun, true),
+        ]),
+        start_time: Some(NaiveTime::parse_from_str("08:45", "%H:%M").unwrap()),
+        more_cards: Some(7),
+    };
+
+    let result = uhppoted::add_task(&stub.cfg, controller, task, TIMEOUT).unwrap();
 
     assert_eq!(result, expected);
 }

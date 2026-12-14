@@ -20,7 +20,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
     - [ ] get-listener-address:port
     - [ ] replace args.comma with 'join'
 
-- [ ] CLI: fix time-profile regex
+- [x] CLI: fix time-profile regex
 - [ ] rework unpack_xxx as trait + free function
 - (?) move decode interface to decode.rs
 - (?) decode functions to codec.rs

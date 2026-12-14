@@ -761,11 +761,7 @@ impl GetTimeProfileArgs {
 
 impl SetTimeProfileArgs {
     pub fn handle(&self, cfg: uhppoted::Config) {
-        // FIXME unnecessarily complicated regex
-        let re = Regex::new(
-            r"^\s*(\d+)\s*::\s*([^,]*)\s*,\s*([^,]*)\s*,\s*\[([^\]]*)\]\s*,\s*\[([^\]]*)\]\s*(?:,\s*(\d*))?\s*$",
-        )
-        .unwrap();
+        let re = Regex::new(r"^(\d+)::(.*?),(.*?),\[(.*?)\],\[(.*?)\](?:,(\d*))?$").unwrap();
 
         let _profile = self.profile.to_lowercase();
         let fields = re.captures(&_profile).unwrap();

@@ -371,6 +371,7 @@ pub fn get_time_profile_request(controller: u32, profile: u8) -> Result<Msg> {
     Ok(packet)
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn set_time_profile_request(
     controller: u32,
     profile: u8,
@@ -418,6 +419,7 @@ pub fn set_time_profile_request(
     Ok(packet)
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn add_task_request(
     controller: u32,
     task: u8,

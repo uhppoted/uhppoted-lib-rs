@@ -849,11 +849,7 @@ impl AddTaskArgs {
 
         let start_time = NaiveTime::parse_from_str(&fields[5], "%H:%M").unwrap();
         let door = fields[6].parse::<u8>().unwrap();
-
-        let more_cards = match fields[7].parse::<u8>() {
-            Ok(v) => Some(v),
-            _ => None,
-        };
+        let more_cards = fields[7].parse::<u8>().ok();
 
         let task_id: uhppoted::TaskType = match task.as_str() {
             "control door" => uhppoted::TaskType::DoorControlled,

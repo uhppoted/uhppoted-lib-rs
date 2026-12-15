@@ -5,7 +5,9 @@
 cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 
 - [x] CLI
+- [x] CLI: fix time-profile regex
 - [x] rework pack_xxx as trait + free function
+- [x] rework unpack as trait + free function
 - [ ] docstrings
 
 - [ ] integration tests
@@ -20,8 +22,6 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
     - [ ] get-listener-address:port
     - [ ] replace args.comma with 'join'
 
-- [x] CLI: fix time-profile regex
-- [ ] rework unpack_xxx as trait + free function
 - (?) move decode interface to decode.rs
 - (?) decode functions to codec.rs
 

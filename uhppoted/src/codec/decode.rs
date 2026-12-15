@@ -27,6 +27,25 @@ macro_rules! validate {
     };
 }
 
+#[allow(non_camel_case_types)]
+struct u24(u32);
+struct HHmm(NaiveTime);
+struct MAC(String);
+struct Version(String);
+struct ShortDate(NaiveDate);
+
+#[allow(non_camel_case_types)]
+trait unpack<T> {
+    fn unpack(packet: &Msg, offset: usize) -> Result<T>;
+}
+
+fn unpack<T>(packet: &Msg, offset: usize) -> Result<T>
+where
+    T: unpack<T>,
+{
+    <T as unpack<T>>::unpack(packet, offset)
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct GetControllerResponse {
     pub controller: u32,
@@ -43,14 +62,17 @@ impl codec::Decode for GetControllerResponse {
     fn decode(packet: &Msg) -> Result<GetControllerResponse> {
         validate!(packet, 0x94);
 
+        let mac: MAC = unpack(packet, 20)?;
+        let version: Version = unpack(packet, 26)?;
+
         let response = GetControllerResponse {
-            controller: unpack_uint32(packet, 4)?,
-            ip_address: unpack_IPv4(packet, 8)?,
-            subnet_mask: unpack_IPv4(packet, 12)?,
-            gateway: unpack_IPv4(packet, 16)?,
-            MAC_address: unpack_MAC(packet, 20)?,
-            version: unpack_version(packet, 26)?,
-            date: unpack_date(packet, 28)?,
+            controller: unpack(packet, 4)?,
+            ip_address: unpack(packet, 8)?,
+            subnet_mask: unpack(packet, 12)?,
+            gateway: unpack(packet, 16)?,
+            MAC_address: mac.0,
+            version: version.0,
+            date: unpack(packet, 28)?,
         };
 
         Ok(response)
@@ -68,8 +90,8 @@ impl codec::Decode for SetIPv4Response {
         validate!(packet, 0x96);
 
         let response = SetIPv4Response {
-            controller: unpack_uint32(packet, 4)?,
-            ok: unpack_bool(packet, 8)?,
+            controller: unpack(packet, 4)?,
+            ok: unpack(packet, 8)?,
         };
 
         Ok(response)
@@ -87,8 +109,8 @@ impl codec::Decode for GetTimeResponse {
         validate!(packet, 0x32);
 
         let response = GetTimeResponse {
-            controller: unpack_uint32(packet, 4)?,
-            date_time: unpack_datetime(packet, 8)?,
+            controller: unpack(packet, 4)?,
+            date_time: unpack(packet, 8)?,
         };
 
         Ok(response)
@@ -106,8 +128,8 @@ impl codec::Decode for SetTimeResponse {
         validate!(packet, 0x30);
 
         let response = SetTimeResponse {
-            controller: unpack_uint32(packet, 4)?,
-            date_time: unpack_datetime(packet, 8)?,
+            controller: unpack(packet, 4)?,
+            date_time: unpack(packet, 8)?,
         };
 
         Ok(response)
@@ -127,10 +149,10 @@ impl codec::Decode for GetListenerResponse {
         validate!(packet, 0x92);
 
         let response = GetListenerResponse {
-            controller: unpack_uint32(packet, 4)?,
-            address: unpack_IPv4(packet, 8)?,
-            port: unpack_uint16(packet, 12)?,
-            interval: unpack_uint8(packet, 14)?,
+            controller: unpack(packet, 4)?,
+            address: unpack(packet, 8)?,
+            port: unpack(packet, 12)?,
+            interval: unpack(packet, 14)?,
         };
 
         Ok(response)
@@ -148,8 +170,8 @@ impl codec::Decode for SetListenerResponse {
         validate!(packet, 0x90);
 
         let response = SetListenerResponse {
-            controller: unpack_uint32(packet, 4)?,
-            ok: unpack_bool(packet, 8)?,
+            controller: unpack(packet, 4)?,
+            ok: unpack(packet, 8)?,
         };
 
         Ok(response)
@@ -169,10 +191,10 @@ impl codec::Decode for GetDoorResponse {
         validate!(packet, 0x82);
 
         let response = GetDoorResponse {
-            controller: unpack_uint32(packet, 4)?,
-            door: unpack_uint8(packet, 8)?,
-            mode: unpack_uint8(packet, 9)?,
-            delay: unpack_uint8(packet, 10)?,
+            controller: unpack(packet, 4)?,
+            door: unpack(packet, 8)?,
+            mode: unpack(packet, 9)?,
+            delay: unpack(packet, 10)?,
         };
 
         Ok(response)
@@ -192,10 +214,10 @@ impl codec::Decode for SetDoorResponse {
         validate!(packet, 0x80);
 
         let response = SetDoorResponse {
-            controller: unpack_uint32(packet, 4)?,
-            door: unpack_uint8(packet, 8)?,
-            mode: unpack_uint8(packet, 9)?,
-            delay: unpack_uint8(packet, 10)?,
+            controller: unpack(packet, 4)?,
+            door: unpack(packet, 8)?,
+            mode: unpack(packet, 9)?,
+            delay: unpack(packet, 10)?,
         };
 
         Ok(response)
@@ -213,8 +235,8 @@ impl codec::Decode for SetDoorPasscodesResponse {
         validate!(packet, 0x8c);
 
         let response = SetDoorPasscodesResponse {
-            controller: unpack_uint32(packet, 4)?,
-            ok: unpack_bool(packet, 8)?,
+            controller: unpack(packet, 4)?,
+            ok: unpack(packet, 8)?,
         };
 
         Ok(response)
@@ -232,8 +254,8 @@ impl codec::Decode for OpenDoorResponse {
         validate!(packet, 0x40);
 
         let response = OpenDoorResponse {
-            controller: unpack_uint32(packet, 4)?,
-            ok: unpack_bool(packet, 8)?,
+            controller: unpack(packet, 4)?,
+            ok: unpack(packet, 8)?,
         };
 
         Ok(response)
@@ -272,31 +294,33 @@ impl codec::Decode for GetStatusResponse {
     fn decode(packet: &Msg) -> Result<GetStatusResponse> {
         validate!(packet, 0x20);
 
+        let date: ShortDate = unpack(packet, 51)?;
+
         let response = GetStatusResponse {
-            controller: unpack_uint32(packet, 4)?,
-            system_date: unpack_shortdate(packet, 51)?,
-            system_time: unpack_time(packet, 37)?,
-            door_1_open: unpack_bool(packet, 28)?,
-            door_2_open: unpack_bool(packet, 29)?,
-            door_3_open: unpack_bool(packet, 30)?,
-            door_4_open: unpack_bool(packet, 31)?,
-            door_1_button: unpack_bool(packet, 32)?,
-            door_2_button: unpack_bool(packet, 33)?,
-            door_3_button: unpack_bool(packet, 34)?,
-            door_4_button: unpack_bool(packet, 35)?,
-            relays: unpack_uint8(packet, 49)?,
-            inputs: unpack_uint8(packet, 50)?,
-            system_error: unpack_uint8(packet, 36)?,
-            special_info: unpack_uint8(packet, 48)?,
-            event_index: unpack_uint32(packet, 8)?,
-            event_type: unpack_uint8(packet, 12)?,
-            event_access_granted: unpack_bool(packet, 13)?,
-            event_door: unpack_uint8(packet, 14)?,
-            event_direction: unpack_uint8(packet, 15)?,
-            event_card: unpack_uint32(packet, 16)?,
-            event_timestamp: unpack_optional_datetime(packet, 20)?,
-            event_reason: unpack_uint8(packet, 27)?,
-            sequence_no: unpack_uint32(packet, 40)?,
+            controller: unpack(packet, 4)?,
+            system_date: date.0,
+            system_time: unpack(packet, 37)?,
+            door_1_open: unpack(packet, 28)?,
+            door_2_open: unpack(packet, 29)?,
+            door_3_open: unpack(packet, 30)?,
+            door_4_open: unpack(packet, 31)?,
+            door_1_button: unpack(packet, 32)?,
+            door_2_button: unpack(packet, 33)?,
+            door_3_button: unpack(packet, 34)?,
+            door_4_button: unpack(packet, 35)?,
+            relays: unpack(packet, 49)?,
+            inputs: unpack(packet, 50)?,
+            system_error: unpack(packet, 36)?,
+            special_info: unpack(packet, 48)?,
+            event_index: unpack(packet, 8)?,
+            event_type: unpack(packet, 12)?,
+            event_access_granted: unpack(packet, 13)?,
+            event_door: unpack(packet, 14)?,
+            event_direction: unpack(packet, 15)?,
+            event_card: unpack(packet, 16)?,
+            event_timestamp: unpack(packet, 20)?,
+            event_reason: unpack(packet, 27)?,
+            sequence_no: unpack(packet, 40)?,
         };
 
         Ok(response)
@@ -314,8 +338,8 @@ impl codec::Decode for GetCardsResponse {
         validate!(packet, 0x58);
 
         let response = GetCardsResponse {
-            controller: unpack_uint32(packet, 4)?,
-            cards: unpack_uint32(packet, 8)?,
+            controller: unpack(packet, 4)?,
+            cards: unpack(packet, 8)?,
         };
 
         Ok(response)
@@ -341,17 +365,19 @@ impl codec::Decode for GetCardResponse {
     fn decode(packet: &Msg) -> Result<GetCardResponse> {
         validate!(packet, 0x5a);
 
+        let pin: u24 = unpack(packet, 24)?;
+
         let response = GetCardResponse {
-            controller: unpack_uint32(packet, 4)?,
-            card: unpack_uint32(packet, 8)?,
-            start_date: unpack_optional_date(packet, 12)?,
-            end_date: unpack_optional_date(packet, 16)?,
-            door_1: unpack_uint8(packet, 20)?,
-            door_2: unpack_uint8(packet, 21)?,
-            door_3: unpack_uint8(packet, 22)?,
-            door_4: unpack_uint8(packet, 23)?,
-            PIN: unpack_uint24(packet, 24)?,
-            first_card: unpack_uint8(packet, 27)?,
+            controller: unpack(packet, 4)?,
+            card: unpack(packet, 8)?,
+            start_date: unpack(packet, 12)?,
+            end_date: unpack(packet, 16)?,
+            door_1: unpack(packet, 20)?,
+            door_2: unpack(packet, 21)?,
+            door_3: unpack(packet, 22)?,
+            door_4: unpack(packet, 23)?,
+            PIN: pin.0,
+            first_card: unpack(packet, 27)?,
         };
 
         Ok(response)
@@ -377,17 +403,19 @@ impl codec::Decode for GetCardAtIndexResponse {
     fn decode(packet: &Msg) -> Result<GetCardAtIndexResponse> {
         validate!(packet, 0x5c);
 
+        let pin: u24 = unpack(packet, 24)?;
+
         let response = GetCardAtIndexResponse {
-            controller: unpack_uint32(packet, 4)?,
-            card: unpack_uint32(packet, 8)?,
-            start_date: unpack_optional_date(packet, 12)?,
-            end_date: unpack_optional_date(packet, 16)?,
-            door_1: unpack_uint8(packet, 20)?,
-            door_2: unpack_uint8(packet, 21)?,
-            door_3: unpack_uint8(packet, 22)?,
-            door_4: unpack_uint8(packet, 23)?,
-            PIN: unpack_uint24(packet, 24)?,
-            first_card: unpack_uint8(packet, 27)?,
+            controller: unpack(packet, 4)?,
+            card: unpack(packet, 8)?,
+            start_date: unpack(packet, 12)?,
+            end_date: unpack(packet, 16)?,
+            door_1: unpack(packet, 20)?,
+            door_2: unpack(packet, 21)?,
+            door_3: unpack(packet, 22)?,
+            door_4: unpack(packet, 23)?,
+            PIN: pin.0,
+            first_card: unpack(packet, 27)?,
         };
 
         Ok(response)
@@ -405,8 +433,8 @@ impl codec::Decode for PutCardResponse {
         validate!(packet, 0x50);
 
         let response = PutCardResponse {
-            controller: unpack_uint32(packet, 4)?,
-            ok: unpack_bool(packet, 8)?,
+            controller: unpack(packet, 4)?,
+            ok: unpack(packet, 8)?,
         };
 
         Ok(response)
@@ -424,8 +452,8 @@ impl codec::Decode for DeleteCardResponse {
         validate!(packet, 0x52);
 
         let response = DeleteCardResponse {
-            controller: unpack_uint32(packet, 4)?,
-            ok: unpack_bool(packet, 8)?,
+            controller: unpack(packet, 4)?,
+            ok: unpack(packet, 8)?,
         };
 
         Ok(response)
@@ -443,8 +471,8 @@ impl codec::Decode for DeleteAllCardsResponse {
         validate!(packet, 0x54);
 
         let response = DeleteAllCardsResponse {
-            controller: unpack_uint32(packet, 4)?,
-            ok: unpack_bool(packet, 8)?,
+            controller: unpack(packet, 4)?,
+            ok: unpack(packet, 8)?,
         };
 
         Ok(response)
@@ -469,15 +497,15 @@ impl codec::Decode for GetEventResponse {
         validate!(packet, 0xb0);
 
         let response = GetEventResponse {
-            controller: unpack_uint32(packet, 4)?,
-            index: unpack_uint32(packet, 8)?,
-            event_type: unpack_uint8(packet, 12)?,
-            access_granted: unpack_bool(packet, 13)?,
-            door: unpack_uint8(packet, 14)?,
-            direction: unpack_uint8(packet, 15)?,
-            card: unpack_uint32(packet, 16)?,
-            timestamp: unpack_optional_datetime(packet, 20)?,
-            reason: unpack_uint8(packet, 27)?,
+            controller: unpack(packet, 4)?,
+            index: unpack(packet, 8)?,
+            event_type: unpack(packet, 12)?,
+            access_granted: unpack(packet, 13)?,
+            door: unpack(packet, 14)?,
+            direction: unpack(packet, 15)?,
+            card: unpack(packet, 16)?,
+            timestamp: unpack(packet, 20)?,
+            reason: unpack(packet, 27)?,
         };
 
         Ok(response)
@@ -495,8 +523,8 @@ impl codec::Decode for GetEventIndexResponse {
         validate!(packet, 0xb4);
 
         let response = GetEventIndexResponse {
-            controller: unpack_uint32(packet, 4)?,
-            index: unpack_uint32(packet, 8)?,
+            controller: unpack(packet, 4)?,
+            index: unpack(packet, 8)?,
         };
 
         Ok(response)
@@ -514,8 +542,8 @@ impl codec::Decode for SetEventIndexResponse {
         validate!(packet, 0xb2);
 
         let response = SetEventIndexResponse {
-            controller: unpack_uint32(packet, 4)?,
-            ok: unpack_bool(packet, 8)?,
+            controller: unpack(packet, 4)?,
+            ok: unpack(packet, 8)?,
         };
 
         Ok(response)
@@ -533,8 +561,8 @@ impl codec::Decode for RecordSpecialEventsResponse {
         validate!(packet, 0x8e);
 
         let response = RecordSpecialEventsResponse {
-            controller: unpack_uint32(packet, 4)?,
-            ok: unpack_bool(packet, 8)?,
+            controller: unpack(packet, 4)?,
+            ok: unpack(packet, 8)?,
         };
 
         Ok(response)
@@ -567,25 +595,32 @@ impl codec::Decode for GetTimeProfileResponse {
     fn decode(packet: &Msg) -> Result<GetTimeProfileResponse> {
         validate!(packet, 0x98);
 
+        let segment_1_start: Option<HHmm> = unpack(packet, 24)?;
+        let segment_1_end: Option<HHmm> = unpack(packet, 26)?;
+        let segment_2_start: Option<HHmm> = unpack(packet, 28)?;
+        let segment_2_end: Option<HHmm> = unpack(packet, 30)?;
+        let segment_3_start: Option<HHmm> = unpack(packet, 32)?;
+        let segment_3_end: Option<HHmm> = unpack(packet, 34)?;
+
         let response = GetTimeProfileResponse {
-            controller: unpack_uint32(packet, 4)?,
-            profile: unpack_uint8(packet, 8)?,
-            start_date: unpack_optional_date(packet, 9)?,
-            end_date: unpack_optional_date(packet, 13)?,
-            monday: unpack_bool(packet, 17)?,
-            tuesday: unpack_bool(packet, 18)?,
-            wednesday: unpack_bool(packet, 19)?,
-            thursday: unpack_bool(packet, 20)?,
-            friday: unpack_bool(packet, 21)?,
-            saturday: unpack_bool(packet, 22)?,
-            sunday: unpack_bool(packet, 23)?,
-            segment_1_start: unpack_HHmm(packet, 24)?,
-            segment_1_end: unpack_HHmm(packet, 26)?,
-            segment_2_start: unpack_HHmm(packet, 28)?,
-            segment_2_end: unpack_HHmm(packet, 30)?,
-            segment_3_start: unpack_HHmm(packet, 32)?,
-            segment_3_end: unpack_HHmm(packet, 34)?,
-            linked_profile: unpack_uint8(packet, 36)?,
+            controller: unpack(packet, 4)?,
+            profile: unpack(packet, 8)?,
+            start_date: unpack(packet, 9)?,
+            end_date: unpack(packet, 13)?,
+            monday: unpack(packet, 17)?,
+            tuesday: unpack(packet, 18)?,
+            wednesday: unpack(packet, 19)?,
+            thursday: unpack(packet, 20)?,
+            friday: unpack(packet, 21)?,
+            saturday: unpack(packet, 22)?,
+            sunday: unpack(packet, 23)?,
+            segment_1_start: segment_1_start.map(|t| t.0),
+            segment_1_end: segment_1_end.map(|t| t.0),
+            segment_2_start: segment_2_start.map(|t| t.0),
+            segment_2_end: segment_2_end.map(|t| t.0),
+            segment_3_start: segment_3_start.map(|t| t.0),
+            segment_3_end: segment_3_end.map(|t| t.0),
+            linked_profile: unpack(packet, 36)?,
         };
 
         Ok(response)
@@ -603,8 +638,8 @@ impl codec::Decode for SetTimeProfileResponse {
         validate!(packet, 0x88);
 
         let response = SetTimeProfileResponse {
-            controller: unpack_uint32(packet, 4)?,
-            ok: unpack_bool(packet, 8)?,
+            controller: unpack(packet, 4)?,
+            ok: unpack(packet, 8)?,
         };
 
         Ok(response)
@@ -622,8 +657,8 @@ impl codec::Decode for ClearTimeProfilesResponse {
         validate!(packet, 0x8a);
 
         let response = ClearTimeProfilesResponse {
-            controller: unpack_uint32(packet, 4)?,
-            ok: unpack_bool(packet, 8)?,
+            controller: unpack(packet, 4)?,
+            ok: unpack(packet, 8)?,
         };
 
         Ok(response)
@@ -641,8 +676,8 @@ impl codec::Decode for AddTaskResponse {
         validate!(packet, 0xa8);
 
         let response = AddTaskResponse {
-            controller: unpack_uint32(packet, 4)?,
-            ok: unpack_bool(packet, 8)?,
+            controller: unpack(packet, 4)?,
+            ok: unpack(packet, 8)?,
         };
 
         Ok(response)
@@ -660,8 +695,8 @@ impl codec::Decode for RefreshTaskListResponse {
         validate!(packet, 0xac);
 
         let response = RefreshTaskListResponse {
-            controller: unpack_uint32(packet, 4)?,
-            ok: unpack_bool(packet, 8)?,
+            controller: unpack(packet, 4)?,
+            ok: unpack(packet, 8)?,
         };
 
         Ok(response)
@@ -788,141 +823,171 @@ macro_rules! bcd2string {
     }};
 }
 
-fn unpack_uint8(packet: &Msg, offset: usize) -> Result<u8> {
-    Ok(packet[offset])
-}
-
-fn unpack_uint16(packet: &Msg, offset: usize) -> Result<u16> {
-    let mut bytes: [u8; 2] = [0; 2];
-
-    bytes.clone_from_slice(&packet[offset..offset + 2]);
-
-    Ok(u16::from_le_bytes(bytes))
-}
-
-fn unpack_uint24(packet: &Msg, offset: usize) -> Result<u32> {
-    let mut bytes: [u8; 4] = [0; 4];
-
-    bytes[0] = packet[offset];
-    bytes[1] = packet[offset + 1];
-    bytes[2] = packet[offset + 2];
-    bytes[3] = 0;
-
-    Ok(u32::from_le_bytes(bytes))
-}
-
-fn unpack_uint32(packet: &Msg, offset: usize) -> Result<u32> {
-    let mut bytes: [u8; 4] = [0; 4];
-
-    bytes.clone_from_slice(&packet[offset..offset + 4]);
-
-    Ok(u32::from_le_bytes(bytes))
-}
-
-fn unpack_bool(packet: &Msg, offset: usize) -> Result<bool> {
-    Ok(packet[offset] != 0x00)
-}
-
-#[allow(non_snake_case)]
-fn unpack_IPv4(packet: &Msg, offset: usize) -> Result<Ipv4Addr> {
-    let u0 = packet[offset];
-    let u1 = packet[offset + 1];
-    let u2 = packet[offset + 2];
-    let u3 = packet[offset + 3];
-
-    Ok(Ipv4Addr::new(u0, u1, u2, u3))
-}
-
-#[allow(non_snake_case)]
-fn unpack_MAC(packet: &Msg, offset: usize) -> Result<String> {
-    let mac = format!(
-        "{:02x}:{:02x}:{:02x}:{:02x}:{:02x}:{:02x}",
-        packet[offset],
-        packet[offset + 1],
-        packet[offset + 2],
-        packet[offset + 3],
-        packet[offset + 4],
-        packet[offset + 5]
-    );
-
-    Ok(mac)
-}
-
-fn unpack_version(packet: &Msg, offset: usize) -> Result<String> {
-    let major = packet[offset];
-    let minor = packet[offset + 1];
-
-    Ok(format!("v{major:x}.{minor:02x}").to_string())
-}
-
-fn unpack_datetime(packet: &Msg, offset: usize) -> Result<NaiveDateTime> {
-    let slice: &[u8; 7] = packet[offset..offset + 7].try_into().unwrap();
-    let s: String = bcd2string!(slice);
-
-    match NaiveDateTime::parse_from_str(&s, "%Y%m%d%H%M%S") {
-        Ok(datetime) => Ok(datetime),
-        Err(_) => Err(Error::from(format!("invalid date/time string {}", s))),
+impl unpack<u8> for u8 {
+    fn unpack(packet: &Msg, offset: usize) -> Result<u8> {
+        Ok(packet[offset])
     }
 }
 
-fn unpack_optional_datetime(packet: &Msg, offset: usize) -> Result<Option<NaiveDateTime>> {
-    let slice: &[u8; 7] = packet[offset..offset + 7].try_into().unwrap();
-    let s: String = bcd2string!(slice);
+impl unpack<u16> for u16 {
+    fn unpack(packet: &Msg, offset: usize) -> Result<u16> {
+        let mut bytes: [u8; 2] = [0; 2];
 
-    match NaiveDateTime::parse_from_str(&s, "%Y%m%d%H%M%S") {
-        Ok(datetime) => Ok(Some(datetime)),
-        Err(_) => Ok(None),
+        bytes.clone_from_slice(&packet[offset..offset + 2]);
+
+        Ok(u16::from_le_bytes(bytes))
     }
 }
 
-fn unpack_date(packet: &Msg, offset: usize) -> Result<NaiveDate> {
-    let slice: &[u8; 4] = packet[offset..offset + 4].try_into().unwrap();
-    let s = bcd2string!(slice);
+impl unpack<u24> for u24 {
+    fn unpack(packet: &Msg, offset: usize) -> Result<u24> {
+        let mut bytes: [u8; 4] = [0; 4];
 
-    match NaiveDate::parse_from_str(&s, "%Y%m%d") {
-        Ok(date) => Ok(date),
-        Err(_) => Err(Error::from(format!("invalid date string {}", s))),
+        bytes[0] = packet[offset];
+        bytes[1] = packet[offset + 1];
+        bytes[2] = packet[offset + 2];
+        bytes[3] = 0;
+
+        Ok(u24(u32::from_le_bytes(bytes)))
     }
 }
 
-fn unpack_shortdate(packet: &Msg, offset: usize) -> Result<NaiveDate> {
-    let slice: &[u8; 3] = packet[offset..offset + 3].try_into().unwrap();
-    let s = format!("20{}", bcd2string!(slice));
+impl unpack<u32> for u32 {
+    fn unpack(packet: &Msg, offset: usize) -> Result<u32> {
+        let mut bytes: [u8; 4] = [0; 4];
 
-    match NaiveDate::parse_from_str(&s, "%Y%m%d") {
-        Ok(date) => Ok(date),
-        Err(_) => Err(Error::from(format!("invalid date string {}", s))),
+        bytes.clone_from_slice(&packet[offset..offset + 4]);
+
+        Ok(u32::from_le_bytes(bytes))
     }
 }
 
-fn unpack_optional_date(packet: &Msg, offset: usize) -> Result<Option<NaiveDate>> {
-    let slice: &[u8; 4] = packet[offset..offset + 4].try_into().unwrap();
-    let s: String = bcd2string!(slice);
-
-    match NaiveDate::parse_from_str(&s, "%Y%m%d") {
-        Ok(date) => Ok(Some(date)),
-        Err(_) => Ok(None),
-    }
-}
-
-fn unpack_time(packet: &Msg, offset: usize) -> Result<NaiveTime> {
-    let slice: &[u8; 3] = packet[offset..offset + 3].try_into().unwrap();
-    let s: String = bcd2string!(slice);
-
-    match NaiveTime::parse_from_str(&s, "%H%M%S") {
-        Ok(time) => Ok(time),
-        Err(_) => Err(Error::from(format!("invalid time string {}", s))),
+impl unpack<bool> for bool {
+    fn unpack(packet: &Msg, offset: usize) -> Result<bool> {
+        Ok(packet[offset] != 0x00)
     }
 }
 
 #[allow(non_snake_case)]
-fn unpack_HHmm(packet: &Msg, offset: usize) -> Result<Option<NaiveTime>> {
-    let slice: &[u8; 2] = packet[offset..offset + 2].try_into().unwrap();
-    let s: String = bcd2string!(slice);
+impl unpack<Ipv4Addr> for Ipv4Addr {
+    fn unpack(packet: &Msg, offset: usize) -> Result<Ipv4Addr> {
+        let u0 = packet[offset];
+        let u1 = packet[offset + 1];
+        let u2 = packet[offset + 2];
+        let u3 = packet[offset + 3];
 
-    match NaiveTime::parse_from_str(&s, "%H%M") {
-        Ok(time) => Ok(Some(time)),
-        Err(_) => Err(Error::from(format!("invalid HH:mm string {}", s))),
+        Ok(Ipv4Addr::new(u0, u1, u2, u3))
+    }
+}
+
+#[allow(non_snake_case)]
+impl unpack<MAC> for MAC {
+    fn unpack(packet: &Msg, offset: usize) -> Result<MAC> {
+        let mac = format!(
+            "{:02x}:{:02x}:{:02x}:{:02x}:{:02x}:{:02x}",
+            packet[offset],
+            packet[offset + 1],
+            packet[offset + 2],
+            packet[offset + 3],
+            packet[offset + 4],
+            packet[offset + 5]
+        );
+
+        Ok(MAC(mac))
+    }
+}
+
+impl unpack<Version> for Version {
+    fn unpack(packet: &Msg, offset: usize) -> Result<Version> {
+        let major = packet[offset];
+        let minor = packet[offset + 1];
+
+        Ok(Version(format!("v{major:x}.{minor:02x}").to_string()))
+    }
+}
+
+impl unpack<NaiveDateTime> for NaiveDateTime {
+    fn unpack(packet: &Msg, offset: usize) -> Result<NaiveDateTime> {
+        let slice: &[u8; 7] = packet[offset..offset + 7].try_into().unwrap();
+        let s: String = bcd2string!(slice);
+
+        match NaiveDateTime::parse_from_str(&s, "%Y%m%d%H%M%S") {
+            Ok(datetime) => Ok(datetime),
+            Err(_) => Err(Error::from(format!("invalid date/time string {}", s))),
+        }
+    }
+}
+
+impl unpack<Option<NaiveDateTime>> for Option<NaiveDateTime> {
+    fn unpack(packet: &Msg, offset: usize) -> Result<Option<NaiveDateTime>> {
+        let slice: &[u8; 7] = packet[offset..offset + 7].try_into().unwrap();
+        let s: String = bcd2string!(slice);
+
+        match NaiveDateTime::parse_from_str(&s, "%Y%m%d%H%M%S") {
+            Ok(datetime) => Ok(Some(datetime)),
+            Err(_) => Ok(None),
+        }
+    }
+}
+
+impl unpack<NaiveDate> for NaiveDate {
+    fn unpack(packet: &Msg, offset: usize) -> Result<NaiveDate> {
+        let slice: &[u8; 4] = packet[offset..offset + 4].try_into().unwrap();
+        let s = bcd2string!(slice);
+
+        match NaiveDate::parse_from_str(&s, "%Y%m%d") {
+            Ok(date) => Ok(date),
+            Err(_) => Err(Error::from(format!("invalid date string {}", s))),
+        }
+    }
+}
+
+impl unpack<ShortDate> for ShortDate {
+    fn unpack(packet: &Msg, offset: usize) -> Result<ShortDate> {
+        let slice: &[u8; 3] = packet[offset..offset + 3].try_into().unwrap();
+        let s = format!("20{}", bcd2string!(slice));
+
+        match NaiveDate::parse_from_str(&s, "%Y%m%d") {
+            Ok(date) => Ok(ShortDate(date)),
+            Err(_) => Err(Error::from(format!("invalid date string {}", s))),
+        }
+    }
+}
+
+impl unpack<Option<NaiveDate>> for Option<NaiveDate> {
+    fn unpack(packet: &Msg, offset: usize) -> Result<Option<NaiveDate>> {
+        let slice: &[u8; 4] = packet[offset..offset + 4].try_into().unwrap();
+        let s: String = bcd2string!(slice);
+
+        match NaiveDate::parse_from_str(&s, "%Y%m%d") {
+            Ok(date) => Ok(Some(date)),
+            Err(_) => Ok(None),
+        }
+    }
+}
+
+impl unpack<NaiveTime> for NaiveTime {
+    fn unpack(packet: &Msg, offset: usize) -> Result<NaiveTime> {
+        let slice: &[u8; 3] = packet[offset..offset + 3].try_into().unwrap();
+        let s: String = bcd2string!(slice);
+
+        match NaiveTime::parse_from_str(&s, "%H%M%S") {
+            Ok(time) => Ok(time),
+            Err(_) => Err(Error::from(format!("invalid time string {}", s))),
+        }
+    }
+}
+
+#[allow(non_snake_case)]
+impl unpack<Option<HHmm>> for Option<HHmm> {
+    fn unpack(packet: &Msg, offset: usize) -> Result<Option<HHmm>> {
+        let slice: &[u8; 2] = packet[offset..offset + 2].try_into().unwrap();
+        let s: String = bcd2string!(slice);
+
+        match NaiveTime::parse_from_str(&s, "%H%M") {
+            Ok(time) => Ok(Some(HHmm(time))),
+            Err(_) => Err(Error::from(format!("invalid HH:mm string {}", s))),
+        }
     }
 }
 

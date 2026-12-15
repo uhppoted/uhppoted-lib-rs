@@ -3,6 +3,10 @@
 - [`find_controllers`](#find_controllers)
 - [`get_controller`](#get_controller)
 - [`set_ipv4`](#set_ipv4)
+- [`get_time`](#get_time)
+- [`set_time`](#set_time)
+- [`get_listener`](#get_listener)
+- [`set_listener`](#set_listener)
 
 
 ---
@@ -118,6 +122,7 @@ Or more selectively:
     }
 ```
 
+
 ## API
 
 ### `find_controllers`
@@ -163,6 +168,69 @@ where:
 - address     controller IPv4 address
 - netmask     controller IPv4 subnet mask
 - gateway     network gateway IPv4 address
+- timeout     time limit on waiting for a response
+```
+Returns `Ok(bool)` or `Error`.
+
+
+### `get_time`
+
+Retrieves the controller date and time.
+
+```
+pub fn get_time(cfg: &Config, controller: controller::ControllerRef, timeout: Duration) -> Result<NaiveDateTime>
+
+where:
+- cfg         network configuration
+- controller  controller serial number or Controller struct
+- timeout     time limit on waiting for a response
+```
+Returns `Ok(NaiveDateTime)` or `Error`.
+
+
+### `set_time`
+
+Sets the controller date and time.
+
+```
+pub fn set_time(cfg: &Config, controller: controller::ControllerRef, datetime: NaiveDateTime, timeout: Duration) -> Result<NaiveDateTime>
+
+where:
+- cfg         network configuration
+- controller  controller serial number or Controller struct
+- datetime    date/time (yyyy-mm-dd HH:MM)
+- timeout     time limit on waiting for a response
+```
+Returns `Ok(NaiveDateTime)` or `Error`.
+
+
+### `get_listener`
+
+Retrieves the controller event listener IPv4 address:port and the auto-update interval.
+
+```
+pub fn get_listener(cfg: &Config, controller: controller::ControllerRef, timeout: Duration) -> Result<(SocketAddrV4, u8)>
+
+where:
+- cfg         network configuration
+- controller  controller serial number or Controller struct
+- timeout     time limit on waiting for a response
+```
+Returns `Ok((SocketAddrV4, u8))` or `Error`.
+
+
+### `set_listener`
+
+Sets the controller event listener IPv4 address:port and the auto-update interval.
+
+```
+pub fn set_listener(cfg: &Config, controller: controller::ControllerRef, listener: SocketAddrV4, interval: u8, timeout: Duration) -> Result<bool>
+
+where:
+- cfg         network configuration
+- controller  controller serial number or Controller struct
+- listener    event listener IPv4 address:port
+- interval    auto-send interval (seconds)
 - timeout     time limit on waiting for a response
 ```
 Returns `Ok(bool)` or `Error`.

@@ -30,6 +30,7 @@ macro_rules! validate {
 #[allow(non_camel_case_types)]
 struct u24(u32);
 struct HHmm(NaiveTime);
+#[allow(clippy::upper_case_acronyms)]
 struct MAC(String);
 struct Version(String);
 struct ShortDate(NaiveDate);

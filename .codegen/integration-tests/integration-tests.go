@@ -569,7 +569,7 @@ func expected(f lib.Function, t lib.FuncTest) any {
 		address := netip.MustParseAddr(lookup(reply, "address").(string))
 		port := uint16(lookup(reply, "port").(int))
 
-		return api.ListenerRecord{
+		return api.ListenerTuple{
 			Address:  netip.AddrPortFrom(address, port),
 			Interval: uint8(lookup(reply, "interval").(int)),
 		}

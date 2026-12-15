@@ -38,7 +38,6 @@ pub type Transport = controller::Transport;
 pub type Result<T> = std::result::Result<T, error::Error>;
 
 pub type ControllerRecord = structs::ControllerRecord;
-pub type ListenerRecord = structs::ListenerRecord;
 pub type StatusRecord = structs::StatusRecord;
 pub type DoorRecord = structs::DoorRecord;
 pub type CardRecord = structs::CardRecord;
@@ -169,7 +168,7 @@ pub fn get_listener<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
     timeout: Duration,
-) -> Result<ListenerRecord> {
+) -> Result<(SocketAddrV4, u8)> {
     let id = controller.id();
     let request = encode::get_listener_request(id)?;
     let reply = exec(cfg, controller, request, timeout)?;
@@ -177,10 +176,7 @@ pub fn get_listener<T: controller::ControllerRef>(
 
     validate!(response.controller, id);
 
-    Ok(ListenerRecord {
-        address: SocketAddrV4::new(response.address, response.port),
-        interval: response.interval,
-    })
+    Ok((SocketAddrV4::new(response.address, response.port), response.interval))
 }
 
 pub fn set_listener<T: controller::ControllerRef>(

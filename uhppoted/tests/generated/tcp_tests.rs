@@ -7,7 +7,6 @@ use uhppoted::CardRecord;
 use uhppoted::Controller;
 use uhppoted::ControllerRecord;
 use uhppoted::DoorRecord;
-use uhppoted::ListenerRecord;
 use uhppoted::StatusRecord;
 use uhppoted::Task;
 use uhppoted::TimeProfile;
@@ -107,10 +106,7 @@ fn set_time() {
 fn get_listener() {
     let stub = stub::tcp();
 
-    let expected = ListenerRecord {
-        address: "192.168.1.100:60001".parse().unwrap(),
-        interval: 13,
-    };
+    let expected = ("192.168.1.100:60001".parse().unwrap(), 13);
 
     let controller: u32 = 405419896;
 

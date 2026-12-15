@@ -24,6 +24,11 @@ type ListenerRecord struct {
 	Interval uint8
 }
 
+type ListenerTuple struct {
+	Address  netip.AddrPort
+	Interval uint8
+}
+
 type DoorRecord struct {
 	Door  uint8
 	Mode  string
@@ -151,6 +156,14 @@ func (v ListenerRecord) String() string {
 	fmt.Fprintf(&b, "        address: \"%v\".parse().unwrap(),\n", v.Address)
 	fmt.Fprintf(&b, "        interval: %v,\n", v.Interval)
 	fmt.Fprintf(&b, "    }")
+
+	return b.String()
+}
+
+func (v ListenerTuple) String() string {
+	var b strings.Builder
+
+	fmt.Fprintf(&b, `("%v".parse().unwrap(), %v)`, v.Address, v.Interval)
 
 	return b.String()
 }

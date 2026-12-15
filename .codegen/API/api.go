@@ -1,7 +1,7 @@
 package API
 
 import (
-	_ "embed"
+	"embed"
 	"fmt"
 	"log"
 	"os"
@@ -15,8 +15,8 @@ import (
 	"codegen/codegen"
 )
 
-//go:embed templates/API.md
-var mdAPI string
+//go:embed templates/*
+var templates embed.FS
 
 type function struct {
 	Name        string
@@ -44,6 +44,10 @@ var API = []lib.Function{
 	lib.FindControllers,
 	lib.GetController,
 	lib.SetIPv4,
+	lib.GetTime,
+	lib.SetTime,
+	lib.GetListener,
+	lib.SetListener,
 }
 
 func Generate() {
@@ -81,7 +85,7 @@ func api(f *os.File, functions []function) {
 		Functions: functions,
 	}
 
-	tmpl := template.Must(template.New("API.md").Funcs(codegen.Functions).Parse(mdAPI))
+	tmpl := template.Must(template.New("API.md").Funcs(codegen.Functions).ParseFS(templates, "templates/*"))
 	if err := tmpl.Execute(f, data); err != nil {
 		log.Fatalf("%v", err)
 	}
@@ -129,15 +133,32 @@ func format(text []string) []string {
 }
 
 func typeof(t any) string {
+	// ... tuple?
+	re := regexp.MustCompile(`^\((.*?)\)$`)
+	match := re.FindStringSubmatch(fmt.Sprintf("%v", t))
+
+	if len(match) > 0 {
+		return "(SocketAddrV4, u8)"
+	}
+
 	switch fmt.Sprintf("%v", t) {
 	case "bool":
 		return "bool"
 
+	case "uint8":
+		return "u8"
+
 	case "uint32":
 		return "u32"
 
+	case "datetime":
+		return "NaiveDateTime"
+
 	case "IPv4Addr":
 		return "Ipv4Addr"
+
+	case "IPv4AddrPort":
+		return "SocketAddrV4"
 
 	case "TController":
 		return "controller::ControllerRef"

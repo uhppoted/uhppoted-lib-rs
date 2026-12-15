@@ -1,6 +1,6 @@
 use chrono::{NaiveDate, NaiveDateTime, NaiveTime, Weekday};
 use std::collections::HashMap;
-use std::net::{Ipv4Addr, SocketAddrV4};
+use std::net::Ipv4Addr;
 
 use crate::enums::{Direction, DoorMode, EventType, Reason, TaskType};
 
@@ -14,12 +14,6 @@ pub struct ControllerRecord {
     pub MAC_address: String,
     pub version: String,
     pub date: NaiveDate,
-}
-
-#[derive(Clone, Debug, PartialEq)]
-pub struct ListenerRecord {
-    pub address: SocketAddrV4,
-    pub interval: u8,
 }
 
 #[derive(Clone, Debug, PartialEq)]

@@ -371,6 +371,18 @@ pub fn get_time_profile_request(controller: u32, profile: u8) -> Result<Msg> {
     Ok(packet)
 }
 
+pub fn clear_time_profiles_request(controller: u32) -> Result<Msg> {
+    let mut packet = [0x00; 64];
+
+    packet[0] = 0x17;
+    packet[1] = 0x8a;
+
+    pack(&controller, &mut packet, 4)?;
+    pack(&MAGIC, &mut packet, 8)?;
+
+    Ok(packet)
+}
+
 #[allow(clippy::too_many_arguments)]
 pub fn set_time_profile_request(
     controller: u32,
@@ -459,11 +471,11 @@ pub fn add_task_request(
     Ok(packet)
 }
 
-pub fn clear_time_profiles_request(controller: u32) -> Result<Msg> {
+pub fn refresh_task_list_request(controller: u32) -> Result<Msg> {
     let mut packet = [0x00; 64];
 
     packet[0] = 0x17;
-    packet[1] = 0x8a;
+    packet[1] = 0xac;
 
     pack(&controller, &mut packet, 4)?;
     pack(&MAGIC, &mut packet, 8)?;

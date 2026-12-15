@@ -32,7 +32,7 @@ var Requests = []types.Request{
 	lib.SetTimeProfileRequest,
 	lib.ClearTimeProfilesRequest,
 	lib.AddTaskRequest,
-	// lib.RefreshTaskListRequest,
+	lib.RefreshTaskListRequest,
 	// lib.ClearTaskListRequest,
 	// lib.SetPCControlRequest,
 	// lib.SetInterlockRequest,

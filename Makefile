@@ -158,3 +158,6 @@ clear-time-profiles: build
 
 add-task: build
 	$(CLI) add-task --controller $(CONTROLLER) --task $(TASK)
+
+refresh-tasklist: build
+	$(CLI) refresh-tasklist --controller $(CONTROLLER)

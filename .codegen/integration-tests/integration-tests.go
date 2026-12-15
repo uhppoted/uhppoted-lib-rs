@@ -264,6 +264,10 @@ func transmogrify(functions []lib.Function, exclude excludes) []test {
 				function = "set_listener"
 			}
 
+			if f.Name == "refresh task list" {
+				function = "refresh_tasklist"
+			}
+
 			replies := [][]string{}
 			for _, reply := range t.Replies {
 				replies = append(replies, packet(reply.Message))
@@ -808,6 +812,10 @@ func expected(f lib.Function, t lib.FuncTest) any {
 	}
 
 	if f.Name == "add task" {
+		return lookup(t.Replies[0], "ok").(bool)
+	}
+
+	if f.Name == "refresh task list" {
 		return lookup(t.Replies[0], "ok").(bool)
 	}
 

@@ -649,6 +649,25 @@ impl codec::Decode for AddTaskResponse {
     }
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct RefreshTaskListResponse {
+    pub controller: u32,
+    pub ok: bool,
+}
+
+impl codec::Decode for RefreshTaskListResponse {
+    fn decode(packet: &Msg) -> Result<RefreshTaskListResponse> {
+        validate!(packet, 0xac);
+
+        let response = RefreshTaskListResponse {
+            controller: unpack_uint32(packet, 4)?,
+            ok: unpack_bool(packet, 8)?,
+        };
+
+        Ok(response)
+    }
+}
+
 pub fn get_controller_response(packet: &Msg) -> Result<GetControllerResponse> {
     GetControllerResponse::decode(packet)
 }
@@ -748,6 +767,10 @@ pub fn clear_time_profiles_response(packet: &Msg) -> Result<ClearTimeProfilesRes
 
 pub fn add_task_response(packet: &Msg) -> Result<AddTaskResponse> {
     AddTaskResponse::decode(packet)
+}
+
+pub fn refresh_task_list_response(packet: &Msg) -> Result<RefreshTaskListResponse> {
+    RefreshTaskListResponse::decode(packet)
 }
 
 #[macro_export]

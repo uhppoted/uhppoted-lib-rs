@@ -106,6 +106,9 @@ pub enum Commands {
 
     #[command(name = "add-task")]
     AddTask(AddTaskArgs),
+
+    #[command(name = "refresh-tasklist")]
+    RefreshTaskList(RefreshTaskListArgs),
 }
 
 #[derive(clap::Args, Debug)]
@@ -389,6 +392,12 @@ pub struct AddTaskArgs {
     pub task: String,
 }
 
+#[derive(clap::Args, Debug)]
+pub struct RefreshTaskListArgs {
+    #[command(flatten)]
+    pub controller: ControllerArgs,
+}
+
 impl Commands {
     pub fn name(&self) -> &'static str {
         match self {
@@ -418,6 +427,7 @@ impl Commands {
             Commands::SetTimeProfile { .. } => "set-time-profile",
             Commands::ClearTimeProfiles { .. } => "clear-time-profiles",
             Commands::AddTask { .. } => "add-task",
+            Commands::RefreshTaskList { .. } => "refresh-tasklist-tasklist",
         }
     }
 
@@ -449,6 +459,7 @@ impl Commands {
             Commands::SetTimeProfile(cmd) => cmd.handle(cfg),
             Commands::ClearTimeProfiles(cmd) => cmd.handle(cfg),
             Commands::AddTask(cmd) => cmd.handle(cfg),
+            Commands::RefreshTaskList(cmd) => cmd.handle(cfg),
         }
     }
 
@@ -479,6 +490,7 @@ impl Commands {
             "set-time-profile",
             "clear-time-profiles",
             "add-task",
+            "refresh-tasklist",
         ]
     }
 }
@@ -889,6 +901,17 @@ impl AddTaskArgs {
             self.controller.dest,
             self.controller.transport(),
             task,
+        );
+    }
+}
+
+impl RefreshTaskListArgs {
+    pub fn handle(&self, cfg: uhppoted::Config) {
+        commands::refresh_tasklist(
+            cfg,
+            self.controller.controller,
+            self.controller.dest,
+            self.controller.transport(),
         );
     }
 }

@@ -51,7 +51,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 - [x] set-time-profile
 - [x] clear-time-profiles
 - [x] add-task
-- [ ] refresh-tasklist
+- [x] refresh-tasklist
 - [ ] clear-tasklist
 - [ ] set-pc-control
 - [ ] set-interlock

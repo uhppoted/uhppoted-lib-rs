@@ -18,9 +18,9 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
     - [x] decode: invalid SOM unit tests
     - [x] decode: invalid opcode unit tests
     - [x] README
-    - [ ] API.md
+    - [x] encode::replace args.comma with 'join'
     - [ ] get-listener-address:port
-    - [ ] replace args.comma with 'join'
+    - [ ] API.md
 
 - (?) move decode interface to decode.rs
 - (?) decode functions to codec.rs

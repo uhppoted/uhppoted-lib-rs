@@ -6,6 +6,7 @@ import (
 	"log"
 	"net/netip"
 	"os"
+	"strings"
 	"text/template"
 	"time"
 
@@ -31,7 +32,6 @@ type arg struct {
 	Name  string
 	Type  string
 	Value any
-	Comma string
 }
 
 func UnitTests() {
@@ -63,7 +63,20 @@ func encodeTests(f *os.File, tests []test) {
 		Tests: tests,
 	}
 
-	tmpl := template.Must(template.New("encode-tests").Funcs(codegen.Functions).Parse(unitTests))
+	functions := template.FuncMap{
+		"join": func(s []arg) string {
+			args := []string{}
+
+			for _, arg := range s {
+				args = append(args, fmt.Sprintf("%v", arg.Value))
+			}
+
+			return strings.Join(args, ", ")
+		},
+		"pad": codegen.Pad,
+	}
+
+	tmpl := template.Must(template.New("encode-tests").Funcs(functions).Parse(unitTests))
 	if err := tmpl.Execute(f, data); err != nil {
 		log.Fatalf("%v", err)
 	}
@@ -117,47 +130,37 @@ func packet(p []byte) []string {
 func args(t lib.RequestTest) []arg {
 	args := []arg{}
 
-	for ix, a := range t.Args {
-		comma := ""
-		if ix+1 < len(t.Args) {
-			comma = ","
-		}
-
+	for _, a := range t.Args {
 		switch {
 		case a.Type == "IPv4":
 			args = append(args, arg{
 				Name:  codegen.SnakeCase(a.Name),
 				Type:  ": Ipv4Addr",
 				Value: ipv4(a.Value),
-				Comma: comma,
 			})
 
 		case a.Type == "date":
 			args = append(args, arg{
 				Name:  codegen.SnakeCase(a.Name),
 				Value: date(a.Value),
-				Comma: comma,
 			})
 
 		case a.Type == "datetime":
 			args = append(args, arg{
 				Name:  codegen.SnakeCase(a.Name),
 				Value: datetime(a.Value),
-				Comma: comma,
 			})
 
 		case a.Type == "HHmm":
 			args = append(args, arg{
 				Name:  codegen.SnakeCase(a.Name),
 				Value: HHmm(a.Value),
-				Comma: comma,
 			})
 
 		case a.Type == "pin":
 			args = append(args, arg{
 				Name:  codegen.SnakeCase(a.Name),
 				Value: a.Value,
-				Comma: comma,
 			})
 
 		case a.Type == "address:port":
@@ -168,15 +171,13 @@ func args(t lib.RequestTest) []arg {
 				args = append(args, arg{
 					Name:  codegen.SnakeCase(a.Name),
 					Type:  ": SocketAddrV4",
-					Value: address,
-					Comma: comma})
+					Value: address})
 			}
 
 		default:
 			args = append(args, arg{
 				Name:  codegen.SnakeCase(a.Name),
 				Value: fmt.Sprintf("%v", a.Value),
-				Comma: comma,
 			})
 		}
 	}

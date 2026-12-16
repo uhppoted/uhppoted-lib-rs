@@ -94,7 +94,8 @@ fn set_IPv4() {
     let netmask: Ipv4Addr = "255.255.255.0".parse().unwrap();
     let gateway: Ipv4Addr = "192.168.1.1".parse().unwrap();
 
-    let result = uhppoted::set_IPv4(&stub.cfg, controller, address, netmask, gateway, TIMEOUT).unwrap();
+    let result =
+        uhppoted::set_IPv4(&stub.cfg, controller, address, netmask, gateway, TIMEOUT).unwrap();
 
     assert_eq!(result, expected);
 }
@@ -103,7 +104,8 @@ fn set_IPv4() {
 fn get_time() {
     let stub = stub::broadcast();
 
-    let expected = NaiveDateTime::parse_from_str("2025-11-01 12:34:56", "%Y-%m-%d %H:%M:%S").unwrap();
+    let expected =
+        NaiveDateTime::parse_from_str("2025-11-01 12:34:56", "%Y-%m-%d %H:%M:%S").unwrap();
 
     let controller: u32 = 405419896;
 
@@ -116,7 +118,8 @@ fn get_time() {
 fn set_time() {
     let stub = stub::broadcast();
 
-    let expected = NaiveDateTime::parse_from_str("2025-11-01 12:34:56", "%Y-%m-%d %H:%M:%S").unwrap();
+    let expected =
+        NaiveDateTime::parse_from_str("2025-11-01 12:34:56", "%Y-%m-%d %H:%M:%S").unwrap();
 
     let controller: u32 = 405419896;
     let date_time: NaiveDateTime = "2025-11-04T12:34:56".parse().unwrap();
@@ -149,7 +152,8 @@ fn set_listener() {
     let listener: SocketAddrV4 = "192.168.1.100:60001".parse().unwrap();
     let interval: Option<u8> = Some(17);
 
-    let result = uhppoted::set_listener(&stub.cfg, controller, listener, interval, TIMEOUT).unwrap();
+    let result =
+        uhppoted::set_listener(&stub.cfg, controller, listener, interval, TIMEOUT).unwrap();
 
     assert_eq!(result, expected);
 }
@@ -202,7 +206,8 @@ fn set_door_passcodes() {
     let door: u8 = 4;
     let passcodes: Vec<u32> = vec![12345, 54321, 999999, 0];
 
-    let result = uhppoted::set_door_passcodes(&stub.cfg, controller, door, passcodes, TIMEOUT).unwrap();
+    let result =
+        uhppoted::set_door_passcodes(&stub.cfg, controller, door, passcodes, TIMEOUT).unwrap();
 
     assert_eq!(result, expected);
 }
@@ -226,7 +231,8 @@ fn get_status() {
     let stub = stub::broadcast();
 
     let expected = StatusRecord {
-        system_datetime: NaiveDateTime::parse_from_str("2022-08-23 09:49:39", "%Y-%m-%d %H:%M:%S").unwrap(),
+        system_datetime: NaiveDateTime::parse_from_str("2022-08-23 09:49:39", "%Y-%m-%d %H:%M:%S")
+            .unwrap(),
         system_error: 3,
         system_special_info: 39,
 
@@ -245,7 +251,9 @@ fn get_status() {
         event: Some(Event {
             index: 78,
             event: 2.into(),
-            timestamp: Some(NaiveDateTime::parse_from_str("2022-08-23 09:47:06", "%Y-%m-%d %H:%M:%S").unwrap()),
+            timestamp: Some(
+                NaiveDateTime::parse_from_str("2022-08-23 09:47:06", "%Y-%m-%d %H:%M:%S").unwrap(),
+            ),
             door: 3,
             direction: 1.into(),
             card: 8165537,
@@ -266,7 +274,8 @@ fn get_status_no_event() {
     let stub = stub::broadcast();
 
     let expected = StatusRecord {
-        system_datetime: NaiveDateTime::parse_from_str("2025-11-23 14:37:53", "%Y-%m-%d %H:%M:%S").unwrap(),
+        system_datetime: NaiveDateTime::parse_from_str("2025-11-23 14:37:53", "%Y-%m-%d %H:%M:%S")
+            .unwrap(),
         system_error: 27,
         system_special_info: 39,
 
@@ -402,7 +411,9 @@ fn get_event() {
     let expected = Event {
         index: 13579,
         event: 2.into(),
-        timestamp: Some(NaiveDateTime::parse_from_str("2025-11-17 12:34:56", "%Y-%m-%d %H:%M:%S").unwrap()),
+        timestamp: Some(
+            NaiveDateTime::parse_from_str("2025-11-17 12:34:56", "%Y-%m-%d %H:%M:%S").unwrap(),
+        ),
         door: 4,
         direction: 2.into(),
         card: 10058400,
@@ -477,9 +488,21 @@ fn get_time_profile() {
             (Weekday::Sun, true),
         ]),
         segments: vec![
-            Segment::from(NaiveTime::from_hms_opt(8, 30, 0), NaiveTime::from_hms_opt(9, 45, 0)).unwrap(),
-            Segment::from(NaiveTime::from_hms_opt(11, 35, 0), NaiveTime::from_hms_opt(13, 15, 0)).unwrap(),
-            Segment::from(NaiveTime::from_hms_opt(14, 1, 0), NaiveTime::from_hms_opt(17, 59, 0)).unwrap(),
+            Segment::from(
+                NaiveTime::from_hms_opt(8, 30, 0),
+                NaiveTime::from_hms_opt(9, 45, 0),
+            )
+            .unwrap(),
+            Segment::from(
+                NaiveTime::from_hms_opt(11, 35, 0),
+                NaiveTime::from_hms_opt(13, 15, 0),
+            )
+            .unwrap(),
+            Segment::from(
+                NaiveTime::from_hms_opt(14, 1, 0),
+                NaiveTime::from_hms_opt(17, 59, 0),
+            )
+            .unwrap(),
         ],
         linked: Some(19),
     };
@@ -513,9 +536,21 @@ fn set_time_profile() {
             (Weekday::Sun, true),
         ]),
         segments: vec![
-            Segment::from(NaiveTime::from_hms_opt(8, 30, 0), NaiveTime::from_hms_opt(9, 45, 0)).unwrap(),
-            Segment::from(NaiveTime::from_hms_opt(11, 35, 0), NaiveTime::from_hms_opt(13, 15, 0)).unwrap(),
-            Segment::from(NaiveTime::from_hms_opt(14, 1, 0), NaiveTime::from_hms_opt(17, 59, 0)).unwrap(),
+            Segment::from(
+                NaiveTime::from_hms_opt(8, 30, 0),
+                NaiveTime::from_hms_opt(9, 45, 0),
+            )
+            .unwrap(),
+            Segment::from(
+                NaiveTime::from_hms_opt(11, 35, 0),
+                NaiveTime::from_hms_opt(13, 15, 0),
+            )
+            .unwrap(),
+            Segment::from(
+                NaiveTime::from_hms_opt(14, 1, 0),
+                NaiveTime::from_hms_opt(17, 59, 0),
+            )
+            .unwrap(),
         ],
         linked: Some(19),
     };

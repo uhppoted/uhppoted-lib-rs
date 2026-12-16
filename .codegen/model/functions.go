@@ -34,7 +34,7 @@ var API = []types.Function{
 	lib.ClearTimeProfiles,
 	lib.AddTask,
 	lib.RefreshTaskList,
-	// lib.ClearTaskList,
+	lib.ClearTaskList,
 	// lib.SetPCControl,
 	// lib.SetInterlock,
 	// lib.ActivateKeypads,

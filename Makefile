@@ -161,3 +161,6 @@ add-task: build
 
 refresh-tasklist: build
 	$(CLI) refresh-tasklist --controller $(CONTROLLER)
+
+clear-tasklist: build
+	$(CLI) clear-tasklist --controller $(CONTROLLER)

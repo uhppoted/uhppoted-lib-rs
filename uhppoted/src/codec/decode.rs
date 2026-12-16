@@ -704,6 +704,25 @@ impl codec::Decode for RefreshTaskListResponse {
     }
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct ClearTaskListResponse {
+    pub controller: u32,
+    pub ok: bool,
+}
+
+impl codec::Decode for ClearTaskListResponse {
+    fn decode(packet: &Msg) -> Result<ClearTaskListResponse> {
+        validate!(packet, 0xa6);
+
+        let response = ClearTaskListResponse {
+            controller: unpack(packet, 4)?,
+            ok: unpack(packet, 8)?,
+        };
+
+        Ok(response)
+    }
+}
+
 pub fn get_controller_response(packet: &Msg) -> Result<GetControllerResponse> {
     GetControllerResponse::decode(packet)
 }
@@ -807,6 +826,10 @@ pub fn add_task_response(packet: &Msg) -> Result<AddTaskResponse> {
 
 pub fn refresh_task_list_response(packet: &Msg) -> Result<RefreshTaskListResponse> {
     RefreshTaskListResponse::decode(packet)
+}
+
+pub fn clear_task_list_response(packet: &Msg) -> Result<ClearTaskListResponse> {
+    ClearTaskListResponse::decode(packet)
 }
 
 #[macro_export]

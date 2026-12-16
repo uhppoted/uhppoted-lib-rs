@@ -519,3 +519,20 @@ pub fn refresh_tasklist(
         Err(e) => error(e),
     };
 }
+
+pub fn clear_tasklist(
+    cfg: uhppoted::Config,
+    controller: u32,
+    dest: Option<SocketAddrV4>,
+    transport: Option<Transport>,
+) {
+    let response = match resolve(controller, dest, transport) {
+        Some(c) => uhppoted::clear_tasklist(&cfg, c, TIMEOUT),
+        None => uhppoted::clear_tasklist(&cfg, controller, TIMEOUT),
+    };
+
+    match response {
+        Ok(reply) => println!("{:#?}\n", reply),
+        Err(e) => error(e),
+    };
+}

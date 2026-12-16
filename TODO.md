@@ -52,7 +52,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 - [x] clear-time-profiles
 - [x] add-task
 - [x] refresh-tasklist
-- [ ] clear-tasklist
+- [x] clear-tasklist
 - [ ] set-pc-control
 - [ ] set-interlock
 - [ ] activate-keypads

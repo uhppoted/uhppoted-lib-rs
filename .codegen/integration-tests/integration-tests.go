@@ -268,6 +268,10 @@ func transmogrify(functions []lib.Function, exclude excludes) []test {
 				function = "refresh_tasklist"
 			}
 
+			if f.Name == "clear task list" {
+				function = "clear_tasklist"
+			}
+
 			replies := [][]string{}
 			for _, reply := range t.Replies {
 				replies = append(replies, packet(reply.Message))
@@ -816,6 +820,10 @@ func expected(f lib.Function, t lib.FuncTest) any {
 	}
 
 	if f.Name == "refresh task list" {
+		return lookup(t.Replies[0], "ok").(bool)
+	}
+
+	if f.Name == "clear task list" {
 		return lookup(t.Replies[0], "ok").(bool)
 	}
 

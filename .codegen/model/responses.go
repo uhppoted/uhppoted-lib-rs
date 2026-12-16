@@ -35,7 +35,7 @@ var Responses = []types.Response{
 	lib.ClearTimeProfilesResponse,
 	lib.AddTaskResponse,
 	lib.RefreshTaskListResponse,
-	// lib.ClearTaskListResponse,
+	lib.ClearTaskListResponse,
 	// lib.SetPCControlResponse,
 	// lib.SetInterlockResponse,
 	// lib.ActivateKeypadsResponse,

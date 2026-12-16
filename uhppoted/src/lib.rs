@@ -807,3 +807,14 @@ pub fn refresh_tasklist<T: controller::ControllerRef>(cfg: &Config, controller: 
 
     Ok(response.ok)
 }
+
+pub fn clear_tasklist<T: controller::ControllerRef>(cfg: &Config, controller: T, timeout: Duration) -> Result<bool> {
+    let id = controller.id();
+    let request = encode::clear_task_list_request(id)?;
+    let reply = exec(cfg, controller, request, timeout)?;
+    let response = decode::clear_task_list_response(&reply)?;
+
+    validate!(response.controller, id);
+
+    Ok(response.ok)
+}

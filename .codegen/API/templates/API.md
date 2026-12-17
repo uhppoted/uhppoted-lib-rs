@@ -23,8 +23,8 @@ where:
 ```
 Returns `Ok({{ .Returns }})` or `Error`.
 {{ if gt (len .Errors) 0 }}
-Raises:
-{{ range .Errors }}
+Errors:
+{{- range .Errors }}
 - {{ .Type }}{{end}}
 {{ end }}
 {{ end }}

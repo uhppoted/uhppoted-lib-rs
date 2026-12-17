@@ -13,7 +13,8 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
     - [x] encode::replace args.comma with 'join'
     - [x] get/set-listener-address:port
     - [ ] API.md
-        - errors
+        - [x] errors
+        - [ ] records
 
 - (?) move decode interface to decode.rs
 - (?) decode functions to codec.rs

@@ -52,6 +52,7 @@ var API = []lib.Function{
 	lib.SetDoor,
 	lib.SetDoorPasscodes,
 	lib.OpenDoor,
+	lib.GetStatus,
 }
 
 func Generate() {
@@ -115,12 +116,20 @@ func transmogrify(functions []lib.Function, exclude excludes) []function {
 			})
 		}
 
+		errors := []err{}
+
+		for _, e := range f.Errors {
+			errors = append(errors, err{
+				Type: typeof(e.Name),
+			})
+		}
+
 		transmogrified = append(transmogrified, function{
 			Name:        codegen.SnakeCase(f.Name),
 			Description: format(f.Description),
 			Args:        args,
 			Returns:     typeof(f.Response),
-			Errors:      []err{},
+			Errors:      errors,
 		})
 	}
 
@@ -186,8 +195,20 @@ func typeof(t any) string {
 	case "ControllerRecord":
 		return "ControllerRecord"
 
+	case "StatusRecord":
+		return "StatusRecord"
+
 	case "DoorControlMode":
 		return "DoorMode"
+
+	case "timeout":
+		return "Timeout"
+
+	case "invalid response":
+		return "InvalidResponse"
+
+	case "invalid door control mode":
+		return "InvalidDoorMode"
 	}
 
 	panic(fmt.Sprintf("missing type conversion '%v'", t))

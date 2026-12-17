@@ -495,6 +495,19 @@ pub fn clear_task_list_request(controller: u32) -> Result<Msg> {
     Ok(packet)
 }
 
+pub fn set_pc_control_request(controller: u32, enable: bool) -> Result<Msg> {
+    let mut packet = [0x00; 64];
+
+    packet[0] = 0x17;
+    packet[1] = 0xa0;
+
+    pack(&controller, &mut packet, 4)?;
+    pack(&MAGIC, &mut packet, 8)?;
+    pack(&enable, &mut packet, 12)?;
+
+    Ok(packet)
+}
+
 impl pack for u8 {
     fn pack(&self, packet: &mut Msg, offset: usize) -> Result<()> {
         packet[offset] = *self;

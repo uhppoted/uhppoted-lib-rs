@@ -84,6 +84,7 @@ The API is documented in the [API.md](API.md) file - for convenience the availab
 - [`add_task`](API.md#add_task)
 - [`refresh_task_list`](API.md#refresh_task_list)
 - [`clear_task_list`](API.md#clear_task_list)
+- [`set_pc_control`](API.md#set_pc_control)
 
 
 ## License

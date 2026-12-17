@@ -27,6 +27,7 @@ RECORD_SPECIAL_EVENTS ?= --enable
 PROFILE_ID ?= 29
 PROFILE ?= "2026-01-01,2026-12-31,[Mon,Tue,Fri],[08:30-11:30,12:15-16:45],33"
 TASK ?= "unlock door,2026-01-01,2026-12-31,[Mon,Tues,Fri],08:30,3,13"
+PCCONTROL ?= true
 
 clean:
 	cargo clean
@@ -164,3 +165,6 @@ refresh-tasklist: build
 
 clear-tasklist: build
 	$(CLI) clear-tasklist --controller $(CONTROLLER)
+
+set-pc-control: build
+	$(CLI) set-pc-control --controller $(CONTROLLER) --enable $(PCCONTROL)

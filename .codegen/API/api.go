@@ -48,6 +48,10 @@ var API = []lib.Function{
 	lib.SetTime,
 	lib.GetListener,
 	lib.SetListener,
+	lib.GetDoor,
+	lib.SetDoor,
+	lib.SetDoorPasscodes,
+	lib.OpenDoor,
 }
 
 func Generate() {
@@ -134,11 +138,21 @@ func format(text []string) []string {
 
 func typeof(t any) string {
 	// ... tuple?
-	re := regexp.MustCompile(`^\((.*?)\)$`)
-	match := re.FindStringSubmatch(fmt.Sprintf("%v", t))
+	{
+		re := regexp.MustCompile(`^\((.*?)\)$`)
+		match := re.FindStringSubmatch(fmt.Sprintf("%v", t))
+		if len(match) > 0 {
+			return "(SocketAddrV4, u8)"
+		}
+	}
 
-	if len(match) > 0 {
-		return "(SocketAddrV4, u8)"
+	// ... record?
+	{
+		re := regexp.MustCompile(`^{(.*?)}$`)
+		match := re.FindStringSubmatch(fmt.Sprintf("%v", t))
+		if len(match) > 0 {
+			return "DoorRecord{mode, delay}"
+		}
 	}
 
 	switch fmt.Sprintf("%v", t) {
@@ -150,6 +164,9 @@ func typeof(t any) string {
 
 	case "uint32":
 		return "u32"
+
+	case "[]uint32":
+		return "Vec<u32>"
 
 	case "datetime":
 		return "NaiveDateTime"
@@ -168,6 +185,9 @@ func typeof(t any) string {
 
 	case "ControllerRecord":
 		return "ControllerRecord"
+
+	case "DoorControlMode":
+		return "DoorMode"
 	}
 
 	panic(fmt.Sprintf("missing type conversion '%v'", t))

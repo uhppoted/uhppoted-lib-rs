@@ -5,22 +5,18 @@
 cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 
 - [x] CLI
-- [x] CLI: fix time-profile regex
-- [x] rework pack_xxx as trait + free function
+- [x] rework pack as trait + free function
 - [x] rework unpack as trait + free function
 - [ ] docstrings
 
 - [ ] integration tests
-    - [x] get-time-profile::ProfileNotFound
     - [ ] listen
 
 - [ ] codegen
-    - [x] decode: invalid SOM unit tests
-    - [x] decode: invalid opcode unit tests
-    - [x] README
     - [x] encode::replace args.comma with 'join'
     - [ ] get-listener-address:port
     - [ ] API.md
+        - errors
 
 - (?) move decode interface to decode.rs
 - (?) decode functions to codec.rs
@@ -53,7 +49,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 - [x] add-task
 - [x] refresh-tasklist
 - [x] clear-tasklist
-- [ ] set-pc-control
+- [x] set-pc-control
 - [ ] set-interlock
 - [ ] activate-keypads
 - [ ] get-antipassback

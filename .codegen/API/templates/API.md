@@ -4,7 +4,7 @@
 
 
 ---
-{{template "preamble.md" .}}
+{{template "overview" .}}
 
 ## API
 {{ range $function := .Functions }}

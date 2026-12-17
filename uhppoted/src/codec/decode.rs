@@ -723,6 +723,25 @@ impl codec::Decode for ClearTaskListResponse {
     }
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct SetPCControlResponse {
+    pub controller: u32,
+    pub ok: bool,
+}
+
+impl codec::Decode for SetPCControlResponse {
+    fn decode(packet: &Msg) -> Result<SetPCControlResponse> {
+        validate!(packet, 0xa0);
+
+        let response = SetPCControlResponse {
+            controller: unpack(packet, 4)?,
+            ok: unpack(packet, 8)?,
+        };
+
+        Ok(response)
+    }
+}
+
 pub fn get_controller_response(packet: &Msg) -> Result<GetControllerResponse> {
     GetControllerResponse::decode(packet)
 }
@@ -830,6 +849,10 @@ pub fn refresh_task_list_response(packet: &Msg) -> Result<RefreshTaskListRespons
 
 pub fn clear_task_list_response(packet: &Msg) -> Result<ClearTaskListResponse> {
     ClearTaskListResponse::decode(packet)
+}
+
+pub fn set_pc_control_response(packet: &Msg) -> Result<SetPCControlResponse> {
+    SetPCControlResponse::decode(packet)
 }
 
 #[macro_export]

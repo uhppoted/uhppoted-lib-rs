@@ -7,6 +7,10 @@
 - [`set_time`](#set_time)
 - [`get_listener`](#get_listener)
 - [`set_listener`](#set_listener)
+- [`get_door`](#get_door)
+- [`set_door`](#set_door)
+- [`set_door_passcodes`](#set_door_passcodes)
+- [`open_door`](#open_door)
 
 
 ---
@@ -230,7 +234,75 @@ where:
 - cfg         network configuration
 - controller  controller serial number or Controller struct
 - listener    event listener IPv4 address:port
-- interval    auto-send interval (seconds)
+- interval    auto-send interval (seconds, 0 for no auto-send)
+- timeout     time limit on waiting for a response
+```
+Returns `Ok(bool)` or `Error`.
+
+
+### `get_door`
+
+Retrieves a controller door control mode and open delay.
+
+```
+pub fn get_door(cfg: &Config, controller: controller::ControllerRef, door: u8, timeout: Duration) -> Result<DoorRecord{mode, delay}>
+
+where:
+- cfg         network configuration
+- controller  controller serial number or Controller struct
+- door        door ID [1..4]
+- timeout     time limit on waiting for a response
+```
+Returns `Ok(DoorRecord{mode, delay})` or `Error`.
+
+
+### `set_door`
+
+Sets a controller door control mode and open delay.
+
+```
+pub fn set_door(cfg: &Config, controller: controller::ControllerRef, door: u8, mode: DoorMode, delay: u8, timeout: Duration) -> Result<DoorRecord{mode, delay}>
+
+where:
+- cfg         network configuration
+- controller  controller serial number or Controller struct
+- door        door ID [1..4]
+- mode        door control mode (controlled, normally open or normally closed)
+- delay       door open delay (seconds)
+- timeout     time limit on waiting for a response
+```
+Returns `Ok(DoorRecord{mode, delay})` or `Error`.
+
+
+### `set_door_passcodes`
+
+Sets the supervisor override codes for a controller door. Configures the door to use the first four valid passcodes (i.e. 
+in the range [1..999999]) in the list of passcodes.
+
+```
+pub fn set_door_passcodes(cfg: &Config, controller: controller::ControllerRef, door: u8, passcodes: Vec<u32>, timeout: Duration) -> Result<bool>
+
+where:
+- cfg         network configuration
+- controller  controller serial number or Controller struct
+- door        door ID [1..4]
+- passcodes   list of passcodes, where a valid passcode is [0..999999].
+- timeout     time limit on waiting for a response
+```
+Returns `Ok(bool)` or `Error`.
+
+
+### `open_door`
+
+Remotely unlocks a controller door.
+
+```
+pub fn open_door(cfg: &Config, controller: controller::ControllerRef, door: u8, timeout: Duration) -> Result<bool>
+
+where:
+- cfg         network configuration
+- controller  controller serial number or Controller struct
+- door        door ID [1..4]
 - timeout     time limit on waiting for a response
 ```
 Returns `Ok(bool)` or `Error`.

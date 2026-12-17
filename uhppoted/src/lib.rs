@@ -818,3 +818,19 @@ pub fn clear_tasklist<T: controller::ControllerRef>(cfg: &Config, controller: T,
 
     Ok(response.ok)
 }
+
+pub fn set_pc_control<T: controller::ControllerRef>(
+    cfg: &Config,
+    controller: T,
+    enable: bool,
+    timeout: Duration,
+) -> Result<bool> {
+    let id = controller.id();
+    let request = encode::set_pc_control_request(id, enable)?;
+    let reply = exec(cfg, controller, request, timeout)?;
+    let response = decode::set_pc_control_response(&reply)?;
+
+    validate!(response.controller, id);
+
+    Ok(response.ok)
+}

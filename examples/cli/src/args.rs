@@ -112,6 +112,9 @@ pub enum Commands {
 
     #[command(name = "clear-tasklist")]
     ClearTaskList(ClearTaskListArgs),
+
+    #[command(name = "set-pc-control")]
+    SetPCControl(SetPCControlArgs),
 }
 
 #[derive(clap::Args, Debug)]
@@ -407,6 +410,15 @@ pub struct ClearTaskListArgs {
     pub controller: ControllerArgs,
 }
 
+#[derive(clap::Args, Debug)]
+pub struct SetPCControlArgs {
+    #[command(flatten)]
+    pub controller: ControllerArgs,
+
+    #[arg(long, action = clap::ArgAction::Set)]
+    pub enable: bool,
+}
+
 impl Commands {
     pub fn name(&self) -> &'static str {
         match self {
@@ -438,6 +450,7 @@ impl Commands {
             Commands::AddTask { .. } => "add-task",
             Commands::RefreshTaskList { .. } => "refresh-tasklist",
             Commands::ClearTaskList { .. } => "clear-tasklist",
+            Commands::SetPCControl { .. } => "set-pc-control",
         }
     }
 
@@ -471,6 +484,7 @@ impl Commands {
             Commands::AddTask(cmd) => cmd.handle(cfg),
             Commands::RefreshTaskList(cmd) => cmd.handle(cfg),
             Commands::ClearTaskList(cmd) => cmd.handle(cfg),
+            Commands::SetPCControl(cmd) => cmd.handle(cfg),
         }
     }
 
@@ -503,6 +517,7 @@ impl Commands {
             "add-task",
             "refresh-tasklist",
             "clear-tasklist",
+            "set-pc-control",
         ]
     }
 }
@@ -935,6 +950,18 @@ impl ClearTaskListArgs {
             self.controller.controller,
             self.controller.dest,
             self.controller.transport(),
+        );
+    }
+}
+
+impl SetPCControlArgs {
+    pub fn handle(&self, cfg: uhppoted::Config) {
+        commands::set_pc_control(
+            cfg,
+            self.controller.controller,
+            self.controller.dest,
+            self.controller.transport(),
+            self.enable,
         );
     }
 }

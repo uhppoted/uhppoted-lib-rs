@@ -204,6 +204,13 @@ func values(t lib.ResponseTest) []val {
 				Value: ipv4(a.Value),
 			})
 
+		case a.Type == "address:port":
+			values = append(values, val{
+				Name:  codegen.SnakeCase(a.Name),
+				Type:  ": SocketAddrV4",
+				Value: addrport(a.Value),
+			})
+
 		case a.Type == "MAC":
 			values = append(values, val{
 				Name:  codegen.SnakeCase(a.Name),
@@ -272,6 +279,13 @@ func values(t lib.ResponseTest) []val {
 func ipv4(v any) string {
 	s := fmt.Sprintf("%v", v)
 	addr := netip.MustParseAddr(s)
+
+	return fmt.Sprintf(`"%v".parse().unwrap()`, addr)
+}
+
+func addrport(v any) string {
+	s := fmt.Sprintf("%v", v)
+	addr := netip.MustParseAddrPort(s)
 
 	return fmt.Sprintf(`"%v".parse().unwrap()`, addr)
 }

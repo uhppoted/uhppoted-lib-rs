@@ -4,9 +4,6 @@
 
 cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 
-- [x] CLI
-- [x] rework pack as trait + free function
-- [x] rework unpack as trait + free function
 - [ ] docstrings
 
 - [ ] integration tests
@@ -14,7 +11,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 
 - [ ] codegen
     - [x] encode::replace args.comma with 'join'
-    - [ ] get-listener-address:port
+    - [x] get/set-listener-address:port
     - [ ] API.md
         - errors
 

@@ -98,10 +98,6 @@ func transmogrify(requests []lib.Request) []test {
 				annotations = append(annotations, "allow(non_snake_case)")
 			}
 
-			if t.Name == "set-listener-addrport" {
-				function = "set_listener_request"
-			}
-
 			transmogrified = append(transmogrified, test{
 				Name:        fmt.Sprintf("%v", name),
 				Description: fmt.Sprintf("test encode %v request", rq.Name),

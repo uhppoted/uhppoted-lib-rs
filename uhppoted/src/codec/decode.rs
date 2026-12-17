@@ -1,6 +1,6 @@
 use chrono::{NaiveDate, NaiveDateTime, NaiveTime};
 use regex::Regex;
-use std::net::Ipv4Addr;
+use std::net::{Ipv4Addr, SocketAddrV4};
 
 pub mod codec;
 
@@ -138,21 +138,19 @@ impl codec::Decode for SetTimeResponse {
 }
 
 #[derive(Clone, Debug, PartialEq)]
-pub struct GetListenerResponse {
+pub struct GetListenerAddrPortResponse {
     pub controller: u32,
-    pub address: Ipv4Addr,
-    pub port: u16,
+    pub listener: SocketAddrV4,
     pub interval: u8,
 }
 
-impl codec::Decode for GetListenerResponse {
-    fn decode(packet: &Msg) -> Result<GetListenerResponse> {
+impl codec::Decode for GetListenerAddrPortResponse {
+    fn decode(packet: &Msg) -> Result<GetListenerAddrPortResponse> {
         validate!(packet, 0x92);
 
-        let response = GetListenerResponse {
+        let response = GetListenerAddrPortResponse {
             controller: unpack(packet, 4)?,
-            address: unpack(packet, 8)?,
-            port: unpack(packet, 12)?,
+            listener: unpack(packet, 8)?,
             interval: unpack(packet, 14)?,
         };
 
@@ -161,16 +159,16 @@ impl codec::Decode for GetListenerResponse {
 }
 
 #[derive(Clone, Debug, PartialEq)]
-pub struct SetListenerResponse {
+pub struct SetListenerAddrPortResponse {
     pub controller: u32,
     pub ok: bool,
 }
 
-impl codec::Decode for SetListenerResponse {
-    fn decode(packet: &Msg) -> Result<SetListenerResponse> {
+impl codec::Decode for SetListenerAddrPortResponse {
+    fn decode(packet: &Msg) -> Result<SetListenerAddrPortResponse> {
         validate!(packet, 0x90);
 
-        let response = SetListenerResponse {
+        let response = SetListenerAddrPortResponse {
             controller: unpack(packet, 4)?,
             ok: unpack(packet, 8)?,
         };
@@ -759,12 +757,12 @@ pub fn set_time_response(packet: &Msg) -> Result<SetTimeResponse> {
     SetTimeResponse::decode(packet)
 }
 
-pub fn get_listener_response(packet: &Msg) -> Result<GetListenerResponse> {
-    GetListenerResponse::decode(packet)
+pub fn get_listener_addr_port_response(packet: &Msg) -> Result<GetListenerAddrPortResponse> {
+    GetListenerAddrPortResponse::decode(packet)
 }
 
-pub fn set_listener_response(packet: &Msg) -> Result<SetListenerResponse> {
-    SetListenerResponse::decode(packet)
+pub fn set_listener_addr_port_response(packet: &Msg) -> Result<SetListenerAddrPortResponse> {
+    SetListenerAddrPortResponse::decode(packet)
 }
 
 pub fn get_door_response(packet: &Msg) -> Result<GetDoorResponse> {
@@ -924,6 +922,23 @@ impl unpack<Ipv4Addr> for Ipv4Addr {
         let u3 = packet[offset + 3];
 
         Ok(Ipv4Addr::new(u0, u1, u2, u3))
+    }
+}
+
+#[allow(non_snake_case)]
+impl unpack<SocketAddrV4> for SocketAddrV4 {
+    fn unpack(packet: &Msg, offset: usize) -> Result<SocketAddrV4> {
+        let u0 = packet[offset];
+        let u1 = packet[offset + 1];
+        let u2 = packet[offset + 2];
+        let u3 = packet[offset + 3];
+
+        let bytes: [u8; 2] = [packet[offset + 4], packet[offset + 5]];
+
+        let addr = Ipv4Addr::new(u0, u1, u2, u3);
+        let port = u16::from_le_bytes(bytes);
+
+        Ok(SocketAddrV4::new(addr, port))
     }
 }
 

@@ -110,7 +110,7 @@ pub fn set_time_request(controller: u32, datetime: NaiveDateTime) -> Result<Msg>
     Ok(packet)
 }
 
-pub fn get_listener_request(controller: u32) -> Result<Msg> {
+pub fn get_listener_addr_port_request(controller: u32) -> Result<Msg> {
     let mut packet = [0x00; 64];
 
     packet[0] = 0x17;
@@ -121,7 +121,7 @@ pub fn get_listener_request(controller: u32) -> Result<Msg> {
     Ok(packet)
 }
 
-pub fn set_listener_request(controller: u32, address: SocketAddrV4, interval: u8) -> Result<Msg> {
+pub fn set_listener_addr_port_request(controller: u32, address: SocketAddrV4, interval: u8) -> Result<Msg> {
     let mut packet = [0x00; 64];
 
     packet[0] = 0x17;

@@ -170,13 +170,13 @@ pub fn get_listener<T: controller::ControllerRef>(
     timeout: Duration,
 ) -> Result<(SocketAddrV4, u8)> {
     let id = controller.id();
-    let request = encode::get_listener_request(id)?;
+    let request = encode::get_listener_addr_port_request(id)?;
     let reply = exec(cfg, controller, request, timeout)?;
-    let response = decode::get_listener_response(&reply)?;
+    let response = decode::get_listener_addr_port_response(&reply)?;
 
     validate!(response.controller, id);
 
-    Ok((SocketAddrV4::new(response.address, response.port), response.interval))
+    Ok((response.listener, response.interval))
 }
 
 pub fn set_listener<T: controller::ControllerRef>(
@@ -187,9 +187,9 @@ pub fn set_listener<T: controller::ControllerRef>(
     timeout: Duration,
 ) -> Result<bool> {
     let id = controller.id();
-    let request = encode::set_listener_request(id, address, interval.unwrap_or(0))?;
+    let request = encode::set_listener_addr_port_request(id, address, interval.unwrap_or(0))?;
     let reply = exec(cfg, controller, request, timeout)?;
-    let response = decode::set_listener_response(&reply)?;
+    let response = decode::set_listener_addr_port_response(&reply)?;
 
     validate!(response.controller, id);
 

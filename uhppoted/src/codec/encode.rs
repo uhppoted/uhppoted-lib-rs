@@ -508,6 +508,18 @@ pub fn set_pc_control_request(controller: u32, enable: bool) -> Result<Msg> {
     Ok(packet)
 }
 
+pub fn set_interlock_request(controller: u32, interlocks: u8) -> Result<Msg> {
+    let mut packet = [0x00; 64];
+
+    packet[0] = 0x17;
+    packet[1] = 0xa2;
+
+    pack(&controller, &mut packet, 4)?;
+    pack(&interlocks, &mut packet, 8)?;
+
+    Ok(packet)
+}
+
 impl pack for u8 {
     fn pack(&self, packet: &mut Msg, offset: usize) -> Result<()> {
         packet[offset] = *self;

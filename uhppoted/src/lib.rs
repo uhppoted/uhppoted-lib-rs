@@ -52,6 +52,7 @@ pub type Segment = structs::Segment;
 
 pub type DoorMode = enums::DoorMode;
 pub type TaskType = enums::TaskType;
+pub type Interlock = enums::Interlock;
 
 macro_rules! validate {
     ($controller:expr, $id: expr) => {
@@ -829,6 +830,22 @@ pub fn set_pc_control<T: controller::ControllerRef>(
     let request = encode::set_pc_control_request(id, enable)?;
     let reply = exec(cfg, controller, request, timeout)?;
     let response = decode::set_pc_control_response(&reply)?;
+
+    validate!(response.controller, id);
+
+    Ok(response.ok)
+}
+
+pub fn set_interlock<T: controller::ControllerRef>(
+    cfg: &Config,
+    controller: T,
+    interlock: Interlock,
+    timeout: Duration,
+) -> Result<bool> {
+    let id = controller.id();
+    let request = encode::set_interlock_request(id, interlock.into())?;
+    let reply = exec(cfg, controller, request, timeout)?;
+    let response = decode::set_interlock_response(&reply)?;
 
     validate!(response.controller, id);
 

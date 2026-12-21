@@ -115,6 +115,9 @@ pub enum Commands {
 
     #[command(name = "set-pc-control")]
     SetPCControl(SetPCControlArgs),
+
+    #[command(name = "set-interlock")]
+    SetInterlock(SetInterlockArgs),
 }
 
 #[derive(clap::Args, Debug)]
@@ -419,6 +422,15 @@ pub struct SetPCControlArgs {
     pub enable: bool,
 }
 
+#[derive(clap::Args, Debug)]
+pub struct SetInterlockArgs {
+    #[command(flatten)]
+    pub controller: ControllerArgs,
+
+    #[arg(long, action = clap::ArgAction::Set)]
+    pub interlock: String,
+}
+
 impl Commands {
     pub fn name(&self) -> &'static str {
         match self {
@@ -451,6 +463,7 @@ impl Commands {
             Commands::RefreshTaskList { .. } => "refresh-tasklist",
             Commands::ClearTaskList { .. } => "clear-tasklist",
             Commands::SetPCControl { .. } => "set-pc-control",
+            Commands::SetInterlock { .. } => "set-interlock",
         }
     }
 
@@ -485,6 +498,7 @@ impl Commands {
             Commands::RefreshTaskList(cmd) => cmd.handle(cfg),
             Commands::ClearTaskList(cmd) => cmd.handle(cfg),
             Commands::SetPCControl(cmd) => cmd.handle(cfg),
+            Commands::SetInterlock(cmd) => cmd.handle(cfg),
         }
     }
 
@@ -518,6 +532,7 @@ impl Commands {
             "refresh-tasklist",
             "clear-tasklist",
             "set-pc-control",
+            "set-interlock",
         ]
     }
 }
@@ -962,6 +977,33 @@ impl SetPCControlArgs {
             self.controller.dest,
             self.controller.transport(),
             self.enable,
+        );
+    }
+}
+
+impl SetInterlockArgs {
+    pub fn handle(&self, cfg: uhppoted::Config) {
+        let interlock = match self.interlock.as_str() {
+            "none" => uhppoted::Interlock::NoInterlock,
+            "1&2" => uhppoted::Interlock::Doors1And2,
+            "3&4" => uhppoted::Interlock::Doors3And4,
+            "1&2,3&4" => uhppoted::Interlock::Doors1And2AndDoors3And4,
+            "1&2&3" => uhppoted::Interlock::Doors1And2And3,
+            "1&2&3&4" => uhppoted::Interlock::Doors1And2And3And4,
+            _ => {
+                println!();
+                println!("   *** ERROR: unknown interlock '{}'", self.interlock);
+                println!();
+                return;
+            }
+        };
+
+        commands::set_interlock(
+            cfg,
+            self.controller.controller,
+            self.controller.dest,
+            self.controller.transport(),
+            interlock,
         );
     }
 }

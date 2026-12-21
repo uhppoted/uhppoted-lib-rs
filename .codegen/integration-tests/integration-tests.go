@@ -493,6 +493,13 @@ func args(t lib.FuncTest) []arg {
 				Value: fmt.Sprintf("%v.try_into().unwrap()", a.Value),
 			})
 
+		case a.Type == "interlock":
+			args = append(args, arg{
+				Name:  codegen.SnakeCase(a.Name),
+				Type:  ": Interlock",
+				Value: fmt.Sprintf("%v.try_into().unwrap()", a.Value),
+			})
+
 		default:
 			args = append(args, arg{
 				Name:  codegen.SnakeCase(a.Name),
@@ -828,6 +835,10 @@ func expected(f lib.Function, t lib.FuncTest) any {
 	}
 
 	if f.Name == "set PC control" {
+		return lookup(t.Replies[0], "ok").(bool)
+	}
+
+	if f.Name == "set interlock" {
 		return lookup(t.Replies[0], "ok").(bool)
 	}
 

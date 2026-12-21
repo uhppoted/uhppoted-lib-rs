@@ -554,3 +554,21 @@ pub fn set_pc_control(
         Err(e) => error(e),
     };
 }
+
+pub fn set_interlock(
+    cfg: uhppoted::Config,
+    controller: u32,
+    dest: Option<SocketAddrV4>,
+    transport: Option<Transport>,
+    interlock: uhppoted::Interlock,
+) {
+    let response = match resolve(controller, dest, transport) {
+        Some(c) => uhppoted::set_interlock(&cfg, c, interlock, TIMEOUT),
+        None => uhppoted::set_interlock(&cfg, controller, interlock, TIMEOUT),
+    };
+
+    match response {
+        Ok(reply) => println!("{:#?}\n", reply),
+        Err(e) => error(e),
+    };
+}

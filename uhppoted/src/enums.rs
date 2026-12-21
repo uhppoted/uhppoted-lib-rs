@@ -180,3 +180,42 @@ impl From<TaskType> for u8 {
         }
     }
 }
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Interlock {
+    NoInterlock,
+    Doors1And2,
+    Doors3And4,
+    Doors1And2AndDoors3And4,
+    Doors1And2And3,
+    Doors1And2And3And4,
+}
+
+impl From<Interlock> for u8 {
+    fn from(interlock: Interlock) -> u8 {
+        match interlock {
+            Interlock::NoInterlock => 0,
+            Interlock::Doors1And2 => 1,
+            Interlock::Doors3And4 => 2,
+            Interlock::Doors1And2AndDoors3And4 => 3,
+            Interlock::Doors1And2And3 => 4,
+            Interlock::Doors1And2And3And4 => 8,
+        }
+    }
+}
+
+impl TryFrom<u8> for Interlock {
+    type Error = error::Error;
+
+    fn try_from(value: u8) -> Result<Self, Self::Error> {
+        match value {
+            0 => Ok(Self::NoInterlock),
+            1 => Ok(Self::Doors1And2),
+            2 => Ok(Self::Doors3And4),
+            3 => Ok(Self::Doors1And2AndDoors3And4),
+            4 => Ok(Self::Doors1And2And3),
+            8 => Ok(Self::Doors1And2And3And4),
+            _ => Err(ErrorKind::InvalidInterlock.into()),
+        }
+    }
+}

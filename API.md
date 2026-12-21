@@ -11,6 +11,7 @@
 - [`set_door`](#set_door)
 - [`set_door_passcodes`](#set_door_passcodes)
 - [`open_door`](#open_door)
+- [`get_status`](#get_status)
 
 
 ---
@@ -158,6 +159,10 @@ where:
 ```
 Returns `Ok(ControllerRecord)` or `Error`.
 
+Errors:
+- Timeout
+- InvalidResponse
+
 
 ### `set_ipv4`
 
@@ -176,6 +181,10 @@ where:
 ```
 Returns `Ok(bool)` or `Error`.
 
+Errors:
+- Timeout
+- InvalidResponse
+
 
 ### `get_time`
 
@@ -190,6 +199,10 @@ where:
 - timeout     time limit on waiting for a response
 ```
 Returns `Ok(NaiveDateTime)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
 
 
 ### `set_time`
@@ -207,6 +220,10 @@ where:
 ```
 Returns `Ok(NaiveDateTime)` or `Error`.
 
+Errors:
+- Timeout
+- InvalidResponse
+
 
 ### `get_listener`
 
@@ -221,6 +238,10 @@ where:
 - timeout     time limit on waiting for a response
 ```
 Returns `Ok((SocketAddrV4, u8))` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
 
 
 ### `set_listener`
@@ -239,6 +260,10 @@ where:
 ```
 Returns `Ok(bool)` or `Error`.
 
+Errors:
+- Timeout
+- InvalidResponse
+
 
 ### `get_door`
 
@@ -254,6 +279,10 @@ where:
 - timeout     time limit on waiting for a response
 ```
 Returns `Ok(DoorRecord{mode, delay})` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
 
 
 ### `set_door`
@@ -273,6 +302,11 @@ where:
 ```
 Returns `Ok(DoorRecord{mode, delay})` or `Error`.
 
+Errors:
+- Timeout
+- InvalidResponse
+- InvalidDoorMode
+
 
 ### `set_door_passcodes`
 
@@ -291,6 +325,10 @@ where:
 ```
 Returns `Ok(bool)` or `Error`.
 
+Errors:
+- Timeout
+- InvalidResponse
+
 
 ### `open_door`
 
@@ -306,4 +344,27 @@ where:
 - timeout     time limit on waiting for a response
 ```
 Returns `Ok(bool)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
+
+
+### `get_status`
+
+Retrieves the current controller state for a single UHPPOTE controller.
+
+```
+pub fn get_status(cfg: &Config, controller: controller::ControllerRef, timeout: Duration) -> Result<StatusRecord>
+
+where:
+- cfg         network configuration
+- controller  controller serial number or Controller struct
+- timeout     time limit on waiting for a response
+```
+Returns `Ok(StatusRecord)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
 

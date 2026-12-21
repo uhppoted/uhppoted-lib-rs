@@ -18,6 +18,7 @@ use uhppoted::Event;
 use uhppoted::Segment;
 
 use uhppoted::DoorMode;
+use uhppoted::Interlock;
 use uhppoted::TaskType;
 
 use crate::stub;
@@ -655,6 +656,23 @@ fn set_pc_control() {
         .with_address(DEST)
         .with_transport(Transport::Udp);
     let result = uhppoted::set_pc_control(&stub.cfg, c, enabled, TIMEOUT).unwrap();
+
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn set_interlock() {
+    let stub = stub::udp();
+
+    let expected = true;
+
+    let controller: u32 = 405419896;
+    let interlock: Interlock = 8.try_into().unwrap();
+
+    let c = Controller::new(controller)
+        .with_address(DEST)
+        .with_transport(Transport::Udp);
+    let result = uhppoted::set_interlock(&stub.cfg, c, interlock, TIMEOUT).unwrap();
 
     assert_eq!(result, expected);
 }

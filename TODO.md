@@ -48,7 +48,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 - [x] refresh-tasklist
 - [x] clear-tasklist
 - [x] set-pc-control
-- [ ] set-interlock
+- [x] set-interlock
 - [ ] activate-keypads
 - [ ] get-antipassback
 - [ ] set-antipassback

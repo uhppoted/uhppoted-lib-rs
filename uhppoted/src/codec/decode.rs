@@ -740,6 +740,25 @@ impl codec::Decode for SetPCControlResponse {
     }
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct SetInterlockResponse {
+    pub controller: u32,
+    pub ok: bool,
+}
+
+impl codec::Decode for SetInterlockResponse {
+    fn decode(packet: &Msg) -> Result<SetInterlockResponse> {
+        validate!(packet, 0xa2);
+
+        let response = SetInterlockResponse {
+            controller: unpack(packet, 4)?,
+            ok: unpack(packet, 8)?,
+        };
+
+        Ok(response)
+    }
+}
+
 pub fn get_controller_response(packet: &Msg) -> Result<GetControllerResponse> {
     GetControllerResponse::decode(packet)
 }
@@ -851,6 +870,9 @@ pub fn clear_task_list_response(packet: &Msg) -> Result<ClearTaskListResponse> {
 
 pub fn set_pc_control_response(packet: &Msg) -> Result<SetPCControlResponse> {
     SetPCControlResponse::decode(packet)
+}
+pub fn set_interlock_response(packet: &Msg) -> Result<SetInterlockResponse> {
+    SetInterlockResponse::decode(packet)
 }
 
 #[macro_export]

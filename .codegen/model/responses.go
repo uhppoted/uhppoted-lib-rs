@@ -35,7 +35,7 @@ var Responses = []types.Response{
 	lib.RefreshTaskListResponse,
 	lib.ClearTaskListResponse,
 	lib.SetPCControlResponse,
-	// lib.SetInterlockResponse,
+	lib.SetInterlockResponse,
 	// lib.ActivateKeypadsResponse,
 	// lib.GetAntiPassbackResponse,
 	// lib.SetAntiPassbackResponse,

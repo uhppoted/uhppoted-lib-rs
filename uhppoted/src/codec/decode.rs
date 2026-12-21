@@ -2,13 +2,13 @@ use chrono::{NaiveDate, NaiveDateTime, NaiveTime};
 use regex::Regex;
 use std::net::{Ipv4Addr, SocketAddrV4};
 
-pub mod codec;
-
 use super::Msg;
 use super::Result;
 use super::error::Error;
 
-use crate::decode::codec::Decode;
+pub trait Decode: Sized {
+    fn decode(packet: &Msg) -> Result<Self>;
+}
 
 macro_rules! validate {
     ($packet:expr, $fn: expr) => {
@@ -59,7 +59,7 @@ pub struct GetControllerResponse {
     pub date: NaiveDate,
 }
 
-impl codec::Decode for GetControllerResponse {
+impl Decode for GetControllerResponse {
     fn decode(packet: &Msg) -> Result<GetControllerResponse> {
         validate!(packet, 0x94);
 
@@ -80,14 +80,10 @@ impl codec::Decode for GetControllerResponse {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct SetIPv4Response {
     pub controller: u32,
     pub ok: bool,
 }
 
-impl codec::Decode for SetIPv4Response {
-    fn decode(packet: &Msg) -> Result<SetIPv4Response> {
         validate!(packet, 0x96);
 
         let response = SetIPv4Response {
@@ -99,14 +95,10 @@ impl codec::Decode for SetIPv4Response {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct GetTimeResponse {
     pub controller: u32,
     pub date_time: NaiveDateTime,
 }
 
-impl codec::Decode for GetTimeResponse {
-    fn decode(packet: &Msg) -> Result<GetTimeResponse> {
         validate!(packet, 0x32);
 
         let response = GetTimeResponse {
@@ -118,14 +110,10 @@ impl codec::Decode for GetTimeResponse {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct SetTimeResponse {
     pub controller: u32,
     pub date_time: NaiveDateTime,
 }
 
-impl codec::Decode for SetTimeResponse {
-    fn decode(packet: &Msg) -> Result<SetTimeResponse> {
         validate!(packet, 0x30);
 
         let response = SetTimeResponse {
@@ -138,14 +126,10 @@ impl codec::Decode for SetTimeResponse {
 }
 
 #[derive(Clone, Debug, PartialEq)]
-pub struct GetListenerAddrPortResponse {
-    pub controller: u32,
     pub listener: SocketAddrV4,
     pub interval: u8,
 }
 
-impl codec::Decode for GetListenerAddrPortResponse {
-    fn decode(packet: &Msg) -> Result<GetListenerAddrPortResponse> {
         validate!(packet, 0x92);
 
         let response = GetListenerAddrPortResponse {
@@ -158,14 +142,10 @@ impl codec::Decode for GetListenerAddrPortResponse {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct SetListenerAddrPortResponse {
     pub controller: u32,
     pub ok: bool,
 }
 
-impl codec::Decode for SetListenerAddrPortResponse {
-    fn decode(packet: &Msg) -> Result<SetListenerAddrPortResponse> {
         validate!(packet, 0x90);
 
         let response = SetListenerAddrPortResponse {
@@ -179,14 +159,10 @@ impl codec::Decode for SetListenerAddrPortResponse {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct GetDoorResponse {
-    pub controller: u32,
-    pub door: u8,
     pub mode: u8,
     pub delay: u8,
 }
 
-impl codec::Decode for GetDoorResponse {
-    fn decode(packet: &Msg) -> Result<GetDoorResponse> {
         validate!(packet, 0x82);
 
         let response = GetDoorResponse {
@@ -202,14 +178,10 @@ impl codec::Decode for GetDoorResponse {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct SetDoorResponse {
-    pub controller: u32,
-    pub door: u8,
     pub mode: u8,
     pub delay: u8,
 }
 
-impl codec::Decode for SetDoorResponse {
-    fn decode(packet: &Msg) -> Result<SetDoorResponse> {
         validate!(packet, 0x80);
 
         let response = SetDoorResponse {
@@ -223,14 +195,10 @@ impl codec::Decode for SetDoorResponse {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct SetDoorPasscodesResponse {
     pub controller: u32,
     pub ok: bool,
 }
 
-impl codec::Decode for SetDoorPasscodesResponse {
-    fn decode(packet: &Msg) -> Result<SetDoorPasscodesResponse> {
         validate!(packet, 0x8c);
 
         let response = SetDoorPasscodesResponse {
@@ -242,14 +210,10 @@ impl codec::Decode for SetDoorPasscodesResponse {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct OpenDoorResponse {
     pub controller: u32,
     pub ok: bool,
 }
 
-impl codec::Decode for OpenDoorResponse {
-    fn decode(packet: &Msg) -> Result<OpenDoorResponse> {
         validate!(packet, 0x40);
 
         let response = OpenDoorResponse {
@@ -283,14 +247,10 @@ pub struct GetStatusResponse {
     pub event_access_granted: bool,
     pub event_door: u8,
     pub event_direction: u8,
-    pub event_card: u32,
-    pub event_timestamp: Option<NaiveDateTime>,
     pub event_reason: u8,
     pub sequence_no: u32,
 }
 
-impl codec::Decode for GetStatusResponse {
-    fn decode(packet: &Msg) -> Result<GetStatusResponse> {
         validate!(packet, 0x20);
 
         let date: ShortDate = unpack(packet, 51)?;
@@ -326,14 +286,10 @@ impl codec::Decode for GetStatusResponse {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct GetCardsResponse {
     pub controller: u32,
     pub cards: u32,
 }
 
-impl codec::Decode for GetCardsResponse {
-    fn decode(packet: &Msg) -> Result<GetCardsResponse> {
         validate!(packet, 0x58);
 
         let response = GetCardsResponse {
@@ -354,14 +310,10 @@ pub struct GetCardResponse {
     pub door_1: u8,
     pub door_2: u8,
     pub door_3: u8,
-    pub door_4: u8,
-    #[allow(non_snake_case)]
     pub PIN: u32,
     pub first_card: u8,
 }
 
-impl codec::Decode for GetCardResponse {
-    fn decode(packet: &Msg) -> Result<GetCardResponse> {
         validate!(packet, 0x5a);
 
         let pin: u24 = unpack(packet, 24)?;
@@ -392,14 +344,10 @@ pub struct GetCardAtIndexResponse {
     pub door_1: u8,
     pub door_2: u8,
     pub door_3: u8,
-    pub door_4: u8,
-    #[allow(non_snake_case)]
     pub PIN: u32,
     pub first_card: u8,
 }
 
-impl codec::Decode for GetCardAtIndexResponse {
-    fn decode(packet: &Msg) -> Result<GetCardAtIndexResponse> {
         validate!(packet, 0x5c);
 
         let pin: u24 = unpack(packet, 24)?;
@@ -421,14 +369,10 @@ impl codec::Decode for GetCardAtIndexResponse {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct PutCardResponse {
     pub controller: u32,
     pub ok: bool,
 }
 
-impl codec::Decode for PutCardResponse {
-    fn decode(packet: &Msg) -> Result<PutCardResponse> {
         validate!(packet, 0x50);
 
         let response = PutCardResponse {
@@ -440,14 +384,10 @@ impl codec::Decode for PutCardResponse {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct DeleteCardResponse {
     pub controller: u32,
     pub ok: bool,
 }
 
-impl codec::Decode for DeleteCardResponse {
-    fn decode(packet: &Msg) -> Result<DeleteCardResponse> {
         validate!(packet, 0x52);
 
         let response = DeleteCardResponse {
@@ -459,14 +399,10 @@ impl codec::Decode for DeleteCardResponse {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct DeleteAllCardsResponse {
     pub controller: u32,
     pub ok: bool,
 }
 
-impl codec::Decode for DeleteAllCardsResponse {
-    fn decode(packet: &Msg) -> Result<DeleteAllCardsResponse> {
         validate!(packet, 0x54);
 
         let response = DeleteAllCardsResponse {
@@ -485,14 +421,10 @@ pub struct GetEventResponse {
     pub event_type: u8,
     pub access_granted: bool,
     pub door: u8,
-    pub direction: u8,
-    pub card: u32,
     pub timestamp: Option<NaiveDateTime>,
     pub reason: u8,
 }
 
-impl codec::Decode for GetEventResponse {
-    fn decode(packet: &Msg) -> Result<GetEventResponse> {
         validate!(packet, 0xb0);
 
         let response = GetEventResponse {
@@ -511,14 +443,10 @@ impl codec::Decode for GetEventResponse {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct GetEventIndexResponse {
     pub controller: u32,
     pub index: u32,
 }
 
-impl codec::Decode for GetEventIndexResponse {
-    fn decode(packet: &Msg) -> Result<GetEventIndexResponse> {
         validate!(packet, 0xb4);
 
         let response = GetEventIndexResponse {
@@ -530,14 +458,10 @@ impl codec::Decode for GetEventIndexResponse {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct SetEventIndexResponse {
     pub controller: u32,
     pub ok: bool,
 }
 
-impl codec::Decode for SetEventIndexResponse {
-    fn decode(packet: &Msg) -> Result<SetEventIndexResponse> {
         validate!(packet, 0xb2);
 
         let response = SetEventIndexResponse {
@@ -549,14 +473,10 @@ impl codec::Decode for SetEventIndexResponse {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct RecordSpecialEventsResponse {
     pub controller: u32,
     pub ok: bool,
 }
 
-impl codec::Decode for RecordSpecialEventsResponse {
-    fn decode(packet: &Msg) -> Result<RecordSpecialEventsResponse> {
         validate!(packet, 0x8e);
 
         let response = RecordSpecialEventsResponse {
@@ -584,14 +504,10 @@ pub struct GetTimeProfileResponse {
     pub segment_1_start: Option<NaiveTime>,
     pub segment_1_end: Option<NaiveTime>,
     pub segment_2_start: Option<NaiveTime>,
-    pub segment_2_end: Option<NaiveTime>,
-    pub segment_3_start: Option<NaiveTime>,
     pub segment_3_end: Option<NaiveTime>,
     pub linked_profile: u8,
 }
 
-impl codec::Decode for GetTimeProfileResponse {
-    fn decode(packet: &Msg) -> Result<GetTimeProfileResponse> {
         validate!(packet, 0x98);
 
         let segment_1_start: Option<HHmm> = unpack(packet, 24)?;
@@ -626,14 +542,10 @@ impl codec::Decode for GetTimeProfileResponse {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct SetTimeProfileResponse {
     pub controller: u32,
     pub ok: bool,
 }
 
-impl codec::Decode for SetTimeProfileResponse {
-    fn decode(packet: &Msg) -> Result<SetTimeProfileResponse> {
         validate!(packet, 0x88);
 
         let response = SetTimeProfileResponse {
@@ -645,14 +557,10 @@ impl codec::Decode for SetTimeProfileResponse {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct ClearTimeProfilesResponse {
     pub controller: u32,
     pub ok: bool,
 }
 
-impl codec::Decode for ClearTimeProfilesResponse {
-    fn decode(packet: &Msg) -> Result<ClearTimeProfilesResponse> {
         validate!(packet, 0x8a);
 
         let response = ClearTimeProfilesResponse {
@@ -664,14 +572,10 @@ impl codec::Decode for ClearTimeProfilesResponse {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct AddTaskResponse {
     pub controller: u32,
     pub ok: bool,
 }
 
-impl codec::Decode for AddTaskResponse {
-    fn decode(packet: &Msg) -> Result<AddTaskResponse> {
         validate!(packet, 0xa8);
 
         let response = AddTaskResponse {
@@ -683,14 +587,10 @@ impl codec::Decode for AddTaskResponse {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct RefreshTaskListResponse {
     pub controller: u32,
     pub ok: bool,
 }
 
-impl codec::Decode for RefreshTaskListResponse {
-    fn decode(packet: &Msg) -> Result<RefreshTaskListResponse> {
         validate!(packet, 0xac);
 
         let response = RefreshTaskListResponse {
@@ -702,14 +602,10 @@ impl codec::Decode for RefreshTaskListResponse {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct ClearTaskListResponse {
     pub controller: u32,
     pub ok: bool,
 }
 
-impl codec::Decode for ClearTaskListResponse {
-    fn decode(packet: &Msg) -> Result<ClearTaskListResponse> {
         validate!(packet, 0xa6);
 
         let response = ClearTaskListResponse {
@@ -721,14 +617,10 @@ impl codec::Decode for ClearTaskListResponse {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
-pub struct SetPCControlResponse {
     pub controller: u32,
     pub ok: bool,
 }
 
-impl codec::Decode for SetPCControlResponse {
-    fn decode(packet: &Msg) -> Result<SetPCControlResponse> {
         validate!(packet, 0xa0);
 
         let response = SetPCControlResponse {
@@ -746,7 +638,7 @@ pub struct SetInterlockResponse {
     pub ok: bool,
 }
 
-impl codec::Decode for SetInterlockResponse {
+impl Decode for SetInterlockResponse {
     fn decode(packet: &Msg) -> Result<SetInterlockResponse> {
         validate!(packet, 0xa2);
 
@@ -871,6 +763,7 @@ pub fn clear_task_list_response(packet: &Msg) -> Result<ClearTaskListResponse> {
 pub fn set_pc_control_response(packet: &Msg) -> Result<SetPCControlResponse> {
     SetPCControlResponse::decode(packet)
 }
+
 pub fn set_interlock_response(packet: &Msg) -> Result<SetInterlockResponse> {
     SetInterlockResponse::decode(packet)
 }

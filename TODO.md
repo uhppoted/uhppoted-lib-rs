@@ -16,8 +16,8 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
         - [x] errors
         - [ ] records
 
-- (?) move decode interface to decode.rs
-- (?) decode functions to codec.rs
+- [x] move decode interface to decode.rs
+- (?) move/copy decode functions to codec.rs
 
 - [x] find-controllers
 - [x] get-controller

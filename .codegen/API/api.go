@@ -10,7 +10,8 @@ import (
 	"strings"
 	"text/template"
 
-	lib "codeberg.org/uhppoted/uhppoted-codegen/model/api"
+	"codeberg.org/uhppoted/uhppoted-codegen/model/api"
+	"codeberg.org/uhppoted/uhppoted-codegen/model/api/structs"
 
 	"codegen/codegen"
 )
@@ -36,23 +37,38 @@ type err struct {
 	Type string
 }
 
-type excludes struct {
-	functions []lib.Function
+type record struct {
+	Name   string
+	Fields []field
 }
 
-var API = []lib.Function{
-	lib.FindControllers,
-	lib.GetController,
-	lib.SetIPv4,
-	lib.GetTime,
-	lib.SetTime,
-	lib.GetListener,
-	lib.SetListener,
-	lib.GetDoor,
-	lib.SetDoor,
-	lib.SetDoorPasscodes,
-	lib.OpenDoor,
-	lib.GetStatus,
+type field struct {
+	Name        string
+	Type        string
+	Description string
+}
+
+type excludes struct {
+	functions []api.Function
+}
+
+var API = []api.Function{
+	api.FindControllers,
+	api.GetController,
+	api.SetIPv4,
+	api.GetTime,
+	api.SetTime,
+	api.GetListener,
+	api.SetListener,
+	api.GetDoor,
+	api.SetDoor,
+	api.SetDoorPasscodes,
+	api.OpenDoor,
+	api.GetStatus,
+}
+
+var STRUCTS = []structs.Record{
+	structs.ControllerRecord,
 }
 
 func Generate() {
@@ -65,10 +81,11 @@ func Generate() {
 	// ... API
 	{
 		exclude := excludes{
-			functions: []lib.Function{},
+			functions: []api.Function{},
 		}
 
-		functions := transmogrify(API, exclude)
+		functions := transmogrify1(API, exclude)
+		records := transmogrify2(STRUCTS)
 		file := ".generated/API.md"
 
 		if f, err := os.Create(file); err != nil {
@@ -76,18 +93,20 @@ func Generate() {
 		} else {
 			defer f.Close()
 
-			api(f, functions)
+			generate(f, functions, records)
 
 			log.Printf("generated %s", file)
 		}
 	}
 }
 
-func api(f *os.File, functions []function) {
+func generate(f *os.File, functions []function, records []record) {
 	var data = struct {
 		Functions []function
+		Records   []record
 	}{
 		Functions: functions,
+		Records:   records,
 	}
 
 	tmpl := template.Must(template.New("API.md").Funcs(codegen.Functions).ParseFS(templates, "templates/*"))
@@ -96,11 +115,11 @@ func api(f *os.File, functions []function) {
 	}
 }
 
-func transmogrify(functions []lib.Function, exclude excludes) []function {
+func transmogrify1(functions []api.Function, exclude excludes) []function {
 	transmogrified := []function{}
 
 	for _, f := range functions {
-		if slices.ContainsFunc(exclude.functions, func(g lib.Function) bool {
+		if slices.ContainsFunc(exclude.functions, func(g api.Function) bool {
 			return g.Name == f.Name
 		}) {
 			continue
@@ -130,6 +149,30 @@ func transmogrify(functions []lib.Function, exclude excludes) []function {
 			Args:        args,
 			Returns:     typeof(f.Response),
 			Errors:      errors,
+		})
+	}
+
+	return transmogrified
+}
+
+func transmogrify2(records []structs.Record) []record {
+	transmogrified := []record{}
+
+	for _, r := range records {
+		name := codegen.TitleCase(fmt.Sprintf("%v", r.Name))
+		fields := []field{}
+
+		for _, f := range r.Fields {
+			fields = append(fields, field{
+				Name:        codegen.SnakeCase(f.Name),
+				Type:        typeof(fmt.Sprintf("%v", f.Type)),
+				Description: f.Description,
+			})
+		}
+
+		transmogrified = append(transmogrified, record{
+			Name:   name,
+			Fields: fields,
 		})
 	}
 
@@ -177,6 +220,12 @@ func typeof(t any) string {
 	case "[]uint32":
 		return "Vec<u32>"
 
+	case "string":
+		return "string"
+
+	case "date":
+		return "NaiveDate"
+
 	case "datetime":
 		return "NaiveDateTime"
 
@@ -185,6 +234,9 @@ func typeof(t any) string {
 
 	case "IPv4AddrPort":
 		return "SocketAddrV4"
+
+	case "MACAddr":
+		return "string"
 
 	case "TController":
 		return "controller::ControllerRef"

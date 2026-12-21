@@ -2,6 +2,9 @@
 {{ range $function := .Functions }}
 - [`{{ .Name }}`](#{{ .Name }}){{ end }}
 
+{{ range $record := .Records }}
+- [`{{ .Name }}`](#{{ lowercase .Name }}){{ end }}
+
 
 ---
 {{template "overview" .}}
@@ -28,3 +31,9 @@ Errors:
 - {{ .Type }}{{end}}
 {{ end }}
 {{ end }}
+### structs
+{{ range $record := .Records }}
+#### `{{ .Name }}`
+```{{ range $field := .Fields }}
+{{ pad 14 .Name }} {{ pad 14 .Type }}{{ .Description }}{{ end }}
+```{{ end }}

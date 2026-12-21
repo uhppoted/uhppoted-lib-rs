@@ -8,7 +8,8 @@ import (
 )
 
 var Functions = template.FuncMap{
-	"pad": Pad,
+	"pad":       Pad,
+	"lowercase": LowerCase,
 }
 
 type KV struct {
@@ -34,6 +35,10 @@ func TitleCase(s string) string {
 	}
 
 	return strings.Join(tokens, "")
+}
+
+func LowerCase(s string) string {
+	return strings.ToLower(s)
 }
 
 func Pad(length int, s string) string {

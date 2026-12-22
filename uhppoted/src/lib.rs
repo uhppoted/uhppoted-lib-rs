@@ -73,6 +73,26 @@ fn exec<T: controller::ControllerRef>(cfg: &Config, controller: T, request: Msg,
     }
 }
 
+/// Searches the local network for UHPPOTE access controllers.
+///
+/// Returns a list of all controllers that responded to a broadcast `get-controller`
+/// request with the time limit. Invalid responses are silently ignored.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to broadcast the request.
+/// * `timeout` - Maximum time to wait for controller responses.
+///
+/// # Returns
+///
+/// Returns a vector of discovered [`ControllerRecord`]s on success, or an
+/// error if the broadcast request fails.
+///
+/// # Examples
+///
+/// ```
+/// let controllers = find_controllers(&cfg, Duration::from_secs(2))?;
+/// ```
 pub fn find_controllers(cfg: &Config, timeout: Duration) -> Result<Vec<ControllerRecord>> {
     let request = encode::get_controller_request(0)?;
 
@@ -96,6 +116,28 @@ pub fn find_controllers(cfg: &Config, timeout: Duration) -> Result<Vec<Controlle
     }
 }
 
+/// Retrieves the network configuration and firmware version for an access controller.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller whose information is requested.
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns a [`ControllerRecord`] containing:
+/// - controller IPv4 address, subnet mask and configured gateway IPv4 address
+/// - controller MAC address
+/// - firmware version and date
+///
+/// Returns an error if the request fails or the response is invalid.
+///
+/// # Examples
+///
+/// ```
+/// let record = get_controller(&cfg, controller, Duration::from_secs(2))?;
+/// ```
 pub fn get_controller<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
@@ -119,6 +161,33 @@ pub fn get_controller<T: controller::ControllerRef>(
     })
 }
 
+/// Configures a controller's IPv4 network settings.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller whose network settings are updated.
+/// * `address` - IPv4 address to assign to the controller.
+/// * `netmask` - Subnet mask to assign to the controller.
+/// * `gateway` - Default gateway to assign to the controller.
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns `true`.
+///
+/// # Examples
+///
+/// ```
+/// let ok = set_IPv4(
+///     &cfg,
+///     controller,
+///     address,
+///     netmask,
+///     gateway,
+///     Duration::from_secs(2),
+/// )?;
+/// ```
 #[allow(non_snake_case)]
 pub fn set_IPv4<T: controller::ControllerRef>(
     cfg: &Config,
@@ -138,6 +207,24 @@ pub fn set_IPv4<T: controller::ControllerRef>(
     Ok(response.ok)
 }
 
+/// Retrieves the current date and time from a controller.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller whose date and time are requested.
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns the controller's current date and time, or an error if the
+/// request fails or the response is invalid..
+///
+/// # Examples
+///
+/// ```
+/// let datetime = get_time(&cfg, controller, Duration::from_secs(2))?;
+/// ```
 pub fn get_time<T: controller::ControllerRef>(cfg: &Config, controller: T, timeout: Duration) -> Result<NaiveDateTime> {
     let id = controller.id();
     let request = encode::get_time_request(id)?;
@@ -149,6 +236,25 @@ pub fn get_time<T: controller::ControllerRef>(cfg: &Config, controller: T, timeo
     Ok(response.date_time)
 }
 
+/// Sets a controller date and time.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller whose clock is updated.
+/// * `datetime` - Date and time to set on the controller.
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns the controller date and time or an error if the request fails or the response
+/// is invalid.
+///
+/// # Examples
+///
+/// ```
+/// let datetime = set_time(&cfg, controller, datetime, Duration::from_secs(2))?;
+/// ```
 pub fn set_time<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,

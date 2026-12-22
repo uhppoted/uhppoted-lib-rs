@@ -12,9 +12,16 @@
 - [`set_door_passcodes`](#set_door_passcodes)
 - [`open_door`](#open_door)
 - [`get_status`](#get_status)
+- [`get_cards`](#get_cards)
+- [`get_card`](#get_card)
+- [`get_card_by_index`](#get_card_by_index)
+- [`put_card`](#put_card)
+- [`delete_card`](#delete_card)
+- [`delete_all_cards`](#delete_all_cards)
 
 
 - [`ControllerRecord`](#controllerrecord)
+- [`StatusRecord`](#statusrecord)
 
 
 ---
@@ -372,15 +379,147 @@ Errors:
 - InvalidResponse
 
 
+### `get_cards`
+
+Retrieves the number of cards stored on a controller.
+
+```
+pub fn get_cards(cfg: &Config, controller: controller::ControllerRef, timeout: Duration) -> Result<u32>
+
+where:
+- cfg         network configuration
+- controller  controller serial number or Controller struct
+- timeout     time limit on waiting for a response
+```
+Returns `Ok(u32)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
+
+
+### `get_card`
+
+Retrieves the stored record for a card number from a controller.
+
+```
+pub fn get_card(cfg: &Config, controller: controller::ControllerRef, card_number: u32, timeout: Duration) -> Result<CardRecord>
+
+where:
+- cfg         network configuration
+- controller  controller serial number or Controller struct
+- card_number  card number.
+- timeout     time limit on waiting for a response
+```
+Returns `Ok(CardRecord)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
+- CardNotFound
+
+
+### `get_card_by_index`
+
+Retrieves the stored card record at a given index from a controller.
+
+```
+pub fn get_card_by_index(cfg: &Config, controller: controller::ControllerRef, card_index: u32, timeout: Duration) -> Result<CardRecord>
+
+where:
+- cfg         network configuration
+- controller  controller serial number or Controller struct
+- card_index  index of card record.
+- timeout     time limit on waiting for a response
+```
+Returns `Ok(CardRecord)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
+- CardNotFound
+- CardDeleted
+
+
+### `put_card`
+
+Adds or updates a card record on a controller.
+
+```
+pub fn put_card(cfg: &Config, controller: controller::ControllerRef, card: CardRecord, timeout: Duration) -> Result<bool>
+
+where:
+- cfg         network configuration
+- controller  controller serial number or Controller struct
+- card        card start/end dates, access permissions, PIN and first-card privileges.
+- timeout     time limit on waiting for a response
+```
+Returns `Ok(bool)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
+
+
+### `delete_card`
+
+Deletes the card record for the corresponding card number from a controller.
+
+```
+pub fn delete_card(cfg: &Config, controller: controller::ControllerRef, card_number: u32, timeout: Duration) -> Result<bool>
+
+where:
+- cfg         network configuration
+- controller  controller serial number or Controller struct
+- card_number  card number.
+- timeout     time limit on waiting for a response
+```
+Returns `Ok(bool)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
+
+
+### `delete_all_cards`
+
+Deletes all card records from a controller.
+
+```
+pub fn delete_all_cards(cfg: &Config, controller: controller::ControllerRef, timeout: Duration) -> Result<bool>
+
+where:
+- cfg         network configuration
+- controller  controller serial number or Controller struct
+- timeout     time limit on waiting for a response
+```
+Returns `Ok(bool)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
+
+
 ### structs
 
 #### `ControllerRecord`
 ```
-controller     u32           controller serial number
-address        Ipv4Addr      controller IPv4 network address
-subnet_mask    Ipv4Addr      controller IPv4 subnet mask
-gateway        Ipv4Addr      network gateway IPv4 address
-MAC            string        controller MAC address (e.g. 52:fd:fc:07:21:82)
-version        string        firmware version (e.g. v6.62)
-date           NaiveDate     firmware release date (e.g. 2020-03-12)
+controller       u32                controller serial number
+address          Ipv4Addr           controller IPv4 network address
+subnet_mask      Ipv4Addr           controller IPv4 subnet mask
+gateway          Ipv4Addr           network gateway IPv4 address
+MAC              string             controller MAC address (e.g. 52:fd:fc:07:21:82)
+version          string             firmware version (e.g. v6.62)
+date             NaiveDate          firmware release date (e.g. 2020-03-12)
 ```
+
+#### `StatusRecord`
+```
+system_datetime  NaiveDateTime      current controller date/time
+system_error     u8                 controller system error code (0 if none)
+system_info      u8                 (no idea)
+doors            HashMap<u8>{door}  door states (open/closed, locked/unlocked, button pressed)
+alarms           AlarmRecord        active alarms
+event            Option<Event>      most recent event (if any)
+```
+

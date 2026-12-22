@@ -17,6 +17,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
         - [ ] records
 
 - [x] move decode interface to decode.rs
+- [ ] rework get/set-door with tuple
 
 - [x] find-controllers
 - [x] get-controller

@@ -65,10 +65,17 @@ var API = []api.Function{
 	api.SetDoorPasscodes,
 	api.OpenDoor,
 	api.GetStatus,
+	api.GetCards,
+	api.GetCard,
+	api.GetCardByIndex,
+	api.PutCard,
+	api.DeleteCard,
+	api.DeleteAllCards,
 }
 
 var STRUCTS = []structs.Record{
 	structs.ControllerRecord,
+	structs.StatusRecord,
 }
 
 func Generate() {
@@ -250,8 +257,20 @@ func typeof(t any) string {
 	case "StatusRecord":
 		return "StatusRecord"
 
+	case "CardRecord":
+		return "CardRecord"
+
 	case "DoorControlMode":
 		return "DoorMode"
+
+	case "doors":
+		return "HashMap<u8>{door}"
+
+	case "alarms":
+		return "AlarmRecord"
+
+	case "optional<Event>":
+		return "Option<Event>"
 
 	case "timeout":
 		return "Timeout"
@@ -261,6 +280,12 @@ func typeof(t any) string {
 
 	case "invalid door control mode":
 		return "InvalidDoorMode"
+
+	case "card not found":
+		return "CardNotFound"
+
+	case "card deleted":
+		return "CardDeleted"
 	}
 
 	panic(fmt.Sprintf("missing type conversion '%v'", t))

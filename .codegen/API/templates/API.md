@@ -35,5 +35,6 @@ Errors:
 {{ range $record := .Records }}
 #### `{{ .Name }}`
 ```{{ range $field := .Fields }}
-{{ pad 14 .Name }} {{ pad 14 .Type }}{{ .Description }}{{ end }}
-```{{ end }}
+{{ pad 16 .Name }} {{ pad 17 .Type }}  {{ .Description }}{{ end }}
+```
+{{ end }}

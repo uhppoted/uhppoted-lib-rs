@@ -14,6 +14,9 @@
 - [`get_status`](#get_status)
 
 
+- [`ControllerRecord`](#controllerrecord)
+
+
 ---
 ## Overview
 
@@ -368,3 +371,16 @@ Errors:
 - Timeout
 - InvalidResponse
 
+
+### structs
+
+#### `ControllerRecord`
+```
+controller     u32           controller serial number
+address        Ipv4Addr      controller IPv4 network address
+subnet_mask    Ipv4Addr      controller IPv4 subnet mask
+gateway        Ipv4Addr      network gateway IPv4 address
+MAC            string        controller MAC address (e.g. 52:fd:fc:07:21:82)
+version        string        firmware version (e.g. v6.62)
+date           NaiveDate     firmware release date (e.g. 2020-03-12)
+```

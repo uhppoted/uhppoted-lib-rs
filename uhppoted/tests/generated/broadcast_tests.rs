@@ -624,6 +624,20 @@ fn set_interlock() {
 }
 
 #[test]
+fn activate_keypads() {
+    let stub = stub::broadcast();
+
+    let expected = true;
+
+    let controller: u32 = 405419896;
+    let readers = HashMap::from([(1, true), (2, true), (3, false), (4, true)]);
+
+    let result = uhppoted::activate_keypads(&stub.cfg, controller, readers, TIMEOUT).unwrap();
+
+    assert_eq!(result, expected);
+}
+
+#[test]
 fn get_card_not_found() {
     let stub = stub::broadcast();
     let controller: u32 = 405419896;

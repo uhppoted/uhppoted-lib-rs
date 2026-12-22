@@ -112,6 +112,8 @@ type Task struct {
 	MoreCards uint8
 }
 
+type Readers map[uint8]bool
+
 func (v ControllerList) String() string {
 	var b strings.Builder
 
@@ -370,6 +372,19 @@ func (v Task) String() string {
 	fmt.Fprintf(&b, "        start_time: %v,\n", at)
 	fmt.Fprintf(&b, "        more_cards: %v,\n", moreCards)
 	fmt.Fprintf(&b, "    }")
+
+	return b.String()
+}
+
+func (v Readers) String() string {
+	var b strings.Builder
+
+	fmt.Fprintf(&b, "HashMap::from([")
+	fmt.Fprintf(&b, "(1, %v),", v[1])
+	fmt.Fprintf(&b, " (2, %v),", v[2])
+	fmt.Fprintf(&b, " (3, %v),", v[3])
+	fmt.Fprintf(&b, " (4, %v),", v[4])
+	fmt.Fprintf(&b, "])")
 
 	return b.String()
 }

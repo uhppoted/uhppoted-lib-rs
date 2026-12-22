@@ -1,5 +1,6 @@
 use chrono::{Local, NaiveDate, NaiveTime, Weekday};
 use regex::Regex;
+use std::collections::HashMap;
 use std::net::{Ipv4Addr, SocketAddrV4};
 
 use clap::{Parser, Subcommand};
@@ -118,6 +119,9 @@ pub enum Commands {
 
     #[command(name = "set-interlock")]
     SetInterlock(SetInterlockArgs),
+
+    #[command(name = "activate-keypads")]
+    ActivateKeypads(ActivateKeypadsArgs),
 }
 
 #[derive(clap::Args, Debug)]
@@ -431,6 +435,15 @@ pub struct SetInterlockArgs {
     pub interlock: String,
 }
 
+#[derive(clap::Args, Debug)]
+pub struct ActivateKeypadsArgs {
+    #[command(flatten)]
+    pub controller: ControllerArgs,
+
+    #[arg(long, action = clap::ArgAction::Set)]
+    pub keypads: String,
+}
+
 impl Commands {
     pub fn name(&self) -> &'static str {
         match self {
@@ -464,6 +477,7 @@ impl Commands {
             Commands::ClearTaskList { .. } => "clear-tasklist",
             Commands::SetPCControl { .. } => "set-pc-control",
             Commands::SetInterlock { .. } => "set-interlock",
+            Commands::ActivateKeypads { .. } => "activate-keypads",
         }
     }
 
@@ -499,6 +513,7 @@ impl Commands {
             Commands::ClearTaskList(cmd) => cmd.handle(cfg),
             Commands::SetPCControl(cmd) => cmd.handle(cfg),
             Commands::SetInterlock(cmd) => cmd.handle(cfg),
+            Commands::ActivateKeypads(cmd) => cmd.handle(cfg),
         }
     }
 
@@ -533,6 +548,7 @@ impl Commands {
             "clear-tasklist",
             "set-pc-control",
             "set-interlock",
+            "activate-keypads",
         ]
     }
 }
@@ -1004,6 +1020,28 @@ impl SetInterlockArgs {
             self.controller.dest,
             self.controller.transport(),
             interlock,
+        );
+    }
+}
+
+impl ActivateKeypadsArgs {
+    pub fn handle(&self, cfg: uhppoted::Config) {
+        let mut readers: HashMap<u8, bool> = HashMap::new();
+
+        let re = Regex::new(r"\s*(1|2|3|4)\s*").unwrap();
+
+        for token in self.keypads.split(',') {
+            if let Some(matches) = re.captures(token) {
+                readers.insert(matches[1].parse::<u8>().unwrap(), true);
+            };
+        }
+
+        commands::activate_keypads(
+            cfg,
+            self.controller.controller,
+            self.controller.dest,
+            self.controller.transport(),
+            readers,
         );
     }
 }

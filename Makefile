@@ -29,6 +29,7 @@ PROFILE ?= "2026-01-01,2026-12-31,[Mon,Tue,Fri],[08:30-11:30,12:15-16:45],33"
 TASK ?= "unlock door,2026-01-01,2026-12-31,[Mon,Tues,Fri],08:30,3,13"
 PCCONTROL ?= true
 INTERLOCK ?= 1&2,3&4
+KEYPADS ?= 1,2,4
 
 clean:
 	cargo clean
@@ -172,3 +173,6 @@ set-pc-control: build
 
 set-interlock: build
 	$(CLI) set-interlock --controller $(CONTROLLER) --interlock "$(INTERLOCK)"
+
+activate-keypads: build
+	$(CLI) activate-keypads --controller $(CONTROLLER) --keypads "$(KEYPADS)"

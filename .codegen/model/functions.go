@@ -37,7 +37,7 @@ var API = []types.Function{
 	lib.ClearTaskList,
 	lib.SetPCControl,
 	lib.SetInterlock,
-	// lib.ActivateKeypads,
+	lib.ActivateKeypads,
 	// lib.GetAntiPassback,
 	// lib.SetAntiPassback,
 	// lib.SetFirstCard,

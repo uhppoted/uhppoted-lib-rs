@@ -520,6 +520,27 @@ pub fn set_interlock_request(controller: u32, interlocks: u8) -> Result<Msg> {
     Ok(packet)
 }
 
+pub fn activate_keypads_request(
+    controller: u32,
+    reader1: bool,
+    reader2: bool,
+    reader3: bool,
+    reader4: bool,
+) -> Result<Msg> {
+    let mut packet = [0x00; 64];
+
+    packet[0] = 0x17;
+    packet[1] = 0xa4;
+
+    pack(&controller, &mut packet, 4)?;
+    pack(&reader1, &mut packet, 8)?;
+    pack(&reader2, &mut packet, 9)?;
+    pack(&reader3, &mut packet, 10)?;
+    pack(&reader4, &mut packet, 11)?;
+
+    Ok(packet)
+}
+
 impl pack for u8 {
     fn pack(&self, packet: &mut Msg, offset: usize) -> Result<()> {
         packet[offset] = *self;

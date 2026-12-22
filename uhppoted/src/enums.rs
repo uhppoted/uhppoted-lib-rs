@@ -182,6 +182,7 @@ impl From<TaskType> for u8 {
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
+#[allow(clippy::enum_variant_names)]
 pub enum Interlock {
     NoInterlock,
     Doors1And2,

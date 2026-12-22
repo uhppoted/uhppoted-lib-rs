@@ -851,3 +851,24 @@ pub fn set_interlock<T: controller::ControllerRef>(
 
     Ok(response.ok)
 }
+
+pub fn activate_keypads<T: controller::ControllerRef>(
+    cfg: &Config,
+    controller: T,
+    keypads: HashMap<u8, bool>,
+    timeout: Duration,
+) -> Result<bool> {
+    let id = controller.id();
+    let reader1 = keypads.get(&1).copied().unwrap_or(false);
+    let reader2 = keypads.get(&2).copied().unwrap_or(false);
+    let reader3 = keypads.get(&3).copied().unwrap_or(false);
+    let reader4 = keypads.get(&4).copied().unwrap_or(false);
+
+    let request = encode::activate_keypads_request(id, reader1, reader2, reader3, reader4)?;
+    let reply = exec(cfg, controller, request, timeout)?;
+    let response = decode::activate_keypads_response(&reply)?;
+
+    validate!(response.controller, id);
+
+    Ok(response.ok)
+}

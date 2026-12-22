@@ -35,7 +35,7 @@ var Requests = []types.Request{
 	lib.ClearTaskListRequest,
 	lib.SetPCControlRequest,
 	lib.SetInterlockRequest,
-	// lib.ActivateKeypadsRequest,
+	lib.ActivateKeypadsRequest,
 	// lib.GetAntiPassbackRequest,
 	// lib.SetAntiPassbackRequest,
 	// lib.SetFirstCardRequest,

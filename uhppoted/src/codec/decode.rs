@@ -759,6 +759,25 @@ impl Decode for SetInterlockResponse {
     }
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct ActivateKeypadsResponse {
+    pub controller: u32,
+    pub ok: bool,
+}
+
+impl Decode for ActivateKeypadsResponse {
+    fn decode(packet: &Msg) -> Result<ActivateKeypadsResponse> {
+        validate!(packet, 0xa4);
+
+        let response = ActivateKeypadsResponse {
+            controller: unpack(packet, 4)?,
+            ok: unpack(packet, 8)?,
+        };
+
+        Ok(response)
+    }
+}
+
 pub fn get_controller_response(packet: &Msg) -> Result<GetControllerResponse> {
     GetControllerResponse::decode(packet)
 }
@@ -871,8 +890,13 @@ pub fn clear_task_list_response(packet: &Msg) -> Result<ClearTaskListResponse> {
 pub fn set_pc_control_response(packet: &Msg) -> Result<SetPCControlResponse> {
     SetPCControlResponse::decode(packet)
 }
+
 pub fn set_interlock_response(packet: &Msg) -> Result<SetInterlockResponse> {
     SetInterlockResponse::decode(packet)
+}
+
+pub fn activate_keypads_response(packet: &Msg) -> Result<ActivateKeypadsResponse> {
+    ActivateKeypadsResponse::decode(packet)
 }
 
 #[macro_export]

@@ -427,6 +427,29 @@ func args(t lib.FuncTest) []arg {
 		return args
 	}
 
+	if t.Name == "activate-keypads" {
+		args = append(args, arg{
+			Name:  "controller",
+			Type:  ": u32",
+			Value: lookup("controller"),
+		})
+
+		readers := api.Readers{
+			1: lookup("reader 1").(bool),
+			2: lookup("reader 2").(bool),
+			3: lookup("reader 3").(bool),
+			4: lookup("reader 4").(bool),
+		}
+
+		args = append(args, arg{
+			Name:  "readers",
+			Type:  "",
+			Value: readers,
+		})
+
+		return args
+	}
+
 	for _, a := range t.Args {
 		switch {
 		case t.Name == "set-listener-addr-port" && a.Name == "interval":
@@ -839,6 +862,10 @@ func expected(f lib.Function, t lib.FuncTest) any {
 	}
 
 	if f.Name == "set interlock" {
+		return lookup(t.Replies[0], "ok").(bool)
+	}
+
+	if f.Name == "activate keypads" {
 		return lookup(t.Replies[0], "ok").(bool)
 	}
 

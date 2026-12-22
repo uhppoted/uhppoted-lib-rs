@@ -572,3 +572,21 @@ pub fn set_interlock(
         Err(e) => error(e),
     };
 }
+
+pub fn activate_keypads(
+    cfg: uhppoted::Config,
+    controller: u32,
+    dest: Option<SocketAddrV4>,
+    transport: Option<Transport>,
+    readers: HashMap<u8, bool>,
+) {
+    let response = match resolve(controller, dest, transport) {
+        Some(c) => uhppoted::activate_keypads(&cfg, c, readers, TIMEOUT),
+        None => uhppoted::activate_keypads(&cfg, controller, readers, TIMEOUT),
+    };
+
+    match response {
+        Ok(reply) => println!("{:#?}\n", reply),
+        Err(e) => error(e),
+    };
+}

@@ -17,7 +17,6 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
         - [ ] records
 
 - [x] move decode interface to decode.rs
-- (?) move/copy decode functions to codec.rs
 
 - [x] find-controllers
 - [x] get-controller
@@ -49,7 +48,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 - [x] clear-tasklist
 - [x] set-pc-control
 - [x] set-interlock
-- [ ] activate-keypads
+- [x] activate-keypads
 - [ ] get-antipassback
 - [ ] set-antipassback
 - [ ] set-firstcard

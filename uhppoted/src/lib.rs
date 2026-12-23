@@ -248,7 +248,7 @@ pub fn get_time<T: controller::ControllerRef>(cfg: &Config, controller: T, timeo
 ///
 /// # Returns
 ///
-/// Returns the controller date and time or an error if the request fails or the response
+/// Returns the controller date and time or an error if the command fails or the response
 /// is invalid.
 ///
 /// # Examples
@@ -272,6 +272,29 @@ pub fn set_time<T: controller::ControllerRef>(
     Ok(response.date_time)
 }
 
+/// Retrieves the controller event listener address:port and auto-send interval.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller whose listener settings are requested.
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns a tuple containing the listener's IPv4 socket address:port and the
+/// auto-send interval (seconds). Returns an error if the command fails or the
+/// response is invalid.
+///
+/// # Examples
+///
+/// ```
+/// let (listener, interval) = get_listener(
+///     &cfg,
+///     controller,
+///     Duration::from_secs(2),
+/// )?;
+/// ```
 pub fn get_listener<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
@@ -287,6 +310,32 @@ pub fn get_listener<T: controller::ControllerRef>(
     Ok((response.listener, response.interval))
 }
 
+/// Sets the controller event listener address:port and auto-send interval.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller whose listener settings are requested.
+/// * `listener` - IPv4 address:port to which to send events.
+/// * `interval` - Interval (seconds) at which the controller sends its current status to the
+///   event listener (0 disables auto-send).
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns `true` if set or an error if the command fails or the response is invalid.
+///
+/// # Examples
+///
+/// ```
+/// let ok = set_listener(
+///     &cfg,
+///     controller,
+///     SocketAddrV4::from("192.168.1.100:60001"),
+///     5,
+///     Duration::from_secs(2),
+/// )?;
+/// ```
 pub fn set_listener<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
@@ -304,6 +353,25 @@ pub fn set_listener<T: controller::ControllerRef>(
     Ok(response.ok)
 }
 
+/// Retrieves the control mode and unlock delay for a controller manaaged door.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller from which the door configuration is requested.
+/// * `door` - Door ID [1..4].
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns a [`DoorRecord`] with the door ID, control mode and unlock delay. Returns an error if
+/// the command fails or the response is invalid.
+///
+/// # Examples
+///
+/// ```
+/// let record = get_door(&cfg, controller, 1, Duration::from_secs(2))?;
+/// ```
 pub fn get_door<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
@@ -328,6 +396,34 @@ pub fn get_door<T: controller::ControllerRef>(
     })
 }
 
+/// Sets the control mode and unlock delay for a controller managed door.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller whose door configuration is updated.
+/// * `door` - Number of the door to configure.
+/// * `mode` - Door control mode.
+/// * `delay` - Unlock delay (seconds).
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns a [`DoorRecord`] with the door ID, control mode and unlock delay. Returns an error if
+/// the command fails or the response is invalid.
+///
+/// # Examples
+///
+/// ```
+/// let record = set_door(
+///     &cfg,
+///     controller,
+///     1,
+///     DoorMode::NormallyClosed,
+///     5,
+///     Duration::from_secs(2),
+/// )?;
+/// ```
 pub fn set_door<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
@@ -354,6 +450,31 @@ pub fn set_door<T: controller::ControllerRef>(
     })
 }
 
+/// Sets the supervisor override passcodes for a controlled managed door.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller whose door passcodes are updated.
+/// * `door` - Number of the door whose passcodes are configured.
+/// * `passcodes` - List of overrides passcodes [1..9999999] (only the first four valid passcodes are used).
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns `true` if the passcodes were updated or an error if the command fails or the response is invalid.
+///
+/// # Examples
+///
+/// ```
+/// let ok = set_door_passcodes(
+///     &cfg,
+///     controller,
+///     1,
+///     vec![123456, 234567, 345678],
+///     Duration::from_secs(2),
+/// )?;
+/// ```
 pub fn set_door_passcodes<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
@@ -379,6 +500,25 @@ pub fn set_door_passcodes<T: controller::ControllerRef>(
     Ok(response.ok)
 }
 
+/// Remotely unlocks a controller managed door.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller on which the door is opened.
+/// * `door` - Door ID [1..4].
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns `true` on unlocking the door, `false` if the door could not be unlocked. Returns an error if
+/// the command fails or the response is invalid.
+///
+/// # Examples
+///
+/// ```
+/// let ok = open_door(&cfg, controller, 1, Duration::from_secs(2))?;
+/// ```
 pub fn open_door<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
@@ -992,5 +1132,7 @@ pub fn get_antipassback<T: controller::ControllerRef>(
 
     validate!(response.controller, id);
 
-    Ok(response.antipassback.try_into()?)
+    let antipassback = response.antipassback.try_into()?;
+
+    Ok(antipassback)
 }

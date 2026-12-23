@@ -18,10 +18,17 @@
 - [`put_card`](#put_card)
 - [`delete_card`](#delete_card)
 - [`delete_all_cards`](#delete_all_cards)
+- [`get_event`](#get_event)
+- [`get_event_index`](#get_event_index)
+- [`set_event_index`](#set_event_index)
+- [`record_special_events`](#record_special_events)
 
 
 - [`ControllerRecord`](#controllerrecord)
 - [`StatusRecord`](#statusrecord)
+- [`CardRecord`](#cardrecord)
+- [`EventRecord`](#eventrecord)
+- [`DoorRecord`](#doorrecord)
 
 
 ---
@@ -149,8 +156,8 @@ controllers that replied within the time limit and may be empty.
 pub fn find_controllers(cfg: &Config, timeout: Duration) -> Result<Vec<ControllerRecord>>
 
 where:
-- cfg         network configuration
-- timeout     time limit on waiting for a response
+- cfg           network configuration
+- timeout       time limit on waiting for a response
 ```
 Returns `Ok(Vec<ControllerRecord>)` or `Error`.
 
@@ -163,9 +170,9 @@ Retrieves the controller information for a single UHPPOTE controller.
 pub fn get_controller(cfg: &Config, controller: controller::ControllerRef, timeout: Duration) -> Result<ControllerRecord>
 
 where:
-- cfg         network configuration
-- controller  controller serial number or Controller struct
-- timeout     time limit on waiting for a response
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- timeout       time limit on waiting for a response
 ```
 Returns `Ok(ControllerRecord)` or `Error`.
 
@@ -182,12 +189,12 @@ Sets the controller IPv4 address, netmask and gateway.
 pub fn set_ipv4(cfg: &Config, controller: controller::ControllerRef, address: Ipv4Addr, netmask: Ipv4Addr, gateway: Ipv4Addr, timeout: Duration) -> Result<bool>
 
 where:
-- cfg         network configuration
-- controller  controller serial number or Controller struct
-- address     controller IPv4 address
-- netmask     controller IPv4 subnet mask
-- gateway     network gateway IPv4 address
-- timeout     time limit on waiting for a response
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- address       controller IPv4 address
+- netmask       controller IPv4 subnet mask
+- gateway       network gateway IPv4 address
+- timeout       time limit on waiting for a response
 ```
 Returns `Ok(bool)` or `Error`.
 
@@ -204,9 +211,9 @@ Retrieves the controller date and time.
 pub fn get_time(cfg: &Config, controller: controller::ControllerRef, timeout: Duration) -> Result<NaiveDateTime>
 
 where:
-- cfg         network configuration
-- controller  controller serial number or Controller struct
-- timeout     time limit on waiting for a response
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- timeout       time limit on waiting for a response
 ```
 Returns `Ok(NaiveDateTime)` or `Error`.
 
@@ -223,10 +230,10 @@ Sets the controller date and time.
 pub fn set_time(cfg: &Config, controller: controller::ControllerRef, datetime: NaiveDateTime, timeout: Duration) -> Result<NaiveDateTime>
 
 where:
-- cfg         network configuration
-- controller  controller serial number or Controller struct
-- datetime    date/time (yyyy-mm-dd HH:MM)
-- timeout     time limit on waiting for a response
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- datetime      date/time (yyyy-mm-dd HH:MM)
+- timeout       time limit on waiting for a response
 ```
 Returns `Ok(NaiveDateTime)` or `Error`.
 
@@ -243,9 +250,9 @@ Retrieves the controller event listener IPv4 address:port and the auto-update in
 pub fn get_listener(cfg: &Config, controller: controller::ControllerRef, timeout: Duration) -> Result<(SocketAddrV4, u8)>
 
 where:
-- cfg         network configuration
-- controller  controller serial number or Controller struct
-- timeout     time limit on waiting for a response
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- timeout       time limit on waiting for a response
 ```
 Returns `Ok((SocketAddrV4, u8))` or `Error`.
 
@@ -262,11 +269,11 @@ Sets the controller event listener IPv4 address:port and the auto-update interva
 pub fn set_listener(cfg: &Config, controller: controller::ControllerRef, listener: SocketAddrV4, interval: u8, timeout: Duration) -> Result<bool>
 
 where:
-- cfg         network configuration
-- controller  controller serial number or Controller struct
-- listener    event listener IPv4 address:port
-- interval    auto-send interval (seconds, 0 for no auto-send)
-- timeout     time limit on waiting for a response
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- listener      event listener IPv4 address:port
+- interval      auto-send interval (seconds, 0 for no auto-send)
+- timeout       time limit on waiting for a response
 ```
 Returns `Ok(bool)` or `Error`.
 
@@ -280,15 +287,15 @@ Errors:
 Retrieves a controller door control mode and open delay.
 
 ```
-pub fn get_door(cfg: &Config, controller: controller::ControllerRef, door: u8, timeout: Duration) -> Result<DoorRecord{mode, delay}>
+pub fn get_door(cfg: &Config, controller: controller::ControllerRef, door: u8, timeout: Duration) -> Result<DoorRecord>
 
 where:
-- cfg         network configuration
-- controller  controller serial number or Controller struct
-- door        door ID [1..4]
-- timeout     time limit on waiting for a response
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- door          door ID [1..4]
+- timeout       time limit on waiting for a response
 ```
-Returns `Ok(DoorRecord{mode, delay})` or `Error`.
+Returns `Ok(DoorRecord)` or `Error`.
 
 Errors:
 - Timeout
@@ -300,17 +307,17 @@ Errors:
 Sets a controller door control mode and open delay.
 
 ```
-pub fn set_door(cfg: &Config, controller: controller::ControllerRef, door: u8, mode: DoorMode, delay: u8, timeout: Duration) -> Result<DoorRecord{mode, delay}>
+pub fn set_door(cfg: &Config, controller: controller::ControllerRef, door: u8, mode: DoorMode, delay: u8, timeout: Duration) -> Result<DoorRecord>
 
 where:
-- cfg         network configuration
-- controller  controller serial number or Controller struct
-- door        door ID [1..4]
-- mode        door control mode (controlled, normally open or normally closed)
-- delay       door open delay (seconds)
-- timeout     time limit on waiting for a response
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- door          door ID [1..4]
+- mode          door control mode (controlled, normally open or normally closed)
+- delay         door open delay (seconds)
+- timeout       time limit on waiting for a response
 ```
-Returns `Ok(DoorRecord{mode, delay})` or `Error`.
+Returns `Ok(DoorRecord)` or `Error`.
 
 Errors:
 - Timeout
@@ -327,11 +334,11 @@ in the range [1..999999]) in the list of passcodes.
 pub fn set_door_passcodes(cfg: &Config, controller: controller::ControllerRef, door: u8, passcodes: Vec<u32>, timeout: Duration) -> Result<bool>
 
 where:
-- cfg         network configuration
-- controller  controller serial number or Controller struct
-- door        door ID [1..4]
-- passcodes   list of passcodes, where a valid passcode is [0..999999].
-- timeout     time limit on waiting for a response
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- door          door ID [1..4]
+- passcodes     list of passcodes, where a valid passcode is [0..999999]
+- timeout       time limit on waiting for a response
 ```
 Returns `Ok(bool)` or `Error`.
 
@@ -348,10 +355,10 @@ Remotely unlocks a controller door.
 pub fn open_door(cfg: &Config, controller: controller::ControllerRef, door: u8, timeout: Duration) -> Result<bool>
 
 where:
-- cfg         network configuration
-- controller  controller serial number or Controller struct
-- door        door ID [1..4]
-- timeout     time limit on waiting for a response
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- door          door ID [1..4]
+- timeout       time limit on waiting for a response
 ```
 Returns `Ok(bool)` or `Error`.
 
@@ -368,9 +375,9 @@ Retrieves the current controller state for a single UHPPOTE controller.
 pub fn get_status(cfg: &Config, controller: controller::ControllerRef, timeout: Duration) -> Result<StatusRecord>
 
 where:
-- cfg         network configuration
-- controller  controller serial number or Controller struct
-- timeout     time limit on waiting for a response
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- timeout       time limit on waiting for a response
 ```
 Returns `Ok(StatusRecord)` or `Error`.
 
@@ -387,9 +394,9 @@ Retrieves the number of cards stored on a controller.
 pub fn get_cards(cfg: &Config, controller: controller::ControllerRef, timeout: Duration) -> Result<u32>
 
 where:
-- cfg         network configuration
-- controller  controller serial number or Controller struct
-- timeout     time limit on waiting for a response
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- timeout       time limit on waiting for a response
 ```
 Returns `Ok(u32)` or `Error`.
 
@@ -406,10 +413,10 @@ Retrieves the stored record for a card number from a controller.
 pub fn get_card(cfg: &Config, controller: controller::ControllerRef, card_number: u32, timeout: Duration) -> Result<CardRecord>
 
 where:
-- cfg         network configuration
-- controller  controller serial number or Controller struct
-- card_number  card number.
-- timeout     time limit on waiting for a response
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- card_number   card number
+- timeout       time limit on waiting for a response
 ```
 Returns `Ok(CardRecord)` or `Error`.
 
@@ -427,10 +434,10 @@ Retrieves the stored card record at a given index from a controller.
 pub fn get_card_by_index(cfg: &Config, controller: controller::ControllerRef, card_index: u32, timeout: Duration) -> Result<CardRecord>
 
 where:
-- cfg         network configuration
-- controller  controller serial number or Controller struct
-- card_index  index of card record.
-- timeout     time limit on waiting for a response
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- card_index    index of card record
+- timeout       time limit on waiting for a response
 ```
 Returns `Ok(CardRecord)` or `Error`.
 
@@ -449,10 +456,10 @@ Adds or updates a card record on a controller.
 pub fn put_card(cfg: &Config, controller: controller::ControllerRef, card: CardRecord, timeout: Duration) -> Result<bool>
 
 where:
-- cfg         network configuration
-- controller  controller serial number or Controller struct
-- card        card start/end dates, access permissions, PIN and first-card privileges.
-- timeout     time limit on waiting for a response
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- card          card start/end dates, access permissions, PIN and first-card privileges
+- timeout       time limit on waiting for a response
 ```
 Returns `Ok(bool)` or `Error`.
 
@@ -469,10 +476,10 @@ Deletes the card record for the corresponding card number from a controller.
 pub fn delete_card(cfg: &Config, controller: controller::ControllerRef, card_number: u32, timeout: Duration) -> Result<bool>
 
 where:
-- cfg         network configuration
-- controller  controller serial number or Controller struct
-- card_number  card number.
-- timeout     time limit on waiting for a response
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- card_number   card number
+- timeout       time limit on waiting for a response
 ```
 Returns `Ok(bool)` or `Error`.
 
@@ -489,9 +496,90 @@ Deletes all card records from a controller.
 pub fn delete_all_cards(cfg: &Config, controller: controller::ControllerRef, timeout: Duration) -> Result<bool>
 
 where:
-- cfg         network configuration
-- controller  controller serial number or Controller struct
-- timeout     time limit on waiting for a response
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- timeout       time limit on waiting for a response
+```
+Returns `Ok(bool)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
+
+
+### `get_event`
+
+Retrieves the controller event at the requested index.
+
+```
+pub fn get_event(cfg: &Config, controller: controller::ControllerRef, event_index: u32, timeout: Duration) -> Result<CardRecord>
+
+where:
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- event_index   index of event
+- timeout       time limit on waiting for a response
+```
+Returns `Ok(CardRecord)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
+- EventNotFound
+- EventOverwritten
+
+
+### `get_event_index`
+
+Retrieves the 'downloaded event' index from the controller.
+
+```
+pub fn get_event_index(cfg: &Config, controller: controller::ControllerRef, timeout: Duration) -> Result<u32>
+
+where:
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- timeout       time limit on waiting for a response
+```
+Returns `Ok(u32)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
+
+
+### `set_event_index`
+
+Sets the 'downloaded event' index for the controller.
+
+```
+pub fn set_event_index(cfg: &Config, controller: controller::ControllerRef, event_index: u32, timeout: Duration) -> Result<bool>
+
+where:
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- event_index   index of event
+- timeout       time limit on waiting for a response
+```
+Returns `Ok(bool)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
+
+
+### `record_special_events`
+
+Enables/disables additional events i.e. door locked/unlocked, warnings, etc.
+
+```
+pub fn record_special_events(cfg: &Config, controller: controller::ControllerRef, enable: bool, timeout: Duration) -> Result<bool>
+
+where:
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- enable        enables/disables logging of additional events
+- timeout       time limit on waiting for a response
 ```
 Returns `Ok(bool)` or `Error`.
 
@@ -504,22 +592,52 @@ Errors:
 
 #### `ControllerRecord`
 ```
-controller       u32                controller serial number
-address          Ipv4Addr           controller IPv4 network address
-subnet_mask      Ipv4Addr           controller IPv4 subnet mask
-gateway          Ipv4Addr           network gateway IPv4 address
-MAC              string             controller MAC address (e.g. 52:fd:fc:07:21:82)
-version          string             firmware version (e.g. v6.62)
-date             NaiveDate          firmware release date (e.g. 2020-03-12)
+controller       u32                  controller serial number
+address          Ipv4Addr             controller IPv4 network address
+subnet_mask      Ipv4Addr             controller IPv4 subnet mask
+gateway          Ipv4Addr             network gateway IPv4 address
+MAC              string               controller MAC address (e.g. 52:fd:fc:07:21:82)
+version          string               firmware version (e.g. v6.62)
+date             NaiveDate            firmware release date (e.g. 2020-03-12)
 ```
 
 #### `StatusRecord`
 ```
-system_datetime  NaiveDateTime      current controller date/time
-system_error     u8                 controller system error code (0 if none)
-system_info      u8                 (no idea)
-doors            HashMap<u8>{door}  door states (open/closed, locked/unlocked, button pressed)
-alarms           AlarmRecord        active alarms
-event            Option<Event>      most recent event (if any)
+system_datetime  NaiveDateTime        current controller date/time
+system_error     u8                   controller system error code (0 if none)
+system_info      u8                   (no idea)
+doors            HashMap<u8>{door}    door states (open/closed, locked/unlocked, button pressed)
+alarms           AlarmRecord          active alarms
+event            Option<Event>        most recent event (if any)
+```
+
+#### `CardRecord`
+```
+card_number      u32                  card number
+start_date       NaiveDate            date from which the card is active (inclusive)
+end_date         NaiveDate            date until which the card is active (inclusive)
+permissions      Permissions          access permissions
+PIN              u32                  reader PIN code [0..999999] (0 is 'none')
+firstcard        FirstCardPrivileges  doors for which the card has first-card privileges
+```
+
+#### `EventRecord`
+```
+controller       u32                  controller serial number
+index            u32                  event ID
+event            EventType            event type
+timestamp        NaiveDateTime        time of occurrence
+door             u8                   door ID [1..4]
+direction        Direction            IN or OUT (for 'swipe' and 'access' events)
+card             u32                  card number (for 'swipe' and 'access' events)
+granted          bool                 access granted (for 'swipe' and 'access' events)
+reason           EventReason          extended event type
+```
+
+#### `DoorRecord`
+```
+door             u8                   door ID [1..4]
+mode             DoorMode             'controlled', 'normally open' or 'normally closed'
+delay            u8                   delay (seconds) door remains unlocked
 ```
 

@@ -15,9 +15,9 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
     - [ ] API.md
         - [x] errors
         - [ ] records
-
-- [x] move decode interface to decode.rs
-- [ ] rework get/set-door with tuple
+        - [x] revert get/set-door from tuple
+        - [ ] embed records in function description
+        - [ ] status embedded structs
 
 - [x] find-controllers
 - [x] get-controller

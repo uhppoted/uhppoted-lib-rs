@@ -71,11 +71,18 @@ var API = []api.Function{
 	api.PutCard,
 	api.DeleteCard,
 	api.DeleteAllCards,
+	api.GetEvent,
+	api.GetEventIndex,
+	api.SetEventIndex,
+	api.RecordSpecialEvents,
 }
 
 var STRUCTS = []structs.Record{
 	structs.ControllerRecord,
 	structs.StatusRecord,
+	structs.CardRecord,
+	structs.EventRecord,
+	structs.DoorRecord,
 }
 
 func Generate() {
@@ -205,15 +212,6 @@ func typeof(t any) string {
 		}
 	}
 
-	// ... record?
-	{
-		re := regexp.MustCompile(`^{(.*?)}$`)
-		match := re.FindStringSubmatch(fmt.Sprintf("%v", t))
-		if len(match) > 0 {
-			return "DoorRecord{mode, delay}"
-		}
-	}
-
 	switch fmt.Sprintf("%v", t) {
 	case "bool":
 		return "bool"
@@ -260,6 +258,12 @@ func typeof(t any) string {
 	case "CardRecord":
 		return "CardRecord"
 
+	case "EventRecord":
+		return "CardRecord"
+
+	case "DoorRecord":
+		return "DoorRecord"
+
 	case "DoorControlMode":
 		return "DoorMode"
 
@@ -268,6 +272,24 @@ func typeof(t any) string {
 
 	case "alarms":
 		return "AlarmRecord"
+
+	case "event":
+		return "EventType"
+
+	case "reason":
+		return "EventReason"
+
+	case "permissions":
+		return "Permissions"
+
+	case "firstcard":
+		return "FirstCardPrivileges"
+
+	case "direction":
+		return "Direction"
+
+	case "mode":
+		return "DoorMode"
 
 	case "optional<Event>":
 		return "Option<Event>"
@@ -286,6 +308,12 @@ func typeof(t any) string {
 
 	case "card deleted":
 		return "CardDeleted"
+
+	case "event not found":
+		return "EventNotFound"
+
+	case "event overwritten":
+		return "EventOverwritten"
 	}
 
 	panic(fmt.Sprintf("missing type conversion '%v'", t))

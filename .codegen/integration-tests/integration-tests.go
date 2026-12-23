@@ -272,6 +272,10 @@ func transmogrify(functions []lib.Function, exclude excludes) []test {
 				function = "clear_tasklist"
 			}
 
+			if f.Name == "get anti-passback" {
+				function = "get_antipassback"
+			}
+
 			replies := [][]string{}
 			for _, reply := range t.Replies {
 				replies = append(replies, packet(reply.Message))
@@ -867,6 +871,10 @@ func expected(f lib.Function, t lib.FuncTest) any {
 
 	if f.Name == "activate keypads" {
 		return lookup(t.Replies[0], "ok").(bool)
+	}
+
+	if f.Name == "get anti-passback" {
+		return api.AntiPassback(lookup(t.Replies[0], "antipassback").(int))
 	}
 
 	panic(fmt.Sprintf(">>>> OOOPS: %v", f.Name))

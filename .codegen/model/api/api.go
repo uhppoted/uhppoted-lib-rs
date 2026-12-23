@@ -114,6 +114,8 @@ type Task struct {
 
 type Readers map[uint8]bool
 
+type AntiPassback uint8
+
 func (v ControllerList) String() string {
 	var b strings.Builder
 
@@ -385,6 +387,14 @@ func (v Readers) String() string {
 	fmt.Fprintf(&b, " (3, %v),", v[3])
 	fmt.Fprintf(&b, " (4, %v),", v[4])
 	fmt.Fprintf(&b, "])")
+
+	return b.String()
+}
+
+func (v AntiPassback) String() string {
+	var b strings.Builder
+
+	fmt.Fprintf(&b, "AntiPassback::try_from(%v).unwrap()", uint8(v))
 
 	return b.String()
 }

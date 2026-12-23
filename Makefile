@@ -176,3 +176,6 @@ set-interlock: build
 
 activate-keypads: build
 	$(CLI) activate-keypads --controller $(CONTROLLER) --keypads "$(KEYPADS)"
+
+get-antipassback: build
+	$(CLI) get-antipassback --controller $(CONTROLLER)

@@ -53,6 +53,7 @@ pub type Segment = structs::Segment;
 pub type DoorMode = enums::DoorMode;
 pub type TaskType = enums::TaskType;
 pub type Interlock = enums::Interlock;
+pub type AntiPassback = enums::AntiPassback;
 
 macro_rules! validate {
     ($controller:expr, $id: expr) => {
@@ -977,4 +978,19 @@ pub fn activate_keypads<T: controller::ControllerRef>(
     validate!(response.controller, id);
 
     Ok(response.ok)
+}
+
+pub fn get_antipassback<T: controller::ControllerRef>(
+    cfg: &Config,
+    controller: T,
+    timeout: Duration,
+) -> Result<AntiPassback> {
+    let id = controller.id();
+    let request = encode::get_anti_passback_request(id)?;
+    let reply = exec(cfg, controller, request, timeout)?;
+    let response = decode::get_anti_passback_response(&reply)?;
+
+    validate!(response.controller, id);
+
+    Ok(response.antipassback.try_into()?)
 }

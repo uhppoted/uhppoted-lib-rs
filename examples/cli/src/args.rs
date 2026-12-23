@@ -122,6 +122,9 @@ pub enum Commands {
 
     #[command(name = "activate-keypads")]
     ActivateKeypads(ActivateKeypadsArgs),
+
+    #[command(name = "get-antipassback")]
+    GetAntiPassback(GetAntiPassbackArgs),
 }
 
 #[derive(clap::Args, Debug)]
@@ -444,6 +447,12 @@ pub struct ActivateKeypadsArgs {
     pub keypads: String,
 }
 
+#[derive(clap::Args, Debug)]
+pub struct GetAntiPassbackArgs {
+    #[command(flatten)]
+    pub controller: ControllerArgs,
+}
+
 impl Commands {
     pub fn name(&self) -> &'static str {
         match self {
@@ -478,6 +487,7 @@ impl Commands {
             Commands::SetPCControl { .. } => "set-pc-control",
             Commands::SetInterlock { .. } => "set-interlock",
             Commands::ActivateKeypads { .. } => "activate-keypads",
+            Commands::GetAntiPassback { .. } => "get-antipassback",
         }
     }
 
@@ -514,6 +524,7 @@ impl Commands {
             Commands::SetPCControl(cmd) => cmd.handle(cfg),
             Commands::SetInterlock(cmd) => cmd.handle(cfg),
             Commands::ActivateKeypads(cmd) => cmd.handle(cfg),
+            Commands::GetAntiPassback(cmd) => cmd.handle(cfg),
         }
     }
 
@@ -549,6 +560,7 @@ impl Commands {
             "set-pc-control",
             "set-interlock",
             "activate-keypads",
+            "get-antipassback",
         ]
     }
 }
@@ -1042,6 +1054,17 @@ impl ActivateKeypadsArgs {
             self.controller.dest,
             self.controller.transport(),
             readers,
+        );
+    }
+}
+
+impl GetAntiPassbackArgs {
+    pub fn handle(&self, cfg: uhppoted::Config) {
+        commands::get_antipassback(
+            cfg,
+            self.controller.controller,
+            self.controller.dest,
+            self.controller.transport(),
         );
     }
 }

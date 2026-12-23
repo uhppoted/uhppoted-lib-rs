@@ -220,3 +220,40 @@ impl TryFrom<u8> for Interlock {
         }
     }
 }
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+#[allow(clippy::enum_variant_names)]
+pub enum AntiPassback {
+    NoAntiPassback,
+    Readers1And2AndReaders3And4,
+    Readers1And3AndReaders2And4,
+    Reader1AndReaders2Or3,
+    Reader1AndReaders2Or3Or4,
+}
+
+impl From<AntiPassback> for u8 {
+    fn from(antipassback: AntiPassback) -> u8 {
+        match antipassback {
+            AntiPassback::NoAntiPassback => 0,
+            AntiPassback::Readers1And2AndReaders3And4 => 1,
+            AntiPassback::Readers1And3AndReaders2And4 => 2,
+            AntiPassback::Reader1AndReaders2Or3 => 3,
+            AntiPassback::Reader1AndReaders2Or3Or4 => 4,
+        }
+    }
+}
+
+impl TryFrom<u8> for AntiPassback {
+    type Error = error::Error;
+
+    fn try_from(value: u8) -> Result<Self, Self::Error> {
+        match value {
+            0 => Ok(Self::NoAntiPassback),
+            1 => Ok(Self::Readers1And2AndReaders3And4),
+            2 => Ok(Self::Readers1And3AndReaders2And4),
+            3 => Ok(Self::Reader1AndReaders2Or3),
+            4 => Ok(Self::Reader1AndReaders2Or3Or4),
+            _ => Err(ErrorKind::InvalidAntiPassback.into()),
+        }
+    }
+}

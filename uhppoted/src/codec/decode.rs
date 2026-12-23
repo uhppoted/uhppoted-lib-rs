@@ -778,6 +778,25 @@ impl Decode for ActivateKeypadsResponse {
     }
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct GetAntiPassbackResponse {
+    pub controller: u32,
+    pub antipassback: u8,
+}
+
+impl Decode for GetAntiPassbackResponse {
+    fn decode(packet: &Msg) -> Result<GetAntiPassbackResponse> {
+        validate!(packet, 0x86);
+
+        let response = GetAntiPassbackResponse {
+            controller: unpack(packet, 4)?,
+            antipassback: unpack(packet, 8)?,
+        };
+
+        Ok(response)
+    }
+}
+
 pub fn get_controller_response(packet: &Msg) -> Result<GetControllerResponse> {
     GetControllerResponse::decode(packet)
 }
@@ -897,6 +916,10 @@ pub fn set_interlock_response(packet: &Msg) -> Result<SetInterlockResponse> {
 
 pub fn activate_keypads_response(packet: &Msg) -> Result<ActivateKeypadsResponse> {
     ActivateKeypadsResponse::decode(packet)
+}
+
+pub fn get_anti_passback_response(packet: &Msg) -> Result<GetAntiPassbackResponse> {
+    GetAntiPassbackResponse::decode(packet)
 }
 
 #[macro_export]

@@ -541,6 +541,17 @@ pub fn activate_keypads_request(
     Ok(packet)
 }
 
+pub fn get_anti_passback_request(controller: u32) -> Result<Msg> {
+    let mut packet = [0x00; 64];
+
+    packet[0] = 0x17;
+    packet[1] = 0x86;
+
+    pack(&controller, &mut packet, 4)?;
+
+    Ok(packet)
+}
+
 impl pack for u8 {
     fn pack(&self, packet: &mut Msg, offset: usize) -> Result<()> {
         packet[offset] = *self;

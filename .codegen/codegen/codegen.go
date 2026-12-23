@@ -28,7 +28,7 @@ func SnakeCase(s string) string {
 }
 
 func TitleCase(s string) string {
-	tokens := regexp.MustCompile(`\s+|:`).Split(s, -1)
+	tokens := regexp.MustCompile(`\s+|[-:]`).Split(s, -1)
 
 	for i, token := range tokens {
 		tokens[i] = capitalize(token)

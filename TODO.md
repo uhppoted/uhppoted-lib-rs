@@ -50,7 +50,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 - [x] set-pc-control
 - [x] set-interlock
 - [x] activate-keypads
-- [ ] get-antipassback
+- [x] get-antipassback
 - [ ] set-antipassback
 - [ ] set-firstcard
 - [ ] restore-default-parameters

@@ -15,6 +15,7 @@ use uhppoted::Doors;
 use uhppoted::Event;
 use uhppoted::Segment;
 
+use uhppoted::AntiPassback;
 use uhppoted::DoorMode;
 use uhppoted::Interlock;
 use uhppoted::TaskType;

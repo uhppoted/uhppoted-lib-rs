@@ -15,6 +15,7 @@ use uhppoted::Doors;
 use uhppoted::Event;
 use uhppoted::Segment;
 
+use uhppoted::AntiPassback;
 use uhppoted::DoorMode;
 use uhppoted::Interlock;
 use uhppoted::TaskType;
@@ -633,6 +634,19 @@ fn activate_keypads() {
     let readers = HashMap::from([(1, true), (2, true), (3, false), (4, true)]);
 
     let result = uhppoted::activate_keypads(&stub.cfg, controller, readers, TIMEOUT).unwrap();
+
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn get_antipassback() {
+    let stub = stub::broadcast();
+
+    let expected = AntiPassback::try_from(2).unwrap();
+
+    let controller: u32 = 405419896;
+
+    let result = uhppoted::get_antipassback(&stub.cfg, controller, TIMEOUT).unwrap();
 
     assert_eq!(result, expected);
 }

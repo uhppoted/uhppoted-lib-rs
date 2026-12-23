@@ -590,3 +590,20 @@ pub fn activate_keypads(
         Err(e) => error(e),
     };
 }
+
+pub fn get_antipassback(
+    cfg: uhppoted::Config,
+    controller: u32,
+    dest: Option<SocketAddrV4>,
+    transport: Option<Transport>,
+) {
+    let response = match resolve(controller, dest, transport) {
+        Some(c) => uhppoted::get_antipassback(&cfg, c, TIMEOUT),
+        None => uhppoted::get_antipassback(&cfg, controller, TIMEOUT),
+    };
+
+    match response {
+        Ok(reply) => println!("{:#?}\n", reply),
+        Err(e) => error(e),
+    };
+}

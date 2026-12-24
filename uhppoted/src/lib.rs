@@ -535,6 +535,24 @@ pub fn open_door<T: controller::ControllerRef>(
     Ok(response.ok)
 }
 
+/// Retrieves the current status of a controller.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller whose status is requested.
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns a [`StatusRecord`] containing the controller's current status.
+/// Returns an error if the command fails or if the response is invalid.
+///
+/// # Examples
+///
+/// ```
+/// let status = get_status(&cfg, controller, Duration::from_secs(2))?;
+/// ```
 pub fn get_status<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
@@ -600,6 +618,24 @@ pub fn get_status<T: controller::ControllerRef>(
     })
 }
 
+/// Retrieves the number of cards stored on a controller.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller whose card count is requested.
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns the number of cards stored on the controller. Returns an error if
+/// the command fails or the response is invalid.
+///
+/// # Examples
+///
+/// ```
+/// let cards = get_cards(&cfg, controller, Duration::from_secs(2))?;
+/// ```
 pub fn get_cards<T: controller::ControllerRef>(cfg: &Config, controller: T, timeout: Duration) -> Result<u32> {
     let id = controller.id();
     let request = encode::get_cards_request(id)?;
@@ -611,6 +647,27 @@ pub fn get_cards<T: controller::ControllerRef>(cfg: &Config, controller: T, time
     Ok(response.cards)
 }
 
+/// Retrieves the card record for an access card from a controller.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller from which the card is requested.
+/// * `card` - Card number.
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns a [`CardRecord`] with the start and end dates, access permissions,
+/// PIN and first-card privileges. Returns a ['CardNotFound`] error if there is
+/// no corresponding card record on the controller, or an error if the command fails
+/// or the response is invalid.
+///
+/// # Examples
+///
+/// ```
+/// let record = get_card(&cfg, controller, 123456, Duration::from_secs(2))?;
+/// ```
 pub fn get_card<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
@@ -656,6 +713,28 @@ pub fn get_card<T: controller::ControllerRef>(
     })
 }
 
+/// Retrieves the access card record stored at an index in a controller.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller from which the card is requested.
+/// * `index` - Index into controller card list.
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns a [`CardRecord`] with the start and end dates, access permissions,
+/// PIN and first-card privileges. Returns a ['CardNotFound`] error if there is
+/// no card record at the index on the controller, a [`CardDeleted`] error if the
+/// card at the index has been deleted or an error if the command fails or the 
+/// response is invalid.
+///
+/// # Examples
+///
+/// ```
+/// let record = get_card_at_index(&cfg, controller, 1275, Duration::from_secs(2))?;
+/// ```
 pub fn get_card_at_index<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
@@ -701,6 +780,26 @@ pub fn get_card_at_index<T: controller::ControllerRef>(
     })
 }
 
+/// Adds or updates an access card stored on a controller.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller whose card database is updated.
+/// * `card` - Card to add or update.
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns `true` if the controller successfully adds or updates the card,
+/// `false` if the card was not added or updated. Returns an error if the 
+/// command fails or the response is invalid.
+///
+/// # Examples
+///
+/// ```
+/// let ok = put_card(&cfg, controller, card, Duration::from_secs(2))?;
+/// ```
 pub fn put_card<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
@@ -747,6 +846,25 @@ pub fn put_card<T: controller::ControllerRef>(
     Ok(response.ok)
 }
 
+/// Deletes an access card from a controller.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller from which the card is deleted.
+/// * `card` - Number of the card to delete.
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns `true` if the controller deleted the card. Returns an error
+/// if the command failed or the response was invalid.
+///
+/// # Examples
+///
+/// ```
+/// let ok = delete_card(&cfg, controller, 123456, Duration::from_secs(2))?;
+/// ```
 pub fn delete_card<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
@@ -763,6 +881,24 @@ pub fn delete_card<T: controller::ControllerRef>(
     Ok(response.ok)
 }
 
+/// Deletes all access cards from a controller.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller whose card database is cleared.
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns `true` if the controller successfully deleted all cards. Returns an
+/// error if the command failed or the response was invalid.
+///
+/// # Examples
+///
+/// ```
+/// let ok = delete_all_cards(&cfg, controller, Duration::from_secs(2))?;
+/// ```
 pub fn delete_all_cards<T: controller::ControllerRef>(cfg: &Config, controller: T, timeout: Duration) -> Result<bool> {
     let id = controller.id();
     let request = encode::delete_cards_request(id)?;

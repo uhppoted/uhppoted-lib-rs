@@ -5,6 +5,7 @@
 cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 
 - [ ] docstrings
+- [ ] package
 
 - [ ] integration tests
     - [ ] listen

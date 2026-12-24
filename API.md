@@ -22,13 +22,20 @@
 - [`get_event_index`](#get_event_index)
 - [`set_event_index`](#set_event_index)
 - [`record_special_events`](#record_special_events)
+- [`get_time_profile`](#get_time_profile)
+- [`set_time_profile`](#set_time_profile)
+- [`clear_time_profiles`](#clear_time_profiles)
 
 
 - [`ControllerRecord`](#controllerrecord)
+- [`DoorRecord`](#doorrecord)
 - [`StatusRecord`](#statusrecord)
+- [`DoorState`](#doorstate)
+- [`Alarms`](#alarms)
 - [`CardRecord`](#cardrecord)
 - [`EventRecord`](#eventrecord)
-- [`DoorRecord`](#doorrecord)
+- [`TimeProfile`](#timeprofile)
+- [`TimeSegment`](#timesegment)
 
 
 ---
@@ -164,7 +171,7 @@ Returns `Ok(Vec<ControllerRecord>)` or `Error`.
 
 ### `get_controller`
 
-Retrieves the controller information for a single UHPPOTE controller.
+Retrieves the controller network configuration and firmware version for a controller.
 
 ```
 pub fn get_controller(cfg: &Config, controller: controller::ControllerRef, timeout: Duration) -> Result<ControllerRecord>
@@ -369,7 +376,7 @@ Errors:
 
 ### `get_status`
 
-Retrieves the current controller state for a single UHPPOTE controller.
+Retrieves the current controller state and most recent event (if any) from a controller.
 
 ```
 pub fn get_status(cfg: &Config, controller: controller::ControllerRef, timeout: Duration) -> Result<StatusRecord>
@@ -588,6 +595,66 @@ Errors:
 - InvalidResponse
 
 
+### `get_time_profile`
+
+Retrieves the requested time profile from a controller.
+
+```
+pub fn get_time_profile(cfg: &Config, controller: controller::ControllerRef, time_profile_id_[2_254]: u8, timeout: Duration) -> Result<TimeProfile>
+
+where:
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- time_profile_id_[2_254]  ID of time profile [2..254] (0 is reserved for 'no access', 1 is reserved for '24/7 access', 255 is reserved for system use)
+- timeout       time limit on waiting for a response
+```
+Returns `Ok(TimeProfile)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
+- TimeProfileNotFound
+
+
+### `set_time_profile`
+
+Adds or updates a time profile on a controller.
+
+```
+pub fn set_time_profile(cfg: &Config, controller: controller::ControllerRef, time_profile: TimeProfile, timeout: Duration) -> Result<bool>
+
+where:
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- time_profile  time profile start/end dates, weekdays and time segments
+- timeout       time limit on waiting for a response
+```
+Returns `Ok(bool)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
+
+
+### `clear_time_profiles`
+
+Deletes all time profiles from a controller.
+
+```
+pub fn clear_time_profiles(cfg: &Config, controller: controller::ControllerRef, timeout: Duration) -> Result<TimeProfile>
+
+where:
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- timeout       time limit on waiting for a response
+```
+Returns `Ok(TimeProfile)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
+
+
 ### structs
 
 #### `ControllerRecord`
@@ -601,6 +668,13 @@ version          string               firmware version (e.g. v6.62)
 date             NaiveDate            firmware release date (e.g. 2020-03-12)
 ```
 
+#### `DoorRecord`
+```
+door             u8                   door ID [1..4]
+mode             DoorMode             'controlled', 'normally open' or 'normally closed'
+delay            u8                   delay (seconds) door remains unlocked
+```
+
 #### `StatusRecord`
 ```
 system_datetime  NaiveDateTime        current controller date/time
@@ -611,11 +685,25 @@ alarms           AlarmRecord          active alarms
 event            Option<Event>        most recent event (if any)
 ```
 
+#### `DoorState`
+```
+open             bool                 true if the door is open
+unlocked         bool                 true if the door is unlocked
+button           bool                 true if the pushbutton for the door is pressed
+```
+
+#### `Alarms`
+```
+flags            u8                   bitset of active alarms
+fire             bool                 true if the fire alarm is active
+lock_forced      bool                 true if a door lock has been forced
+```
+
 #### `CardRecord`
 ```
 card_number      u32                  card number
 start_date       NaiveDate            date from which the card is active (inclusive)
-end_date         NaiveDate            date until which the card is active (inclusive)
+end_date         NaiveDate            date after which the card is no longer active
 permissions      Permissions          access permissions
 PIN              u32                  reader PIN code [0..999999] (0 is 'none')
 firstcard        FirstCardPrivileges  doors for which the card has first-card privileges
@@ -634,10 +722,19 @@ granted          bool                 access granted (for 'swipe' and 'access' e
 reason           EventReason          extended event type
 ```
 
-#### `DoorRecord`
+#### `TimeProfile`
 ```
-door             u8                   door ID [1..4]
-mode             DoorMode             'controlled', 'normally open' or 'normally closed'
-delay            u8                   delay (seconds) door remains unlocked
+profile_id       u8                   time profile ID [2..254]
+start_date       NaiveDate            date from which the profile is active (inclusive)
+end_date         NaiveDate            date after which the profile is no longer active
+weekdays         Weekdays             list of weekdays on which the profile is active
+segments         Vec<Segment>         up to 3 time segments during which the profile is active
+linked_profile   u8                   profile ID of profile used to extend the list of time segments (0 for none)
+```
+
+#### `TimeSegment`
+```
+start_time       NaiveTime            start time from which segment is valid (inclusive)
+end_time         NaiveTime            time after which the segment is no longer valid
 ```
 

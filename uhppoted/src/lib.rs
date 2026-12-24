@@ -727,7 +727,7 @@ pub fn get_card<T: controller::ControllerRef>(
 /// Returns a [`CardRecord`] with the start and end dates, access permissions,
 /// PIN and first-card privileges. Returns a ['CardNotFound`] error if there is
 /// no card record at the index on the controller, a [`CardDeleted`] error if the
-/// card at the index has been deleted or an error if the command fails or the 
+/// card at the index has been deleted or an error if the command fails or the
 /// response is invalid.
 ///
 /// # Examples
@@ -792,7 +792,7 @@ pub fn get_card_at_index<T: controller::ControllerRef>(
 /// # Returns
 ///
 /// Returns `true` if the controller successfully adds or updates the card,
-/// `false` if the card was not added or updated. Returns an error if the 
+/// `false` if the card was not added or updated. Returns an error if the
 /// command fails or the response is invalid.
 ///
 /// # Examples

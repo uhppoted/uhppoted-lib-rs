@@ -75,14 +75,21 @@ var API = []api.Function{
 	api.GetEventIndex,
 	api.SetEventIndex,
 	api.RecordSpecialEvents,
+	api.GetTimeProfile,
+	api.SetTimeProfile,
+	api.ClearTimeProfiles,
 }
 
 var STRUCTS = []structs.Record{
 	structs.ControllerRecord,
+	structs.DoorRecord,
 	structs.StatusRecord,
+	structs.DoorState,
+	structs.AlarmsRecord,
 	structs.CardRecord,
 	structs.EventRecord,
-	structs.DoorRecord,
+	structs.TimeProfile,
+	structs.TimeSegment,
 }
 
 func Generate() {
@@ -234,6 +241,15 @@ func typeof(t any) string {
 	case "datetime":
 		return "NaiveDateTime"
 
+	case "weekdays":
+		return "Weekdays"
+
+	case "HHmm":
+		return "NaiveTime"
+
+	case "bitset":
+		return "u8"
+
 	case "IPv4Addr":
 		return "Ipv4Addr"
 
@@ -267,6 +283,9 @@ func typeof(t any) string {
 	case "DoorControlMode":
 		return "DoorMode"
 
+	case "TimeProfile":
+		return "TimeProfile"
+
 	case "doors":
 		return "HashMap<u8>{door}"
 
@@ -287,6 +306,9 @@ func typeof(t any) string {
 
 	case "direction":
 		return "Direction"
+
+	case "segments":
+		return "Vec<Segment>"
 
 	case "mode":
 		return "DoorMode"
@@ -314,6 +336,9 @@ func typeof(t any) string {
 
 	case "event overwritten":
 		return "EventOverwritten"
+
+	case "time profile not found":
+		return "TimeProfileNotFound"
 	}
 
 	panic(fmt.Sprintf("missing type conversion '%v'", t))

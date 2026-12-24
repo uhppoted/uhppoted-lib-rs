@@ -652,6 +652,20 @@ fn get_antipassback() {
 }
 
 #[test]
+fn set_antipassback() {
+    let stub = stub::broadcast();
+
+    let expected = true;
+
+    let controller: u32 = 405419896;
+    let antipassback: AntiPassback = 2.try_into().unwrap();
+
+    let result = uhppoted::set_antipassback(&stub.cfg, controller, antipassback, TIMEOUT).unwrap();
+
+    assert_eq!(result, expected);
+}
+
+#[test]
 fn get_card_not_found() {
     let stub = stub::broadcast();
     let controller: u32 = 405419896;

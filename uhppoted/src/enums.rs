@@ -226,7 +226,7 @@ impl TryFrom<u8> for Interlock {
 pub enum AntiPassback {
     NoAntiPassback,
     Readers1And2AndReaders3And4,
-    Readers1And3AndReaders2And4,
+    Readers1Or3AndReaders2Or4,
     Reader1AndReaders2Or3,
     Reader1AndReaders2Or3Or4,
 }
@@ -236,7 +236,7 @@ impl From<AntiPassback> for u8 {
         match antipassback {
             AntiPassback::NoAntiPassback => 0,
             AntiPassback::Readers1And2AndReaders3And4 => 1,
-            AntiPassback::Readers1And3AndReaders2And4 => 2,
+            AntiPassback::Readers1Or3AndReaders2Or4 => 2,
             AntiPassback::Reader1AndReaders2Or3 => 3,
             AntiPassback::Reader1AndReaders2Or3Or4 => 4,
         }
@@ -250,7 +250,7 @@ impl TryFrom<u8> for AntiPassback {
         match value {
             0 => Ok(Self::NoAntiPassback),
             1 => Ok(Self::Readers1And2AndReaders3And4),
-            2 => Ok(Self::Readers1And3AndReaders2And4),
+            2 => Ok(Self::Readers1Or3AndReaders2Or4),
             3 => Ok(Self::Reader1AndReaders2Or3),
             4 => Ok(Self::Reader1AndReaders2Or3Or4),
             _ => Err(ErrorKind::InvalidAntiPassback.into()),

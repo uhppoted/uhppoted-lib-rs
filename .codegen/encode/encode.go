@@ -98,6 +98,10 @@ func transmogrify(requests []lib.Request) []test {
 				annotations = append(annotations, "allow(non_snake_case)")
 			}
 
+			if rq.Name == "get anti-passback request" {
+				function = "get_antipassback_request"
+			}
+
 			transmogrified = append(transmogrified, test{
 				Name:        fmt.Sprintf("%v", name),
 				Description: fmt.Sprintf("test encode %v request", rq.Name),

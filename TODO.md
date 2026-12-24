@@ -51,7 +51,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 - [x] set-interlock
 - [x] activate-keypads
 - [x] get-antipassback
-- [ ] set-antipassback
+- [x] set-antipassback
 - [ ] set-firstcard
 - [ ] restore-default-parameters
 - [ ] listen

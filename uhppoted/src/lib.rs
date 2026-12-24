@@ -1126,13 +1126,29 @@ pub fn get_antipassback<T: controller::ControllerRef>(
     timeout: Duration,
 ) -> Result<AntiPassback> {
     let id = controller.id();
-    let request = encode::get_anti_passback_request(id)?;
+    let request = encode::get_antipassback_request(id)?;
     let reply = exec(cfg, controller, request, timeout)?;
-    let response = decode::get_anti_passback_response(&reply)?;
+    let response = decode::get_antipassback_response(&reply)?;
 
     validate!(response.controller, id);
 
     let antipassback = response.antipassback.try_into()?;
 
     Ok(antipassback)
+}
+
+pub fn set_antipassback<T: controller::ControllerRef>(
+    cfg: &Config,
+    controller: T,
+    antipassback: AntiPassback,
+    timeout: Duration,
+) -> Result<bool> {
+    let id = controller.id();
+    let request = encode::set_antipassback_request(id, antipassback.into())?;
+    let reply = exec(cfg, controller, request, timeout)?;
+    let response = decode::set_antipassback_response(&reply)?;
+
+    validate!(response.controller, id);
+
+    Ok(response.ok)
 }

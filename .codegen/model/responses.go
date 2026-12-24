@@ -38,7 +38,7 @@ var Responses = []types.Response{
 	lib.SetInterlockResponse,
 	lib.ActivateKeypadsResponse,
 	lib.GetAntiPassbackResponse,
-	// lib.SetAntiPassbackResponse,
+	lib.SetAntiPassbackResponse,
 	// lib.SetFirstCardResponse,
 	// lib.RestoreDefaultParametersResponse,
 }

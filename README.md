@@ -88,6 +88,7 @@ The API is documented in the [API.md](API.md) file - for convenience the availab
 - [`set_interlock`](API.md#set_interlock)
 - [`activate_keypads`](API.md#activate_keypads)
 - [`get_anti_passback`](API.md#get_anti_passback)
+- [`set_anti_passback`](API.md#set_anti_passback)
 
 
 ## License

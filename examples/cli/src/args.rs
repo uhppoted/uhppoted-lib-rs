@@ -125,6 +125,9 @@ pub enum Commands {
 
     #[command(name = "get-antipassback")]
     GetAntiPassback(GetAntiPassbackArgs),
+
+    #[command(name = "set-antipassback")]
+    SetAntiPassback(SetAntiPassbackArgs),
 }
 
 #[derive(clap::Args, Debug)]
@@ -453,6 +456,15 @@ pub struct GetAntiPassbackArgs {
     pub controller: ControllerArgs,
 }
 
+#[derive(clap::Args, Debug)]
+pub struct SetAntiPassbackArgs {
+    #[command(flatten)]
+    pub controller: ControllerArgs,
+
+    #[arg(long, action = clap::ArgAction::Set)]
+    pub antipassback: String,
+}
+
 impl Commands {
     pub fn name(&self) -> &'static str {
         match self {
@@ -488,6 +500,7 @@ impl Commands {
             Commands::SetInterlock { .. } => "set-interlock",
             Commands::ActivateKeypads { .. } => "activate-keypads",
             Commands::GetAntiPassback { .. } => "get-antipassback",
+            Commands::SetAntiPassback { .. } => "set-antipassback",
         }
     }
 
@@ -525,6 +538,7 @@ impl Commands {
             Commands::SetInterlock(cmd) => cmd.handle(cfg),
             Commands::ActivateKeypads(cmd) => cmd.handle(cfg),
             Commands::GetAntiPassback(cmd) => cmd.handle(cfg),
+            Commands::SetAntiPassback(cmd) => cmd.handle(cfg),
         }
     }
 
@@ -561,6 +575,7 @@ impl Commands {
             "set-interlock",
             "activate-keypads",
             "get-antipassback",
+            "set-antipassback",
         ]
     }
 }
@@ -1065,6 +1080,32 @@ impl GetAntiPassbackArgs {
             self.controller.controller,
             self.controller.dest,
             self.controller.transport(),
+        );
+    }
+}
+
+impl SetAntiPassbackArgs {
+    pub fn handle(&self, cfg: uhppoted::Config) {
+        let antipassback = match self.antipassback.as_str() {
+            "disabled" => uhppoted::AntiPassback::NoAntiPassback,
+            "1:2;3:4," => uhppoted::AntiPassback::Readers1And2AndReaders3And4,
+            "(1,3):(2,4)" => uhppoted::AntiPassback::Readers1Or3AndReaders2Or4,
+            "1:(2,3)" => uhppoted::AntiPassback::Reader1AndReaders2Or3,
+            "1:(2,3,4)" => uhppoted::AntiPassback::Reader1AndReaders2Or3Or4,
+            _ => {
+                println!();
+                println!("   *** ERROR: unknown anti-passback mode'{}'", self.antipassback);
+                println!();
+                return;
+            }
+        };
+
+        commands::set_antipassback(
+            cfg,
+            self.controller.controller,
+            self.controller.dest,
+            self.controller.transport(),
+            antipassback,
         );
     }
 }

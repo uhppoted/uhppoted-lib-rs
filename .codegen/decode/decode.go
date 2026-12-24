@@ -159,6 +159,14 @@ func transmogrify(responses []lib.Response) []test {
 				annotations = append(annotations, "allow(non_snake_case)")
 			}
 
+			if response.Name == "get anti-passback response" {
+				function = "get_antipassback_response"
+			}
+
+			if response.Name == "set anti-passback response" {
+				function = "set_antipassback_response"
+			}
+
 			invalidSOM := append([]byte{0x13}, t.Response[1:]...)
 			invalidOpCode := append([]byte{0x17, t.Response[1] + 1}, t.Response[2:]...)
 

@@ -276,6 +276,10 @@ func transmogrify(functions []lib.Function, exclude excludes) []test {
 				function = "get_antipassback"
 			}
 
+			if f.Name == "set anti-passback" {
+				function = "set_antipassback"
+			}
+
 			replies := [][]string{}
 			for _, reply := range t.Replies {
 				replies = append(replies, packet(reply.Message))
@@ -524,6 +528,13 @@ func args(t lib.FuncTest) []arg {
 			args = append(args, arg{
 				Name:  codegen.SnakeCase(a.Name),
 				Type:  ": Interlock",
+				Value: fmt.Sprintf("%v.try_into().unwrap()", a.Value),
+			})
+
+		case a.Type == "anti-passback":
+			args = append(args, arg{
+				Name:  codegen.SnakeCase(a.Name),
+				Type:  ": AntiPassback",
 				Value: fmt.Sprintf("%v.try_into().unwrap()", a.Value),
 			})
 
@@ -875,6 +886,10 @@ func expected(f lib.Function, t lib.FuncTest) any {
 
 	if f.Name == "get anti-passback" {
 		return api.AntiPassback(lookup(t.Replies[0], "antipassback").(int))
+	}
+
+	if f.Name == "set anti-passback" {
+		return lookup(t.Replies[0], "ok").(bool)
 	}
 
 	panic(fmt.Sprintf(">>>> OOOPS: %v", f.Name))

@@ -39,7 +39,7 @@ var API = []types.Function{
 	lib.SetInterlock,
 	lib.ActivateKeypads,
 	lib.GetAntiPassback,
-	// lib.SetAntiPassback,
+	lib.SetAntiPassback,
 	// lib.SetFirstCard,
 	// lib.RestoreDefaultParameters,
 }

@@ -607,3 +607,21 @@ pub fn get_antipassback(
         Err(e) => error(e),
     };
 }
+
+pub fn set_antipassback(
+    cfg: uhppoted::Config,
+    controller: u32,
+    dest: Option<SocketAddrV4>,
+    transport: Option<Transport>,
+    antipassback: uhppoted::AntiPassback,
+) {
+    let response = match resolve(controller, dest, transport) {
+        Some(c) => uhppoted::set_antipassback(&cfg, c, antipassback, TIMEOUT),
+        None => uhppoted::set_antipassback(&cfg, controller, antipassback, TIMEOUT),
+    };
+
+    match response {
+        Ok(reply) => println!("{:#?}\n", reply),
+        Err(e) => error(e),
+    };
+}

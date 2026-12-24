@@ -541,13 +541,25 @@ pub fn activate_keypads_request(
     Ok(packet)
 }
 
-pub fn get_anti_passback_request(controller: u32) -> Result<Msg> {
+pub fn get_antipassback_request(controller: u32) -> Result<Msg> {
     let mut packet = [0x00; 64];
 
     packet[0] = 0x17;
     packet[1] = 0x86;
 
     pack(&controller, &mut packet, 4)?;
+
+    Ok(packet)
+}
+
+pub fn set_antipassback_request(controller: u32, antipassback: u8) -> Result<Msg> {
+    let mut packet = [0x00; 64];
+
+    packet[0] = 0x17;
+    packet[1] = 0x84;
+
+    pack(&controller, &mut packet, 4)?;
+    pack(&antipassback, &mut packet, 8)?;
 
     Ok(packet)
 }

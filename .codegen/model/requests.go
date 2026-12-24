@@ -37,7 +37,7 @@ var Requests = []types.Request{
 	lib.SetInterlockRequest,
 	lib.ActivateKeypadsRequest,
 	lib.GetAntiPassbackRequest,
-	// lib.SetAntiPassbackRequest,
+	lib.SetAntiPassbackRequest,
 	// lib.SetFirstCardRequest,
 	// lib.RestoreDefaultParametersRequest,
 }

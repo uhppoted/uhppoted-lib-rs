@@ -53,7 +53,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 - [x] activate-keypads
 - [x] get-antipassback
 - [x] set-antipassback
-- [ ] set-firstcard
+- [x] set-firstcard
 - [ ] restore-default-parameters
 - [ ] listen
 

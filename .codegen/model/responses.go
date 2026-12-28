@@ -39,7 +39,7 @@ var Responses = []types.Response{
 	lib.ActivateKeypadsResponse,
 	lib.GetAntiPassbackResponse,
 	lib.SetAntiPassbackResponse,
-	// lib.SetFirstCardResponse,
+	lib.SetFirstCardResponse,
 	// lib.RestoreDefaultParametersResponse,
 }
 

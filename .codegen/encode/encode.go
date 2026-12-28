@@ -102,6 +102,10 @@ func transmogrify(requests []lib.Request) []test {
 				function = "get_antipassback_request"
 			}
 
+			if rq.Name == "set first-card request" {
+				function = "set_firstcard_request"
+			}
+
 			transmogrified = append(transmogrified, test{
 				Name:        fmt.Sprintf("%v", name),
 				Description: fmt.Sprintf("test encode %v request", rq.Name),
@@ -172,6 +176,41 @@ func args(t lib.RequestTest) []arg {
 					Name:  codegen.SnakeCase(a.Name),
 					Type:  ": SocketAddrV4",
 					Value: address})
+			}
+
+		case a.Type == "mode":
+			{
+				switch a.Value.(int) {
+				case 1:
+					args = append(args, arg{
+						Name:  codegen.SnakeCase(a.Name),
+						Value: "DoorMode::NormallyOpen",
+					})
+
+				case 2:
+					args = append(args, arg{
+						Name:  codegen.SnakeCase(a.Name),
+						Value: "DoorMode::NormallyClosed",
+					})
+				case 3:
+					args = append(args, arg{
+						Name:  codegen.SnakeCase(a.Name),
+						Value: "DoorMode::Controlled",
+					})
+
+				case 4:
+					if t.Name == "set-first-card" {
+						args = append(args, arg{
+							Name:  codegen.SnakeCase(a.Name),
+							Value: "DoorMode::FirstCardOnly",
+						})
+					} else {
+						panic(fmt.Sprintf("invalid door control mode (%v)", a.Value))
+					}
+
+				default:
+					panic(fmt.Sprintf("unknown door control mode (%v)", a.Value))
+				}
 			}
 
 		default:

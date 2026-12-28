@@ -112,6 +112,15 @@ type Task struct {
 	MoreCards uint8
 }
 
+type FirstCard struct {
+	Door         uint8
+	StartTime    time.Time
+	EndTime      time.Time
+	ActiveMode   uint8
+	InactiveMode uint8
+	Weekdays     map[time.Weekday]bool
+}
+
 type Readers map[uint8]bool
 
 type AntiPassback uint8
@@ -373,6 +382,58 @@ func (v Task) String() string {
 	fmt.Fprintf(&b, "        weekdays: %v,\n", fmt.Sprintf("HashMap::from([%v])", strings.Join(weekdays, ", ")))
 	fmt.Fprintf(&b, "        start_time: %v,\n", at)
 	fmt.Fprintf(&b, "        more_cards: %v,\n", moreCards)
+	fmt.Fprintf(&b, "    }")
+
+	return b.String()
+}
+
+func (v FirstCard) String() string {
+	var b strings.Builder
+
+	start := fmt.Sprintf("Some(NaiveTime::parse_from_str(\"%v\", \"%%H:%%M\").unwrap())", v.StartTime.Format("15:04"))
+	end := fmt.Sprintf("Some(NaiveTime::parse_from_str(\"%v\", \"%%H:%%M\").unwrap())", v.EndTime.Format("15:04"))
+
+	active := ""
+	switch v.ActiveMode {
+	case 0:
+		active = "Some(DoorMode::Controlled)"
+	case 1:
+		active = "Some(DoorMode::NormallyOpen)"
+	case 2:
+		active = "Some(DoorMode::NormallyClosed)"
+	case 3:
+		active = "Some(DoorMode::FirstCardOnly)"
+	}
+
+	inactive := ""
+	switch v.InactiveMode {
+	case 0:
+		inactive = "Some(DoorMode::Controlled)"
+	case 1:
+		inactive = "Some(DoorMode::NormallyOpen)"
+	case 2:
+		inactive = "Some(DoorMode::NormallyClosed)"
+	case 3:
+		inactive = "Some(DoorMode::FirstCardOnly)"
+	}
+
+	weekdays := []string{
+		fmt.Sprintf("(Weekday::Mon,%v)", v.Weekdays[time.Monday]),
+		fmt.Sprintf("(Weekday::Tue,%v)", v.Weekdays[time.Tuesday]),
+		fmt.Sprintf("(Weekday::Wed,%v)", v.Weekdays[time.Wednesday]),
+		fmt.Sprintf("(Weekday::Thu,%v)", v.Weekdays[time.Thursday]),
+		fmt.Sprintf("(Weekday::Fri,%v)", v.Weekdays[time.Friday]),
+		fmt.Sprintf("(Weekday::Sat,%v)", v.Weekdays[time.Saturday]),
+		fmt.Sprintf("(Weekday::Sun,%v)", v.Weekdays[time.Sunday]),
+	}
+
+	fmt.Fprintf(&b, "%s {\n", "FirstCard")
+	fmt.Fprintf(&b, "        door: %v,\n", v.Door)
+	fmt.Fprintf(&b, "        start_time: %v,\n", start)
+	fmt.Fprintf(&b, "        end_time: %v,\n", end)
+	fmt.Fprintf(&b, "        active_mode: %v,\n", active)
+	fmt.Fprintf(&b, "        inactive_mode: %v,\n", inactive)
+	fmt.Fprintf(&b, "        weekdays: %v,\n", fmt.Sprintf("HashMap::from([%v])", strings.Join(weekdays, ", ")))
 	fmt.Fprintf(&b, "    }")
 
 	return b.String()

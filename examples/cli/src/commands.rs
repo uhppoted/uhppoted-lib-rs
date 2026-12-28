@@ -625,3 +625,21 @@ pub fn set_antipassback(
         Err(e) => error(e),
     };
 }
+
+pub fn set_firstcard(
+    cfg: uhppoted::Config,
+    controller: u32,
+    dest: Option<SocketAddrV4>,
+    transport: Option<Transport>,
+    firstcard: uhppoted::FirstCard,
+) {
+    let response = match resolve(controller, dest, transport) {
+        Some(c) => uhppoted::set_firstcard(&cfg, c, firstcard, TIMEOUT),
+        None => uhppoted::set_firstcard(&cfg, controller, firstcard, TIMEOUT),
+    };
+
+    match response {
+        Ok(reply) => println!("{:#?}\n", reply),
+        Err(e) => error(e),
+    };
+}

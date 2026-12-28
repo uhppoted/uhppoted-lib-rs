@@ -6,6 +6,7 @@ use std::time::Duration;
 use uhppoted::CardRecord;
 use uhppoted::ControllerRecord;
 use uhppoted::DoorRecord;
+use uhppoted::FirstCard;
 use uhppoted::StatusRecord;
 use uhppoted::Task;
 use uhppoted::TimeProfile;
@@ -661,6 +662,35 @@ fn set_antipassback() {
     let antipassback: AntiPassback = 2.try_into().unwrap();
 
     let result = uhppoted::set_antipassback(&stub.cfg, controller, antipassback, TIMEOUT).unwrap();
+
+    assert_eq!(result, expected);
+}
+
+#[test]
+fn set_first_card() {
+    let stub = stub::broadcast();
+
+    let expected = true;
+
+    let controller: u32 = 405419896;
+    let firstcard = FirstCard {
+        door: 3,
+        start_time: Some(NaiveTime::parse_from_str("08:30", "%H:%M").unwrap()),
+        end_time: Some(NaiveTime::parse_from_str("17:45", "%H:%M").unwrap()),
+        active_mode: Some(DoorMode::Controlled),
+        inactive_mode: Some(DoorMode::FirstCardOnly),
+        weekdays: HashMap::from([
+            (Weekday::Mon, true),
+            (Weekday::Tue, true),
+            (Weekday::Wed, false),
+            (Weekday::Thu, true),
+            (Weekday::Fri, false),
+            (Weekday::Sat, true),
+            (Weekday::Sun, true),
+        ]),
+    };
+
+    let result = uhppoted::set_firstcard(&stub.cfg, controller, firstcard, TIMEOUT).unwrap();
 
     assert_eq!(result, expected);
 }

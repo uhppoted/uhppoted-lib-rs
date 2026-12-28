@@ -183,3 +183,6 @@ get-antipassback: build
 
 set-antipassback: build
 	$(CLI) set-antipassback --controller $(CONTROLLER) --antipassback "$(ANTIPASSBACK)"
+
+set-firstcard: build
+	$(CLI) set-firstcard --controller $(CONTROLLER) --door $(DOOR) --firstcard "08:30,16:45,normally open,firstcard only,[Mon,Tues,Fri]"

@@ -240,3 +240,61 @@ impl Task {
         self
     }
 }
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct FirstCard {
+    pub door: u8,
+    pub start_time: Option<NaiveTime>,
+    pub end_time: Option<NaiveTime>,
+    pub active_mode: Option<DoorMode>,
+    pub inactive_mode: Option<DoorMode>,
+    pub weekdays: HashMap<Weekday, bool>,
+}
+
+impl FirstCard {
+    pub fn new(door: u8) -> Self {
+        Self {
+            door,
+            start_time: None,
+            end_time: None,
+            active_mode: None,
+            inactive_mode: None,
+            weekdays: HashMap::new(),
+        }
+    }
+
+    pub fn with_start_time(mut self, time: NaiveTime) -> Self {
+        self.start_time = Some(time);
+        self
+    }
+
+    pub fn with_end_time(mut self, time: NaiveTime) -> Self {
+        self.end_time = Some(time);
+        self
+    }
+
+    pub fn with_active_mode(mut self, mode: DoorMode) -> Self {
+        if mode == DoorMode::Controlled || mode == DoorMode::NormallyOpen || mode == DoorMode::NormallyClosed {
+            self.active_mode = Some(mode);
+        }
+
+        self
+    }
+
+    pub fn with_inactive_mode(mut self, mode: DoorMode) -> Self {
+        self.inactive_mode = Some(mode);
+        self
+    }
+
+    pub fn with_weekday(mut self, day: Weekday) -> Self {
+        self.weekdays.insert(day, true);
+        self
+    }
+
+    pub fn with_weekdays(mut self, days: impl IntoIterator<Item = Weekday>) -> Self {
+        for day in days {
+            self.weekdays.insert(day, true);
+        }
+        self
+    }
+}

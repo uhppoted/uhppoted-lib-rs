@@ -3,6 +3,7 @@ use std::net::{Ipv4Addr, SocketAddrV4};
 
 use super::Msg;
 use super::Result;
+use super::enums::DoorMode;
 use super::error::Error;
 
 const MAGIC: u32 = 0x55aaaa55;
@@ -147,7 +148,7 @@ pub fn get_door_request(controller: u32, door: u8) -> Result<Msg> {
     Ok(packet)
 }
 
-pub fn set_door_request(controller: u32, door: u8, mode: u8, delay: u8) -> Result<Msg> {
+pub fn set_door_request(controller: u32, door: u8, mode: DoorMode, delay: u8) -> Result<Msg> {
     let mut packet = [0x00; 64];
 
     packet[0] = 0x17;
@@ -155,7 +156,14 @@ pub fn set_door_request(controller: u32, door: u8, mode: u8, delay: u8) -> Resul
 
     pack(&controller, &mut packet, 4)?;
     pack(&door, &mut packet, 8)?;
-    pack(&mode, &mut packet, 9)?;
+
+    match mode {
+        DoorMode::NormallyOpen => pack(&1u8, &mut packet, 9)?,
+        DoorMode::NormallyClosed => pack(&2u8, &mut packet, 9)?,
+        DoorMode::Controlled => pack(&3u8, &mut packet, 9)?,
+        _ => return Err(Error::from("invalid door control mode".to_string())),
+    }
+
     pack(&delay, &mut packet, 10)?;
 
     Ok(packet)
@@ -560,6 +568,58 @@ pub fn set_antipassback_request(controller: u32, antipassback: u8) -> Result<Msg
 
     pack(&controller, &mut packet, 4)?;
     pack(&antipassback, &mut packet, 8)?;
+
+    Ok(packet)
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn set_firstcard_request(
+    controller: u32,
+    door: u8,
+    start_time: NaiveTime,
+    end_time: NaiveTime,
+    active_mode: DoorMode,
+    inactive_mode: DoorMode,
+    monday: bool,
+    tuesday: bool,
+    wednesday: bool,
+    thursday: bool,
+    friday: bool,
+    saturday: bool,
+    sunday: bool,
+) -> Result<Msg> {
+    let mut packet = [0x00; 64];
+
+    packet[0] = 0x17;
+    packet[1] = 0xaa;
+
+    pack(&controller, &mut packet, 4)?;
+    pack(&door, &mut packet, 8)?;
+    pack(&HHmm(start_time), &mut packet, 9)?;
+
+    match active_mode {
+        DoorMode::Controlled => pack(&0u8, &mut packet, 11)?,
+        DoorMode::NormallyOpen => pack(&1u8, &mut packet, 11)?,
+        DoorMode::NormallyClosed => pack(&2u8, &mut packet, 11)?,
+        _ => return Err(Error::from("invalid active door control mode".to_string())),
+    }
+
+    pack(&HHmm(end_time), &mut packet, 12)?;
+
+    match inactive_mode {
+        DoorMode::Controlled => pack(&0u8, &mut packet, 14)?,
+        DoorMode::NormallyOpen => pack(&1u8, &mut packet, 14)?,
+        DoorMode::NormallyClosed => pack(&2u8, &mut packet, 14)?,
+        DoorMode::FirstCardOnly => pack(&3u8, &mut packet, 14)?,
+    }
+
+    pack(&monday, &mut packet, 15)?;
+    pack(&tuesday, &mut packet, 16)?;
+    pack(&wednesday, &mut packet, 17)?;
+    pack(&thursday, &mut packet, 18)?;
+    pack(&friday, &mut packet, 19)?;
+    pack(&saturday, &mut packet, 20)?;
+    pack(&sunday, &mut packet, 21)?;
 
     Ok(packet)
 }

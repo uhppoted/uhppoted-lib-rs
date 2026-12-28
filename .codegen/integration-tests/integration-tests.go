@@ -280,6 +280,10 @@ func transmogrify(functions []lib.Function, exclude excludes) []test {
 				function = "set_antipassback"
 			}
 
+			if f.Name == "set first-card" {
+				function = "set_firstcard"
+			}
+
 			replies := [][]string{}
 			for _, reply := range t.Replies {
 				replies = append(replies, packet(reply.Message))
@@ -453,6 +457,41 @@ func args(t lib.FuncTest) []arg {
 			Name:  "readers",
 			Type:  "",
 			Value: readers,
+		})
+
+		return args
+	}
+
+	if t.Name == "set-first-card" {
+		args = append(args, arg{
+			Name:  "controller",
+			Type:  ": u32",
+			Value: lookup("controller"),
+		})
+
+		firstcard := api.FirstCard{
+			Door:      uint8(lookup("door").(int)),
+			StartTime: toHHmm(lookup("start-time").(string)),
+			EndTime:   toHHmm(lookup("end-time").(string)),
+
+			ActiveMode:   uint8(lookup("active-mode").(int)),
+			InactiveMode: uint8(lookup("inactive-mode").(int)),
+
+			Weekdays: map[time.Weekday]bool{
+				time.Monday:    lookup("monday").(bool),
+				time.Tuesday:   lookup("tuesday").(bool),
+				time.Wednesday: lookup("wednesday").(bool),
+				time.Thursday:  lookup("thursday").(bool),
+				time.Friday:    lookup("friday").(bool),
+				time.Saturday:  lookup("saturday").(bool),
+				time.Sunday:    lookup("sunday").(bool),
+			},
+		}
+
+		args = append(args, arg{
+			Name:  "firstcard",
+			Type:  "",
+			Value: firstcard,
 		})
 
 		return args
@@ -889,6 +928,10 @@ func expected(f lib.Function, t lib.FuncTest) any {
 	}
 
 	if f.Name == "set anti-passback" {
+		return lookup(t.Replies[0], "ok").(bool)
+	}
+
+	if f.Name == "set first-card" {
 		return lookup(t.Replies[0], "ok").(bool)
 	}
 

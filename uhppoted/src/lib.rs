@@ -44,6 +44,7 @@ pub type CardRecord = structs::CardRecord;
 pub type EventRecord = structs::EventRecord;
 pub type TimeProfile = structs::TimeProfile;
 pub type Task = structs::Task;
+pub type FirstCard = structs::FirstCard;
 
 pub type Doors = structs::Doors;
 pub type Alarms = structs::Alarms;
@@ -433,7 +434,7 @@ pub fn set_door<T: controller::ControllerRef>(
     timeout: Duration,
 ) -> Result<DoorRecord> {
     let id = controller.id();
-    let request = encode::set_door_request(id, door, mode.into(), delay)?;
+    let request = encode::set_door_request(id, door, mode, delay)?;
     let reply = exec(cfg, controller, request, timeout)?;
     let response = decode::set_door_response(&reply)?;
 
@@ -1283,6 +1284,70 @@ pub fn set_antipassback<T: controller::ControllerRef>(
     let request = encode::set_antipassback_request(id, antipassback.into())?;
     let reply = exec(cfg, controller, request, timeout)?;
     let response = decode::set_antipassback_response(&reply)?;
+
+    validate!(response.controller, id);
+
+    Ok(response.ok)
+}
+
+pub fn set_firstcard<T: controller::ControllerRef>(
+    cfg: &Config,
+    controller: T,
+    firstcard: FirstCard,
+    timeout: Duration,
+) -> Result<bool> {
+    let id = controller.id();
+    let door = firstcard.door;
+
+    let start_time = match firstcard.start_time {
+        Some(time) => time,
+        None => NaiveTime::MIN,
+    };
+
+    let end_time = match firstcard.end_time {
+        Some(time) => time,
+        None => NaiveTime::from_hms_opt(23, 59, 59).unwrap(),
+    };
+
+    let active_mode = match firstcard.active_mode {
+        Some(DoorMode::Controlled) => DoorMode::Controlled,
+        Some(DoorMode::NormallyOpen) => DoorMode::NormallyOpen,
+        Some(DoorMode::NormallyClosed) => DoorMode::NormallyClosed,
+        Some(_) => return Err(error::ErrorKind::InvalidDoorMode.into()),
+        None => DoorMode::Controlled,
+    };
+
+    let inactive_mode = match firstcard.inactive_mode {
+        Some(mode) => mode,
+        None => DoorMode::Controlled,
+    };
+
+    let monday = firstcard.weekdays.get(&Weekday::Mon).copied().unwrap_or(false);
+    let tuesday = firstcard.weekdays.get(&Weekday::Tue).copied().unwrap_or(false);
+    let wednesday = firstcard.weekdays.get(&Weekday::Wed).copied().unwrap_or(false);
+    let thursday = firstcard.weekdays.get(&Weekday::Thu).copied().unwrap_or(false);
+    let friday = firstcard.weekdays.get(&Weekday::Fri).copied().unwrap_or(false);
+    let saturday = firstcard.weekdays.get(&Weekday::Sat).copied().unwrap_or(false);
+    let sunday = firstcard.weekdays.get(&Weekday::Sun).copied().unwrap_or(false);
+
+    let request = encode::set_firstcard_request(
+        id,
+        door,
+        start_time,
+        end_time,
+        active_mode,
+        inactive_mode,
+        monday,
+        tuesday,
+        wednesday,
+        thursday,
+        friday,
+        saturday,
+        sunday,
+    )?;
+
+    let reply = exec(cfg, controller, request, timeout)?;
+    let response = decode::set_firstcard_response(&reply)?;
 
     validate!(response.controller, id);
 

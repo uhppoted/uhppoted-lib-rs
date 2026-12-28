@@ -128,6 +128,9 @@ pub enum Commands {
 
     #[command(name = "set-antipassback")]
     SetAntiPassback(SetAntiPassbackArgs),
+
+    #[command(name = "set-firstcard")]
+    SetFirstCard(SetFirstCardArgs),
 }
 
 #[derive(clap::Args, Debug)]
@@ -465,6 +468,18 @@ pub struct SetAntiPassbackArgs {
     pub antipassback: String,
 }
 
+#[derive(clap::Args, Debug)]
+pub struct SetFirstCardArgs {
+    #[command(flatten)]
+    pub controller: ControllerArgs,
+
+    #[arg(long, action = clap::ArgAction::Set)]
+    pub door: u8,
+
+    #[arg(long, action = clap::ArgAction::Set)]
+    pub firstcard: String,
+}
+
 impl Commands {
     pub fn name(&self) -> &'static str {
         match self {
@@ -501,6 +516,7 @@ impl Commands {
             Commands::ActivateKeypads { .. } => "activate-keypads",
             Commands::GetAntiPassback { .. } => "get-antipassback",
             Commands::SetAntiPassback { .. } => "set-antipassback",
+            Commands::SetFirstCard { .. } => "set-firstcard",
         }
     }
 
@@ -539,6 +555,7 @@ impl Commands {
             Commands::ActivateKeypads(cmd) => cmd.handle(cfg),
             Commands::GetAntiPassback(cmd) => cmd.handle(cfg),
             Commands::SetAntiPassback(cmd) => cmd.handle(cfg),
+            Commands::SetFirstCard(cmd) => cmd.handle(cfg),
         }
     }
 
@@ -576,6 +593,7 @@ impl Commands {
             "activate-keypads",
             "get-antipassback",
             "set-antipassback",
+            "set-firstcard",
         ]
     }
 }
@@ -1106,6 +1124,69 @@ impl SetAntiPassbackArgs {
             self.controller.dest,
             self.controller.transport(),
             antipassback,
+        );
+    }
+}
+
+impl SetFirstCardArgs {
+    pub fn handle(&self, cfg: uhppoted::Config) {
+        let re = Regex::new(r"^(.*?),(.*?),(.*?),(.*?),\[(.*?)\]$").unwrap();
+        let _firstcard = self.firstcard.to_lowercase();
+        let fields = re.captures(&_firstcard).unwrap();
+
+        let start_time = NaiveTime::parse_from_str(&fields[1], "%H:%M").unwrap();
+        let end_time = NaiveTime::parse_from_str(&fields[2], "%H:%M").unwrap();
+
+        let active_mode: uhppoted::DoorMode = match &fields[3] {
+            "controlled" => uhppoted::DoorMode::Controlled,
+            "normally open" => uhppoted::DoorMode::NormallyOpen,
+            "normally closed" => uhppoted::DoorMode::NormallyClosed,
+            _ => {
+                println!();
+                println!("   *** ERROR: unknown door start mode '{}'", &fields[3]);
+                println!();
+                return;
+            }
+        };
+
+        let inactive_mode: uhppoted::DoorMode = match &fields[4] {
+            "controlled" => uhppoted::DoorMode::Controlled,
+            "normally open" => uhppoted::DoorMode::NormallyOpen,
+            "normally closed" => uhppoted::DoorMode::NormallyClosed,
+            "firstcard only" => uhppoted::DoorMode::FirstCardOnly,
+            _ => {
+                println!();
+                println!("   *** ERROR: unknown door end mode '{}'", &fields[4]);
+                println!();
+                return;
+            }
+        };
+
+        let weekdays: Vec<Weekday> = fields[5]
+            .contains("mon")
+            .then_some(Weekday::Mon)
+            .into_iter()
+            .chain(fields[5].contains("tue").then_some(Weekday::Tue))
+            .chain(fields[5].contains("wed").then_some(Weekday::Wed))
+            .chain(fields[5].contains("thu").then_some(Weekday::Thu))
+            .chain(fields[5].contains("fri").then_some(Weekday::Fri))
+            .chain(fields[5].contains("sat").then_some(Weekday::Sat))
+            .chain(fields[5].contains("sun").then_some(Weekday::Sun))
+            .collect();
+
+        let firstcard = uhppoted::FirstCard::new(self.door)
+            .with_start_time(start_time)
+            .with_end_time(end_time)
+            .with_active_mode(active_mode)
+            .with_inactive_mode(inactive_mode)
+            .with_weekdays(weekdays);
+
+        commands::set_firstcard(
+            cfg,
+            self.controller.controller,
+            self.controller.dest,
+            self.controller.transport(),
+            firstcard,
         );
     }
 }

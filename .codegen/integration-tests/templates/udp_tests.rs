@@ -7,6 +7,7 @@ use uhppoted::CardRecord;
 use uhppoted::Controller;
 use uhppoted::ControllerRecord;
 use uhppoted::DoorRecord;
+use uhppoted::FirstCard;
 use uhppoted::StatusRecord;
 use uhppoted::Task;
 use uhppoted::TimeProfile;

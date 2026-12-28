@@ -6,6 +6,7 @@ pub enum DoorMode {
     NormallyOpen,
     NormallyClosed,
     Controlled,
+    FirstCardOnly,
 }
 
 impl From<DoorMode> for u8 {
@@ -14,6 +15,7 @@ impl From<DoorMode> for u8 {
             DoorMode::NormallyOpen => 1,
             DoorMode::NormallyClosed => 2,
             DoorMode::Controlled => 3,
+            _ => 0,
         }
     }
 }

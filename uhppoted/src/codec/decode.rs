@@ -816,6 +816,25 @@ impl Decode for SetAntiPassbackResponse {
     }
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct SetFirstCardResponse {
+    pub controller: u32,
+    pub ok: bool,
+}
+
+impl Decode for SetFirstCardResponse {
+    fn decode(packet: &Msg) -> Result<SetFirstCardResponse> {
+        validate!(packet, 0xaa);
+
+        let response = SetFirstCardResponse {
+            controller: unpack(packet, 4)?,
+            ok: unpack(packet, 8)?,
+        };
+
+        Ok(response)
+    }
+}
+
 pub fn get_controller_response(packet: &Msg) -> Result<GetControllerResponse> {
     GetControllerResponse::decode(packet)
 }
@@ -943,6 +962,10 @@ pub fn get_antipassback_response(packet: &Msg) -> Result<GetAntiPassbackResponse
 
 pub fn set_antipassback_response(packet: &Msg) -> Result<SetAntiPassbackResponse> {
     SetAntiPassbackResponse::decode(packet)
+}
+
+pub fn set_firstcard_response(packet: &Msg) -> Result<SetFirstCardResponse> {
+    SetFirstCardResponse::decode(packet)
 }
 
 #[macro_export]

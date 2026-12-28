@@ -911,6 +911,26 @@ pub fn delete_all_cards<T: controller::ControllerRef>(cfg: &Config, controller: 
     Ok(response.ok)
 }
 
+/// Retrieves an event from a controller event log.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller from which the event is requested.
+/// * `index` - Index of the event in the controller event log.
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns an [`Event`] containing the requested event record. Returns [`EventNotFound`] if the
+/// is not in range or [`EventOverwritten`] if the event record has been overwritten by a more recent
+/// event. Returns an error if the command fails or the response is invalid.
+///
+/// # Examples
+///
+/// ```
+/// let event = get_event(&cfg, controller, 100, Duration::from_secs(2))?;
+/// ```
 pub fn get_event<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
@@ -948,6 +968,27 @@ pub fn get_event<T: controller::ControllerRef>(
     })
 }
 
+/// Retrieves the downloaded event index from a controller.
+///
+/// The downloaded event index is maintained externally to the controller, to allow
+/// applications to manage event downloads with continuity.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller whose event log index is requested.
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns the current downloaded event index. Returns an error if the command failed,
+/// or the response is invalid.
+///
+/// # Examples
+///
+/// ```
+/// let index = get_event_index(&cfg, controller, Duration::from_secs(2))?;
+/// ```
 pub fn get_event_index<T: controller::ControllerRef>(cfg: &Config, controller: T, timeout: Duration) -> Result<u32> {
     let id = controller.id();
     let request = encode::get_event_index_request(id)?;
@@ -959,6 +1000,28 @@ pub fn get_event_index<T: controller::ControllerRef>(cfg: &Config, controller: T
     Ok(response.index)
 }
 
+/// Sets the downloaded event index on a controller.
+///
+/// Paired with `get_event_index` it allows external applications to manage the
+/// continuity of retrieved events.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller whose event log index is updated.
+/// * `index` - Event log index to set.
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns `true` if the downloaded event index was updated. Returns an error if
+/// the command failed or the response was invalid.
+///
+/// # Examples
+///
+/// ```
+/// let ok = set_event_index(&cfg, controller, 100, Duration::from_secs(2))?;
+/// ```
 pub fn set_event_index<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
@@ -975,6 +1038,30 @@ pub fn set_event_index<T: controller::ControllerRef>(
     Ok(response.ok)
 }
 
+/// Enables or disables the logging of door open/close, door lock/unlock, etc events.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller whose special event recording is configured.
+/// * `enable` - `true` to enable recording of special events, or `false` to disable it.
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns `true` if the controller enabled/disabled logging of special events. Returns an
+/// error if the command failed or the response was invalid.
+///
+/// # Examples
+///
+/// ```
+/// let ok = record_special_events(
+///     &cfg,
+///     controller,
+///     true,
+///     Duration::from_secs(2),
+/// )?;
+/// ```
 pub fn record_special_events<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,

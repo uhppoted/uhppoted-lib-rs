@@ -78,6 +78,9 @@ var API = []api.Function{
 	api.GetTimeProfile,
 	api.SetTimeProfile,
 	api.ClearTimeProfiles,
+	api.AddTask,
+	api.RefreshTaskList,
+	api.ClearTaskList,
 }
 
 var STRUCTS = []structs.Record{
@@ -90,6 +93,7 @@ var STRUCTS = []structs.Record{
 	structs.EventRecord,
 	structs.TimeProfile,
 	structs.TimeSegment,
+	structs.Task,
 }
 
 func Generate() {
@@ -286,6 +290,9 @@ func typeof(t any) string {
 	case "TimeProfile":
 		return "TimeProfile"
 
+	case "Task":
+		return "Task"
+
 	case "doors":
 		return "HashMap<u8>{door}"
 
@@ -312,6 +319,9 @@ func typeof(t any) string {
 
 	case "mode":
 		return "DoorMode"
+
+	case "task type":
+		return "TaskType"
 
 	case "optional<Event>":
 		return "Option<Event>"

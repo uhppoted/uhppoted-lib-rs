@@ -25,6 +25,9 @@
 - [`get_time_profile`](#get_time_profile)
 - [`set_time_profile`](#set_time_profile)
 - [`clear_time_profiles`](#clear_time_profiles)
+- [`add_task`](#add_task)
+- [`refresh_tasklist`](#refresh_tasklist)
+- [`clear_tasklist`](#clear_tasklist)
 
 
 - [`ControllerRecord`](#controllerrecord)
@@ -36,6 +39,7 @@
 - [`EventRecord`](#eventrecord)
 - [`TimeProfile`](#timeprofile)
 - [`TimeSegment`](#timesegment)
+- [`Task`](#task)
 
 
 ---
@@ -655,6 +659,64 @@ Errors:
 - InvalidResponse
 
 
+### `add_task`
+
+Creates or updates a scheduled task on a controller. The task is pending until activated by the refresh-tasklist command.
+
+```
+pub fn add_task(cfg: &Config, controller: controller::ControllerRef, task: Task, timeout: Duration) -> Result<bool>
+
+where:
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- task          scheduled task type, door, start/end dates, weekdays and scheduled time
+- timeout       time limit on waiting for a response
+```
+Returns `Ok(bool)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
+
+
+### `refresh_tasklist`
+
+Moves all pending scheduled tasks to the active tasks list.
+
+```
+pub fn refresh_tasklist(cfg: &Config, controller: controller::ControllerRef, timeout: Duration) -> Result<bool>
+
+where:
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- timeout       time limit on waiting for a response
+```
+Returns `Ok(bool)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
+
+
+### `clear_tasklist`
+
+Deletes all pending and active scheduled tasks.
+
+```
+pub fn clear_tasklist(cfg: &Config, controller: controller::ControllerRef, timeout: Duration) -> Result<bool>
+
+where:
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- timeout       time limit on waiting for a response
+```
+Returns `Ok(bool)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
+
+
 ### structs
 
 #### `ControllerRecord`
@@ -736,5 +798,16 @@ linked_profile   u8                   profile ID of profile used to extend the l
 ```
 start_time       NaiveTime            start time from which segment is valid (inclusive)
 end_time         NaiveTime            time after which the segment is no longer valid
+```
+
+#### `Task`
+```
+task             TaskType             predefined task type
+door             u8                   door ID [1..4] for the task action
+start_date       NaiveDate            date from which the task is enabled (inclusive)
+end_date         NaiveDate            date after which the task is no longer enabled
+weekdays         Weekdays             list of weekdays on which the profile is active
+start_time       NaiveTime            time at which task is scheduled
+more_cards       u8                   number of additional cards allowed for the MORE CARDS task
 ```
 

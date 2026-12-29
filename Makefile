@@ -65,13 +65,13 @@ build-all: build test lint integration-tests
 	cd examples/cli && cargo fmt && cargo build
 
 release:
-	@echo "Nothing to do
+	cargo doc --no-deps
 
 package: release
-	@echo "Nothing to do
+	@echo "Nothing to do"
 
 publish: release
-	@echo "Nothing to do
+	@echo "Nothing to do"
 
 debug: generate
 	cd .codegen && make debug

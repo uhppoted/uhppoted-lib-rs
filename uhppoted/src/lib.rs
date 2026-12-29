@@ -1,3 +1,5 @@
+#![warn(missing_docs)]
+
 use chrono::{NaiveDateTime, NaiveTime, Weekday};
 use std::collections::HashMap;
 use std::net::{Ipv4Addr, SocketAddrV4};
@@ -1078,6 +1080,26 @@ pub fn record_special_events<T: controller::ControllerRef>(
     Ok(response.ok)
 }
 
+/// Retrieves a time profile from a controller.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller from which the time profile is requested.
+/// * `profile` - profile ID.
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns a [`TimeProfile`] containing the requested time profile or [`ProfileNotFound`]
+/// if there is no profile configured for the ID. Returns an error if the command failed or
+/// the response was invalid.
+///
+/// # Examples
+///
+/// ```
+/// let profile = get_time_profile(&cfg, controller, 17, Duration::from_secs(2))?;
+/// ```
 pub fn get_time_profile<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
@@ -1139,6 +1161,25 @@ pub fn get_time_profile<T: controller::ControllerRef>(
     })
 }
 
+/// Creates or updates a time profile on a controller.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller whose time profile is updated.
+/// * `profile` - Time profile configuration to create or update.
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns `true` if the controller accepts the time profile. Returns an error if
+/// the command failed or the response was invalid.
+///
+/// # Examples
+///
+/// ```
+/// let ok = set_time_profile(&cfg, controller, profile, Duration::from_secs(2))?;
+/// ```
 pub fn set_time_profile<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
@@ -1206,6 +1247,24 @@ pub fn set_time_profile<T: controller::ControllerRef>(
     Ok(response.ok)
 }
 
+/// Clears all time profiles configured on a controller.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller whose time profiles are cleared.
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns `true` if the controller cleared all time profiles. Returns an error
+/// if the command failed or the response was invalid.
+///
+/// # Examples
+///
+/// ```
+/// let ok = clear_time_profiles(&cfg, controller, Duration::from_secs(2))?;
+/// ```
 pub fn clear_time_profiles<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
@@ -1221,6 +1280,26 @@ pub fn clear_time_profiles<T: controller::ControllerRef>(
     Ok(response.ok)
 }
 
+/// Adds a scheduled task to a controller. The task is 'pending' until
+/// activated by a subsequent `refresh_tasklist` command.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller to which the task is added.
+/// * `task` - Scheduled task configuration to add.
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns `true` if the controller add the task to the pending list of
+/// tasks. Returns an error if the command failed or the response was invalid.
+///
+/// # Examples
+///
+/// ```
+/// let ok = add_task(&cfg, controller, task, Duration::from_secs(2))?;
+/// ```
 pub fn add_task<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
@@ -1269,6 +1348,25 @@ pub fn add_task<T: controller::ControllerRef>(
     Ok(response.ok)
 }
 
+/// Updates the active task list to include any pending scheduled tasks added with
+/// `add_task`.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller whose task list is refreshed.
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns `true` if the controller refreshed the active task list. Returns
+/// an error of the command failed or the response was invalid.
+///
+/// # Examples
+///
+/// ```
+/// let ok = refresh_tasklist(&cfg, controller, Duration::from_secs(2))?;
+/// ```
 pub fn refresh_tasklist<T: controller::ControllerRef>(cfg: &Config, controller: T, timeout: Duration) -> Result<bool> {
     let id = controller.id();
     let request = encode::refresh_task_list_request(id)?;
@@ -1280,6 +1378,25 @@ pub fn refresh_tasklist<T: controller::ControllerRef>(cfg: &Config, controller: 
     Ok(response.ok)
 }
 
+/// Clears the active task list as well as any pending tasks not yet added to the active
+/// task list.
+///
+/// # Arguments
+///
+/// * `cfg` - Network configuration used to communicate with the controller.
+/// * `controller` - Reference to the controller whose task list is refreshed.
+/// * `timeout` - Maximum time to wait for the controller's response.
+///
+/// # Returns
+///
+/// Returns `true` if the controller clear the active and pending task lists. Returns
+/// an error of the command failed or the response was invalid.
+///
+/// # Examples
+///
+/// ```
+/// let ok = clear_tasklist(&cfg, controller, Duration::from_secs(2))?;
+/// ```
 pub fn clear_tasklist<T: controller::ControllerRef>(cfg: &Config, controller: T, timeout: Duration) -> Result<bool> {
     let id = controller.id();
     let request = encode::clear_task_list_request(id)?;

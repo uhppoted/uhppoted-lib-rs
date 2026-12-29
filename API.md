@@ -28,12 +28,16 @@
 - [`add_task`](#add_task)
 - [`refresh_tasklist`](#refresh_tasklist)
 - [`clear_tasklist`](#clear_tasklist)
+- [`set_pc_control`](#set_pc_control)
+- [`set_interlock`](#set_interlock)
+- [`activate_keypads`](#activate_keypads)
+- [`restore_default_parameters`](#restore_default_parameters)
 
 
 - [`ControllerRecord`](#controllerrecord)
 - [`DoorRecord`](#doorrecord)
 - [`StatusRecord`](#statusrecord)
-- [`DoorState`](#doorstate)
+- [`Door`](#door)
 - [`Alarms`](#alarms)
 - [`CardRecord`](#cardrecord)
 - [`EventRecord`](#eventrecord)
@@ -717,6 +721,86 @@ Errors:
 - InvalidResponse
 
 
+### `set_pc_control`
+
+Enables/disables remote access control. If enabled, the access controller will revert to local access control management 
+if no message is received from the host for 30 seconds.
+
+```
+pub fn set_pc_control(cfg: &Config, controller: controller::ControllerRef, interlock: bool, timeout: Duration) -> Result<bool>
+
+where:
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- interlock     enables/disables remote access control.
+- timeout       time limit on waiting for a response
+```
+Returns `Ok(bool)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
+
+
+### `set_interlock`
+
+Configures the controller door interlock mode.
+
+```
+pub fn set_interlock(cfg: &Config, controller: controller::ControllerRef, interlock: Interlock, timeout: Duration) -> Result<bool>
+
+where:
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- interlock     interlock mode (no interlock, doors 1&2, doors 3&4, doors 1&2 and doors 3&4, doors 1&2&3 or doors 1&2&3&4).
+- timeout       time limit on waiting for a response
+```
+Returns `Ok(bool)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
+
+
+### `activate_keypads`
+
+Enables/disables the keypads associated with a card reader.
+
+```
+pub fn activate_keypads(cfg: &Config, controller: controller::ControllerRef, keypads: Vec<u8>, timeout: Duration) -> Result<bool>
+
+where:
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- keypads       list of doors [1..4] for which keypads should be activated. Any keypads not listed are deactivated.
+- timeout       time limit on waiting for a response
+```
+Returns `Ok(bool)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
+
+
+### `restore_default_parameters`
+
+Resets the controller to the manufacturer defaults.
+
+```
+pub fn restore_default_parameters(cfg: &Config, controller: controller::ControllerRef, timeout: Duration) -> Result<bool>
+
+where:
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- timeout       time limit on waiting for a response
+```
+Returns `Ok(bool)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
+
+
 ### structs
 
 #### `ControllerRecord`
@@ -742,12 +826,12 @@ delay            u8                   delay (seconds) door remains unlocked
 system_datetime  NaiveDateTime        current controller date/time
 system_error     u8                   controller system error code (0 if none)
 system_info      u8                   (no idea)
-doors            HashMap<u8>{door}    door states (open/closed, locked/unlocked, button pressed)
+doors            HashMap<u8>{Door}    door states (open/closed, locked/unlocked, button pressed)
 alarms           AlarmRecord          active alarms
 event            Option<Event>        most recent event (if any)
 ```
 
-#### `DoorState`
+#### `Door`
 ```
 open             bool                 true if the door is open
 unlocked         bool                 true if the door is unlocked

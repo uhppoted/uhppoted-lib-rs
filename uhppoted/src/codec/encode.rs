@@ -624,6 +624,18 @@ pub fn set_firstcard_request(
     Ok(packet)
 }
 
+pub fn restore_default_parameters_request(controller: u32) -> Result<Msg> {
+    let mut packet = [0x00; 64];
+
+    packet[0] = 0x17;
+    packet[1] = 0xc8;
+
+    pack(&controller, &mut packet, 4)?;
+    pack(&MAGIC, &mut packet, 8)?;
+
+    Ok(packet)
+}
+
 impl pack for u8 {
     fn pack(&self, packet: &mut Msg, offset: usize) -> Result<()> {
         packet[offset] = *self;

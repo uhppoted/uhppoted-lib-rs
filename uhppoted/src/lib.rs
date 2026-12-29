@@ -1440,3 +1440,18 @@ pub fn set_firstcard<T: controller::ControllerRef>(
 
     Ok(response.ok)
 }
+
+pub fn restore_default_parameters<T: controller::ControllerRef>(
+    cfg: &Config,
+    controller: T,
+    timeout: Duration,
+) -> Result<bool> {
+    let id = controller.id();
+    let request = encode::restore_default_parameters_request(id)?;
+    let reply = exec(cfg, controller, request, timeout)?;
+    let response = decode::restore_default_parameters_response(&reply)?;
+
+    validate!(response.controller, id);
+
+    Ok(response.ok)
+}

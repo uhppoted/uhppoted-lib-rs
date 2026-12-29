@@ -90,6 +90,7 @@ The API is documented in the [API.md](API.md) file - for convenience the availab
 - [`get_anti_passback`](API.md#get_anti_passback)
 - [`set_anti_passback`](API.md#set_anti_passback)
 - [`set_first_card`](API.md#set_first_card)
+- [`restore_default_parameters`](API.md#restore_default_parameters)
 
 
 ## License

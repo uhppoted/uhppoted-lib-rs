@@ -9,13 +9,14 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 
 - [ ] integration tests
     - [ ] listen
+    - [ ] get-listener-addrport
 
 - [ ] codegen
     - [x] encode::replace args.comma with 'join'
     - [x] get/set-listener-address:port
     - [ ] API.md
         - [x] errors
-        - [ ] records
+        - [x] records
         - [x] revert get/set-door from tuple
         - [ ] embed records in function description
         - [ ] status embedded structs
@@ -54,7 +55,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 - [x] get-antipassback
 - [x] set-antipassback
 - [x] set-firstcard
-- [ ] restore-default-parameters
+- [x] restore-default-parameters
 - [ ] listen
 
 

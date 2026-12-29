@@ -835,6 +835,25 @@ impl Decode for SetFirstCardResponse {
     }
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct RestoreDefaultParametersResponse {
+    pub controller: u32,
+    pub ok: bool,
+}
+
+impl Decode for RestoreDefaultParametersResponse {
+    fn decode(packet: &Msg) -> Result<RestoreDefaultParametersResponse> {
+        validate!(packet, 0xc8);
+
+        let response = RestoreDefaultParametersResponse {
+            controller: unpack(packet, 4)?,
+            ok: unpack(packet, 8)?,
+        };
+
+        Ok(response)
+    }
+}
+
 pub fn get_controller_response(packet: &Msg) -> Result<GetControllerResponse> {
     GetControllerResponse::decode(packet)
 }
@@ -966,6 +985,10 @@ pub fn set_antipassback_response(packet: &Msg) -> Result<SetAntiPassbackResponse
 
 pub fn set_firstcard_response(packet: &Msg) -> Result<SetFirstCardResponse> {
     SetFirstCardResponse::decode(packet)
+}
+
+pub fn restore_default_parameters_response(packet: &Msg) -> Result<RestoreDefaultParametersResponse> {
+    RestoreDefaultParametersResponse::decode(packet)
 }
 
 #[macro_export]

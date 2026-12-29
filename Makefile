@@ -21,7 +21,7 @@ START_DATE ?= 2026-01-01
 END_DATE ?= 2026-12-31
 DOORS ?= 1,2,4:29
 PIN ?= 7531
-FIRSTCARD ?= 1,3
+PRIVILEGES ?= 1,3
 EVENT_INDEX ?= 13
 RECORD_SPECIAL_EVENTS ?= --enable
 PROFILE_ID ?= 29
@@ -31,6 +31,7 @@ PCCONTROL ?= true
 INTERLOCK ?= 1&2,3&4
 KEYPADS ?= 1,2,4
 ANTIPASSBACK ?= (1,3):(2,4)
+FIRSTCARD ?= 08:30,16:45,normally open,firstcard only,[Mon,Tues,Fri]
 
 clean:
 	cargo clean
@@ -131,7 +132,7 @@ get-card-at-index: build
 	$(CLI) get-card-at-index --controller $(CONTROLLER) --index $(CARD_INDEX)
 
 put-card: build
-	$(CLI) put-card --controller $(CONTROLLER) --card $(CARD) --start-date $(START_DATE) --end-date $(END_DATE) --doors $(DOORS) --pin $(PIN) --firstcard $(FIRSTCARD)
+	$(CLI) put-card --controller $(CONTROLLER) --card $(CARD) --start-date $(START_DATE) --end-date $(END_DATE) --doors $(DOORS) --pin $(PIN) --firstcard $(PRIVILEGES)
 
 delete-card: build
 	$(CLI) delete-card --controller $(CONTROLLER) --card $(CARD)
@@ -185,4 +186,7 @@ set-antipassback: build
 	$(CLI) set-antipassback --controller $(CONTROLLER) --antipassback "$(ANTIPASSBACK)"
 
 set-firstcard: build
-	$(CLI) set-firstcard --controller $(CONTROLLER) --door $(DOOR) --firstcard "08:30,16:45,normally open,firstcard only,[Mon,Tues,Fri]"
+	$(CLI) set-firstcard --controller $(CONTROLLER) --door $(DOOR) --firstcard "$(FIRSTCARD)"
+
+restore-default-parameters: build
+	$(CLI) restore-default-parameters --controller $(CONTROLLER)

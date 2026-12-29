@@ -131,6 +131,9 @@ pub enum Commands {
 
     #[command(name = "set-firstcard")]
     SetFirstCard(SetFirstCardArgs),
+
+    #[command(name = "restore-default-parameters")]
+    RestoreDefaultParameters(RestoreDefaultParametersArgs),
 }
 
 #[derive(clap::Args, Debug)]
@@ -480,6 +483,12 @@ pub struct SetFirstCardArgs {
     pub firstcard: String,
 }
 
+#[derive(clap::Args, Debug)]
+pub struct RestoreDefaultParametersArgs {
+    #[command(flatten)]
+    pub controller: ControllerArgs,
+}
+
 impl Commands {
     pub fn name(&self) -> &'static str {
         match self {
@@ -517,6 +526,7 @@ impl Commands {
             Commands::GetAntiPassback { .. } => "get-antipassback",
             Commands::SetAntiPassback { .. } => "set-antipassback",
             Commands::SetFirstCard { .. } => "set-firstcard",
+            Commands::RestoreDefaultParameters { .. } => "restore-default-parameters",
         }
     }
 
@@ -556,6 +566,7 @@ impl Commands {
             Commands::GetAntiPassback(cmd) => cmd.handle(cfg),
             Commands::SetAntiPassback(cmd) => cmd.handle(cfg),
             Commands::SetFirstCard(cmd) => cmd.handle(cfg),
+            Commands::RestoreDefaultParameters(cmd) => cmd.handle(cfg),
         }
     }
 
@@ -594,6 +605,7 @@ impl Commands {
             "get-antipassback",
             "set-antipassback",
             "set-firstcard",
+            "restore-default-parameters",
         ]
     }
 }
@@ -1187,6 +1199,17 @@ impl SetFirstCardArgs {
             self.controller.dest,
             self.controller.transport(),
             firstcard,
+        );
+    }
+}
+
+impl RestoreDefaultParametersArgs {
+    pub fn handle(&self, cfg: uhppoted::Config) {
+        commands::restore_default_parameters(
+            cfg,
+            self.controller.controller,
+            self.controller.dest,
+            self.controller.transport(),
         );
     }
 }

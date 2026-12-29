@@ -41,13 +41,11 @@ var API = []types.Function{
 	lib.GetAntiPassback,
 	lib.SetAntiPassback,
 	lib.SetFirstCard,
-	// lib.RestoreDefaultParameters,
+	lib.RestoreDefaultParameters,
 }
 
 // -- not implemented --
-// GetStatus,
 // GetListenerAddrPort,
-// SetListener,
 
 var FindControllers = types.Function{
 	Name: "find-controllers",

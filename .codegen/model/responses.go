@@ -40,7 +40,7 @@ var Responses = []types.Response{
 	lib.GetAntiPassbackResponse,
 	lib.SetAntiPassbackResponse,
 	lib.SetFirstCardResponse,
-	// lib.RestoreDefaultParametersResponse,
+	lib.RestoreDefaultParametersResponse,
 }
 
 var FindControllersResponse = types.Response{

@@ -643,3 +643,20 @@ pub fn set_firstcard(
         Err(e) => error(e),
     };
 }
+
+pub fn restore_default_parameters(
+    cfg: uhppoted::Config,
+    controller: u32,
+    dest: Option<SocketAddrV4>,
+    transport: Option<Transport>,
+) {
+    let response = match resolve(controller, dest, transport) {
+        Some(c) => uhppoted::restore_default_parameters(&cfg, c, TIMEOUT),
+        None => uhppoted::restore_default_parameters(&cfg, controller, TIMEOUT),
+    };
+
+    match response {
+        Ok(reply) => println!("{:#?}\n", reply),
+        Err(e) => error(e),
+    };
+}

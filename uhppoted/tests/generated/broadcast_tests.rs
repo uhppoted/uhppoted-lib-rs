@@ -696,6 +696,19 @@ fn set_first_card() {
 }
 
 #[test]
+fn restore_default_parameters() {
+    let stub = stub::broadcast();
+
+    let expected = true;
+
+    let controller: u32 = 405419896;
+
+    let result = uhppoted::restore_default_parameters(&stub.cfg, controller, TIMEOUT).unwrap();
+
+    assert_eq!(result, expected);
+}
+
+#[test]
 fn get_card_not_found() {
     let stub = stub::broadcast();
     let controller: u32 = 405419896;

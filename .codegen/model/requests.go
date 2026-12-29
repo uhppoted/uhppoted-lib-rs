@@ -39,7 +39,7 @@ var Requests = []types.Request{
 	lib.GetAntiPassbackRequest,
 	lib.SetAntiPassbackRequest,
 	lib.SetFirstCardRequest,
-	// lib.RestoreDefaultParametersRequest,
+	lib.RestoreDefaultParametersRequest,
 }
 
 var FindControllersRequest = types.Request{}

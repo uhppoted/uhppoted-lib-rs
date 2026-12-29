@@ -81,13 +81,17 @@ var API = []api.Function{
 	api.AddTask,
 	api.RefreshTaskList,
 	api.ClearTaskList,
+	api.SetPCControl,
+	api.SetInterlock,
+	api.ActivateKeypads,
+	api.RestoreDefaultParameters,
 }
 
 var STRUCTS = []structs.Record{
 	structs.ControllerRecord,
 	structs.DoorRecord,
 	structs.StatusRecord,
-	structs.DoorState,
+	structs.Door,
 	structs.AlarmsRecord,
 	structs.CardRecord,
 	structs.EventRecord,
@@ -293,8 +297,14 @@ func typeof(t any) string {
 	case "Task":
 		return "Task"
 
+	case "Interlock":
+		return "Interlock"
+
+	case "Keypads":
+		return "Vec<u8>"
+
 	case "doors":
-		return "HashMap<u8>{door}"
+		return "HashMap<u8>{Door}"
 
 	case "alarms":
 		return "AlarmRecord"

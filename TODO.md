@@ -9,7 +9,6 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 
 - [ ] integration tests
     - [ ] listen
-    - [ ] get-listener-addrport
 
 - [ ] codegen
     - [x] encode::replace args.comma with 'join'
@@ -18,8 +17,8 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
         - [x] errors
         - [x] records
         - [x] revert get/set-door from tuple
+        - [x] status embedded structs
         - [ ] embed records in function description
-        - [ ] status embedded structs
 
 - [x] find-controllers
 - [x] get-controller
@@ -27,7 +26,8 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 - [x] get-time
 - [x] set-time
 - [x] get-listener
-- [x] set-listener
+- [ ] get-listener-addrport
+- [x] set-listener-addrport
 - [x] get-door
 - [x] set-door
 - [x] set-door-passcodes

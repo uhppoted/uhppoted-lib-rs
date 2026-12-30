@@ -134,6 +134,9 @@ pub enum Commands {
 
     #[command(name = "restore-default-parameters")]
     RestoreDefaultParameters(RestoreDefaultParametersArgs),
+
+    #[command(name = "listen")]
+    Listen(ListenArgs),
 }
 
 #[derive(clap::Args, Debug)]
@@ -489,6 +492,9 @@ pub struct RestoreDefaultParametersArgs {
     pub controller: ControllerArgs,
 }
 
+#[derive(clap::Args, Debug)]
+pub struct ListenArgs {}
+
 impl Commands {
     pub fn name(&self) -> &'static str {
         match self {
@@ -527,6 +533,7 @@ impl Commands {
             Commands::SetAntiPassback { .. } => "set-antipassback",
             Commands::SetFirstCard { .. } => "set-firstcard",
             Commands::RestoreDefaultParameters { .. } => "restore-default-parameters",
+            Commands::Listen { .. } => "listen",
         }
     }
 
@@ -567,6 +574,7 @@ impl Commands {
             Commands::SetAntiPassback(cmd) => cmd.handle(cfg),
             Commands::SetFirstCard(cmd) => cmd.handle(cfg),
             Commands::RestoreDefaultParameters(cmd) => cmd.handle(cfg),
+            Commands::Listen(cmd) => cmd.handle(cfg),
         }
     }
 
@@ -606,6 +614,7 @@ impl Commands {
             "set-antipassback",
             "set-firstcard",
             "restore-default-parameters",
+            "listen",
         ]
     }
 }
@@ -1211,5 +1220,11 @@ impl RestoreDefaultParametersArgs {
             self.controller.dest,
             self.controller.transport(),
         );
+    }
+}
+
+impl ListenArgs {
+    pub fn handle(&self, cfg: uhppoted::Config) {
+        commands::listen(cfg);
     }
 }

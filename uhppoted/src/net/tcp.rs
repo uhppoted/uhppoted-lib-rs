@@ -62,13 +62,13 @@ pub fn send_to(_cfg: &Config, dest: SocketAddrV4, request: &Msg, timeout: Durati
 
     dump("TCP", &format!("sent {} bytes to {}", 64, dest), request);
 
-    // ... set IPv4 doesn't return anything so fake it
+    // ... set-IPv4 doesn't return anything so fake it
     if request[1] == 0x96 {
         let mut reply = [0x00; 64];
 
         reply[..4].copy_from_slice(&request[..4]); // header
         reply[4..8].copy_from_slice(&request[4..8]); // controller
-        reply[8] = 0x01; // ok
+        reply[8] = 0x01;
 
         return Ok(reply);
     }
@@ -108,7 +108,7 @@ pub fn send_to(_cfg: &Config, dest: SocketAddrV4, request: &Msg, timeout: Durati
                 WouldBlock => continue,
                 TimedOut => continue,
                 Interrupted => continue,
-                ConnectionReset => continue, // Windows apparently does this after an ICMP port-unreachable from an earlier send
+                ConnectionReset => continue,
                 _ => return Err(e.into()),
             },
         };

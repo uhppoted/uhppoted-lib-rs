@@ -264,3 +264,35 @@ pub fn send_to(cfg: &Config, dest: SocketAddrV4, request: &Msg, timeout: Duratio
         }
     }
 }
+
+pub fn listen<F>(cfg: &Config, handler: F) -> Result<()>
+where
+    F: Fn(Msg),
+{
+    let socket = UdpSocket::bind(cfg.listen)?;
+
+    let mut buffer = [0u8; 1024];
+
+    loop {
+        match socket.recv_from(&mut buffer) {
+            Ok((64, from)) => {
+                let packet: Msg = buffer[..64].try_into().unwrap();
+
+                dump("UDP", &format!("received {} bytes from {}", 64, from), &packet);
+
+                handler(packet);
+                continue;
+            }
+
+            Ok((_, _)) => continue,
+
+            // NTS: Windows apparently fails with ConnectionReset after an ICMP port-unreachable from an earlier send
+            Err(e) => match e.kind() {
+                WouldBlock => continue,
+                Interrupted => continue,
+                ConnectionReset => continue,
+                _ => return Err(e.into()),
+            },
+        }
+    }
+}

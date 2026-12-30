@@ -660,3 +660,17 @@ pub fn restore_default_parameters(
         Err(e) => error(e),
     };
 }
+
+pub fn listen(cfg: uhppoted::Config) {
+    let callback = |event: uhppoted::ListenEvent| {
+        println!(">> EVENT {:?}", event);
+    };
+
+    let errh = |err: uhppoted::Error| {
+        println!("** ERROR {:?}", err);
+    };
+
+    if let Err(e) = uhppoted::listen(&cfg, callback, errh) {
+        error(e);
+    }
+}

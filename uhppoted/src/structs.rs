@@ -298,3 +298,14 @@ impl FirstCard {
         self
     }
 }
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct ListenEvent {
+    pub controller: u32,
+    pub datetime: NaiveDateTime,
+    pub doors: Doors,
+    pub event: Option<Event>,
+    pub alarms: Option<Alarms>,
+    pub error: u8,
+    pub other: u8,
+}

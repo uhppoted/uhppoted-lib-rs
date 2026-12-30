@@ -854,6 +854,71 @@ impl Decode for RestoreDefaultParametersResponse {
     }
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct ListenEvent {
+    pub controller: u32,
+    pub system_date: NaiveDate,
+    pub system_time: NaiveTime,
+    pub door_1_open: bool,
+    pub door_2_open: bool,
+    pub door_3_open: bool,
+    pub door_4_open: bool,
+    pub door_1_button: bool,
+    pub door_2_button: bool,
+    pub door_3_button: bool,
+    pub door_4_button: bool,
+    pub relays: u8,
+    pub inputs: u8,
+    pub system_error: u8,
+    pub special_info: u8,
+    pub event_index: u32,
+    pub event_type: u8,
+    pub event_access_granted: bool,
+    pub event_door: u8,
+    pub event_direction: u8,
+    pub event_card: u32,
+    pub event_timestamp: Option<NaiveDateTime>,
+    pub event_reason: u8,
+    pub sequence_no: u32,
+}
+
+impl Decode for ListenEvent {
+    fn decode(packet: &Msg) -> Result<ListenEvent> {
+        validate!(packet, 0x20);
+
+        let date: ShortDate = unpack(packet, 51)?;
+
+        let response = ListenEvent {
+            controller: unpack(packet, 4)?,
+            system_date: date.0,
+            system_time: unpack(packet, 37)?,
+            door_1_open: unpack(packet, 28)?,
+            door_2_open: unpack(packet, 29)?,
+            door_3_open: unpack(packet, 30)?,
+            door_4_open: unpack(packet, 31)?,
+            door_1_button: unpack(packet, 32)?,
+            door_2_button: unpack(packet, 33)?,
+            door_3_button: unpack(packet, 34)?,
+            door_4_button: unpack(packet, 35)?,
+            relays: unpack(packet, 49)?,
+            inputs: unpack(packet, 50)?,
+            system_error: unpack(packet, 36)?,
+            special_info: unpack(packet, 48)?,
+            event_index: unpack(packet, 8)?,
+            event_type: unpack(packet, 12)?,
+            event_access_granted: unpack(packet, 13)?,
+            event_door: unpack(packet, 14)?,
+            event_direction: unpack(packet, 15)?,
+            event_card: unpack(packet, 16)?,
+            event_timestamp: unpack(packet, 20)?,
+            event_reason: unpack(packet, 27)?,
+            sequence_no: unpack(packet, 40)?,
+        };
+
+        Ok(response)
+    }
+}
+
 pub fn get_controller_response(packet: &Msg) -> Result<GetControllerResponse> {
     GetControllerResponse::decode(packet)
 }
@@ -989,6 +1054,10 @@ pub fn set_firstcard_response(packet: &Msg) -> Result<SetFirstCardResponse> {
 
 pub fn restore_default_parameters_response(packet: &Msg) -> Result<RestoreDefaultParametersResponse> {
     RestoreDefaultParametersResponse::decode(packet)
+}
+
+pub fn listen_event(packet: &Msg) -> Result<ListenEvent> {
+    ListenEvent::decode(packet)
 }
 
 #[macro_export]

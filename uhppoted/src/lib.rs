@@ -1,4 +1,4 @@
-#![warn(missing_docs)]
+// #![warn(missing_docs)]
 
 use chrono::{NaiveDateTime, NaiveTime, Weekday};
 use std::collections::HashMap;
@@ -38,6 +38,7 @@ pub type Config = controller::Config;
 pub type Controller = controller::Controller;
 pub type Transport = controller::Transport;
 pub type Result<T> = std::result::Result<T, error::Error>;
+pub type Error = error::Error;
 
 pub type ControllerRecord = structs::ControllerRecord;
 pub type StatusRecord = structs::StatusRecord;
@@ -47,6 +48,7 @@ pub type EventRecord = structs::EventRecord;
 pub type TimeProfile = structs::TimeProfile;
 pub type Task = structs::Task;
 pub type FirstCard = structs::FirstCard;
+pub type ListenEvent = structs::ListenEvent;
 
 pub type Doors = structs::Doors;
 pub type Alarms = structs::Alarms;
@@ -1571,4 +1573,72 @@ pub fn restore_default_parameters<T: controller::ControllerRef>(
     validate!(response.controller, id);
 
     Ok(response.ok)
+}
+
+pub fn listen<F, E>(cfg: &Config, callback: F, onerror: E) -> Result<()>
+where
+    F: Fn(ListenEvent),
+    E: Fn(Error),
+{
+    let dispatch = |msg: Msg| match decode::listen_event(&msg) {
+        Ok(event) => callback(ListenEvent {
+            controller: event.controller,
+            datetime: NaiveDateTime::new(event.system_date, event.system_time),
+
+            doors: Doors {
+                open: HashMap::from([
+                    (1, event.door_1_open),
+                    (2, event.door_2_open),
+                    (3, event.door_3_open),
+                    (4, event.door_4_open),
+                ]),
+
+                button: HashMap::from([
+                    (1, event.door_1_button),
+                    (2, event.door_2_button),
+                    (3, event.door_3_button),
+                    (4, event.door_4_button),
+                ]),
+
+                unlocked: HashMap::from([
+                    (1, (event.relays & 0x01) == 0x01),
+                    (2, (event.relays & 0x02) == 0x02),
+                    (3, (event.relays & 0x04) == 0x04),
+                    (4, (event.relays & 0x08) == 0x08),
+                ]),
+            },
+
+            event: if event.event_index > 0 {
+                Some(Event {
+                    index: event.event_index,
+                    event: event.event_type.into(),
+                    access_granted: event.event_access_granted,
+                    door: event.event_door,
+                    direction: event.event_direction.into(),
+                    card: event.event_card,
+                    timestamp: event.event_timestamp,
+                    reason: event.event_reason.into(),
+                })
+            } else {
+                None
+            },
+
+            alarms: if event.inputs != 0x00 {
+                Some(Alarms {
+                    flags: event.inputs,
+                    fire: (event.inputs & 0x01) == 0x01,
+                    lock_forced: (event.inputs & 0x02) == 0x02,
+                })
+            } else {
+                None
+            },
+
+            error: event.system_error,
+            other: event.special_info,
+        }),
+
+        Err(err) => onerror(err),
+    };
+
+    udp::listen(cfg, dispatch)
 }

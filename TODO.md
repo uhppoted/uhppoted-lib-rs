@@ -21,6 +21,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
         - [ ] listen
         - [ ] embed records in function description
 
+- [ ] activate-keypads: change to list of keypads to be activated.
 
 ## To Be Done
 

@@ -12,6 +12,25 @@ const MAGIC: u32 = 0x55aaaa55;
 struct u24(u32);
 struct HHmm(NaiveTime);
 
+/// Converts a decimal string into a fixed-size array of BCD-encoded bytes.
+///
+/// # Arguments
+///
+/// * `$bcd` - An expression evaluating to a string containing decimal digits.
+/// * `$size` - The number of bytes in the resulting array.
+///
+/// # Returns
+///
+/// A fixed-size `[u8; $size]` array containing the BCD-encoded value.
+/// Unused leading nibbles are zero-filled.
+///
+/// # Examples
+///
+/// ```
+/// let bytes = string2bcd!("12345", 3)?;
+///
+/// assert_eq!(bytes, [0x01, 0x23, 0x45]);
+/// ```
 #[macro_export]
 macro_rules! string2bcd {
     ($bcd:expr, $size:expr) => {{

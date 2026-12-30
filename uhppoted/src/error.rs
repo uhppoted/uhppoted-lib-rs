@@ -1,30 +1,51 @@
 use std::fmt;
 
+/// Wrapper for a library specific error.
 #[derive(Debug)]
 pub struct Error {
     _kind: ErrorKind,
     message: String,
 }
 
+/// Library specific errors.
 #[derive(Clone, Copy, Debug)]
 pub enum ErrorKind {
+    /// No response was received from the controller.
     _NoResponse,
+
+    /// The operation timed out while waiting for a response.
     Timeout,
+    /// An invalid network address was supplied.
     InvalidAddress,
+    /// An invalid start date was supplied.
     InvalidStartDate,
+    /// An invalid end date was supplied.
     InvalidEndDate,
+    /// An invalid door control mode was supplied.
     InvalidDoorMode,
+    /// An invalid interlock mode was supplied.
     InvalidInterlock,
+    /// An invalid anti-passback mode was supplied.
     InvalidAntiPassback,
+    /// Attempted to bind to a reserved network port.
     BindToReservedPort,
+    /// A socket was bound to a reserved network port.
     BoundToReservedPort,
+    /// A controller was invalid (typically for the incorrect controller or incorrect card).
     InvalidResponse,
+    /// No card record matching the card number.
     CardNotFound,
+    /// Card record at the index has been deleted.
     CardDeleted,
+    /// No event record at the index.
     EventNotFound,
+    /// Event record at the index has been overwritten.
     EventOverwritten,
+    /// No time profile record for the profile ID.
     ProfileNotFound,
+    /// Network error of some kind.
     IO,
+    /// Something went wrong!
     Other,
 }
 

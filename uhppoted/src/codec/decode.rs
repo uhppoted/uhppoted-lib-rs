@@ -1060,6 +1060,29 @@ pub fn listen_event(packet: &Msg) -> Result<ListenEvent> {
     ListenEvent::decode(packet)
 }
 
+/// Converts a slice of BCD-encoded bytes into a decimal string.
+///
+/// Each byte is formatted as two hexadecimal digits, and the resulting string
+/// is checked to ensure that it contains only decimal digits. If the value
+/// contains any non-decimal digits (i.e. invalid BCD), the macro panics.
+///
+/// # Arguments
+///
+/// * `$slice` - An expression that evaluates to a slice or collection of bytes.
+///
+/// # Returns
+///
+/// A `String` containing the decimal representation of the BCD value. Returns an
+//  error if the string contains characters other than decimal digits.
+///
+/// # Examples
+///
+/// ```
+/// let bytes = [0x12, 0x34, 0x56];
+/// let value = bcd2string!(&bytes);
+///
+/// assert_eq!(value, "123456");
+/// ```
 #[macro_export]
 macro_rules! bcd2string {
     ($slice:expr) => {{

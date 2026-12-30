@@ -1,4 +1,4 @@
-// #![warn(missing_docs)]
+#![warn(missing_docs)]
 
 use chrono::{NaiveDateTime, NaiveTime, Weekday};
 use std::collections::HashMap;
@@ -96,7 +96,7 @@ fn exec<T: controller::ControllerRef>(cfg: &Config, controller: T, request: Msg,
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let controllers = find_controllers(&cfg, Duration::from_secs(2))?;
 /// ```
 pub fn find_controllers(cfg: &Config, timeout: Duration) -> Result<Vec<ControllerRecord>> {
@@ -141,7 +141,7 @@ pub fn find_controllers(cfg: &Config, timeout: Duration) -> Result<Vec<Controlle
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let record = get_controller(&cfg, controller, Duration::from_secs(2))?;
 /// ```
 pub fn get_controller<T: controller::ControllerRef>(
@@ -184,7 +184,7 @@ pub fn get_controller<T: controller::ControllerRef>(
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let ok = set_IPv4(
 ///     &cfg,
 ///     controller,
@@ -228,7 +228,7 @@ pub fn set_IPv4<T: controller::ControllerRef>(
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let datetime = get_time(&cfg, controller, Duration::from_secs(2))?;
 /// ```
 pub fn get_time<T: controller::ControllerRef>(cfg: &Config, controller: T, timeout: Duration) -> Result<NaiveDateTime> {
@@ -258,7 +258,7 @@ pub fn get_time<T: controller::ControllerRef>(cfg: &Config, controller: T, timeo
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let datetime = set_time(&cfg, controller, datetime, Duration::from_secs(2))?;
 /// ```
 pub fn set_time<T: controller::ControllerRef>(
@@ -293,7 +293,7 @@ pub fn set_time<T: controller::ControllerRef>(
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let (listener, interval) = get_listener(
 ///     &cfg,
 ///     controller,
@@ -332,7 +332,7 @@ pub fn get_listener<T: controller::ControllerRef>(
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let ok = set_listener(
 ///     &cfg,
 ///     controller,
@@ -374,7 +374,7 @@ pub fn set_listener<T: controller::ControllerRef>(
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let record = get_door(&cfg, controller, 1, Duration::from_secs(2))?;
 /// ```
 pub fn get_door<T: controller::ControllerRef>(
@@ -419,7 +419,7 @@ pub fn get_door<T: controller::ControllerRef>(
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let record = set_door(
 ///     &cfg,
 ///     controller,
@@ -471,7 +471,7 @@ pub fn set_door<T: controller::ControllerRef>(
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let ok = set_door_passcodes(
 ///     &cfg,
 ///     controller,
@@ -521,7 +521,7 @@ pub fn set_door_passcodes<T: controller::ControllerRef>(
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let ok = open_door(&cfg, controller, 1, Duration::from_secs(2))?;
 /// ```
 pub fn open_door<T: controller::ControllerRef>(
@@ -555,7 +555,7 @@ pub fn open_door<T: controller::ControllerRef>(
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let status = get_status(&cfg, controller, Duration::from_secs(2))?;
 /// ```
 pub fn get_status<T: controller::ControllerRef>(
@@ -638,7 +638,7 @@ pub fn get_status<T: controller::ControllerRef>(
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let cards = get_cards(&cfg, controller, Duration::from_secs(2))?;
 /// ```
 pub fn get_cards<T: controller::ControllerRef>(cfg: &Config, controller: T, timeout: Duration) -> Result<u32> {
@@ -670,7 +670,7 @@ pub fn get_cards<T: controller::ControllerRef>(cfg: &Config, controller: T, time
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let record = get_card(&cfg, controller, 123456, Duration::from_secs(2))?;
 /// ```
 pub fn get_card<T: controller::ControllerRef>(
@@ -737,7 +737,7 @@ pub fn get_card<T: controller::ControllerRef>(
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let record = get_card_at_index(&cfg, controller, 1275, Duration::from_secs(2))?;
 /// ```
 pub fn get_card_at_index<T: controller::ControllerRef>(
@@ -802,7 +802,7 @@ pub fn get_card_at_index<T: controller::ControllerRef>(
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let ok = put_card(&cfg, controller, card, Duration::from_secs(2))?;
 /// ```
 pub fn put_card<T: controller::ControllerRef>(
@@ -867,7 +867,7 @@ pub fn put_card<T: controller::ControllerRef>(
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let ok = delete_card(&cfg, controller, 123456, Duration::from_secs(2))?;
 /// ```
 pub fn delete_card<T: controller::ControllerRef>(
@@ -901,7 +901,7 @@ pub fn delete_card<T: controller::ControllerRef>(
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let ok = delete_all_cards(&cfg, controller, Duration::from_secs(2))?;
 /// ```
 pub fn delete_all_cards<T: controller::ControllerRef>(cfg: &Config, controller: T, timeout: Duration) -> Result<bool> {
@@ -932,7 +932,7 @@ pub fn delete_all_cards<T: controller::ControllerRef>(cfg: &Config, controller: 
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let event = get_event(&cfg, controller, 100, Duration::from_secs(2))?;
 /// ```
 pub fn get_event<T: controller::ControllerRef>(
@@ -990,7 +990,7 @@ pub fn get_event<T: controller::ControllerRef>(
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let index = get_event_index(&cfg, controller, Duration::from_secs(2))?;
 /// ```
 pub fn get_event_index<T: controller::ControllerRef>(cfg: &Config, controller: T, timeout: Duration) -> Result<u32> {
@@ -1023,7 +1023,7 @@ pub fn get_event_index<T: controller::ControllerRef>(cfg: &Config, controller: T
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let ok = set_event_index(&cfg, controller, 100, Duration::from_secs(2))?;
 /// ```
 pub fn set_event_index<T: controller::ControllerRef>(
@@ -1058,7 +1058,7 @@ pub fn set_event_index<T: controller::ControllerRef>(
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let ok = record_special_events(
 ///     &cfg,
 ///     controller,
@@ -1099,7 +1099,7 @@ pub fn record_special_events<T: controller::ControllerRef>(
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let profile = get_time_profile(&cfg, controller, 17, Duration::from_secs(2))?;
 /// ```
 pub fn get_time_profile<T: controller::ControllerRef>(
@@ -1179,7 +1179,7 @@ pub fn get_time_profile<T: controller::ControllerRef>(
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let ok = set_time_profile(&cfg, controller, profile, Duration::from_secs(2))?;
 /// ```
 pub fn set_time_profile<T: controller::ControllerRef>(
@@ -1264,7 +1264,7 @@ pub fn set_time_profile<T: controller::ControllerRef>(
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let ok = clear_time_profiles(&cfg, controller, Duration::from_secs(2))?;
 /// ```
 pub fn clear_time_profiles<T: controller::ControllerRef>(
@@ -1299,7 +1299,7 @@ pub fn clear_time_profiles<T: controller::ControllerRef>(
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let ok = add_task(&cfg, controller, task, Duration::from_secs(2))?;
 /// ```
 pub fn add_task<T: controller::ControllerRef>(
@@ -1366,7 +1366,7 @@ pub fn add_task<T: controller::ControllerRef>(
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let ok = refresh_tasklist(&cfg, controller, Duration::from_secs(2))?;
 /// ```
 pub fn refresh_tasklist<T: controller::ControllerRef>(cfg: &Config, controller: T, timeout: Duration) -> Result<bool> {
@@ -1396,7 +1396,7 @@ pub fn refresh_tasklist<T: controller::ControllerRef>(cfg: &Config, controller: 
 ///
 /// # Examples
 ///
-/// ```
+/// ```no_run
 /// let ok = clear_tasklist(&cfg, controller, Duration::from_secs(2))?;
 /// ```
 pub fn clear_tasklist<T: controller::ControllerRef>(cfg: &Config, controller: T, timeout: Duration) -> Result<bool> {
@@ -1410,6 +1410,27 @@ pub fn clear_tasklist<T: controller::ControllerRef>(cfg: &Config, controller: T,
     Ok(response.ok)
 }
 
+/// Enables or disables remote access control. The controller will revert to local
+/// access control if it does not receive a command (any command) from the host
+/// for more than 30 seconds.
+///
+/// # Arguments
+///
+/// * `cfg` - The configuration used to communicate with the controller.
+/// * `controller` - The controller whose PC control setting is to be changed.
+/// * `enable` - `true` to enable PC control, or `false` to disable it.
+/// * `timeout` - The maximum time to wait for a response.
+///
+/// # Returns
+///
+/// Returns `true` on enabling/disabling remote access control. Returns an error
+/// if the command failed or the response was invalid.
+///
+/// # Examples
+///
+/// ```no_run
+/// let ok = set_pc_control(&cfg, controller, true, timeout)?;
+/// ```
 pub fn set_pc_control<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
@@ -1426,6 +1447,27 @@ pub fn set_pc_control<T: controller::ControllerRef>(
     Ok(response.ok)
 }
 
+/// Sets the door interlock mode or a controller.
+///
+/// # Arguments
+///
+/// * `cfg` - The configuration used to communicate with the controller.
+/// * `controller` - The controller whose interlock configuration is to be
+///   updated.
+/// * `interlock` - The interlock configuration to apply.
+/// * `timeout` - The maximum time to wait for a response.
+///
+/// # Returns
+///
+/// Returns `true` if the interlock mode was set. Returns an error if the
+/// command failed or the response was invalid.
+///
+/// # Examples
+///
+/// ```no_run
+/// let configured = set_interlock(&cfg, controller, interlock, timeout)?;
+/// # Ok::<(), YourErrorType>(())
+/// ```
 pub fn set_interlock<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
@@ -1442,6 +1484,33 @@ pub fn set_interlock<T: controller::ControllerRef>(
     Ok(response.ok)
 }
 
+/// Activates/deactivates the keypads on the reader attached to a controller.
+///
+/// # Arguments
+///
+/// * `cfg` - The configuration used to communicate with the controller.
+/// * `controller` - The controller whose keypads are to be configured.
+/// * `keypads` - Map of readers [1..4] to be activated/deactivated.
+/// * `timeout` - The maximum time to wait for a response.
+///
+/// # Returns
+///
+/// Returns `true` if the readers were activated/deactivated. Returns an error
+/// if the command failed or the response was invalid.
+///
+/// # Examples
+///
+/// ```no_run
+/// let keypads = HashMap::from([
+///     (1, true),
+///     (2, false),
+///     (3, true),
+///     (4, false),
+/// ]);
+///
+/// let configured = activate_keypads(&cfg, controller, keypads, timeout)?;
+/// # Ok::<(), YourErrorType>(())
+/// ```
 pub fn activate_keypads<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
@@ -1463,6 +1532,25 @@ pub fn activate_keypads<T: controller::ControllerRef>(
     Ok(response.ok)
 }
 
+/// Fetches the anti-passback mode from a controller.
+///
+/// # Arguments
+///
+/// * `cfg` - The configuration used to communicate with the controller.
+/// * `controller` - The controller whose anti-passback configuration is to be
+///   retrieved.
+/// * `timeout` - The maximum time to wait for a response.
+///
+/// # Returns
+///
+/// Returns the configured anti-passback mode. Returns an error if the command
+/// failed or the response was invalid.
+///
+/// # Examples
+///
+/// ```no_run
+/// let antipassback = get_antipassback(&cfg, controller, timeout)?;
+/// ```
 pub fn get_antipassback<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
@@ -1480,6 +1568,27 @@ pub fn get_antipassback<T: controller::ControllerRef>(
     Ok(antipassback)
 }
 
+/// Sets a controller anti-passback mode.
+///
+/// # Arguments
+///
+/// * `cfg` - The configuration used to communicate with the controller.
+/// * `controller` - The controller whose anti-passback configuration is to be
+///   updated.
+/// * `antipassback` - Anti-passback mode.
+/// * `timeout` - The maximum time to wait for a response.
+///
+/// # Returns
+///
+/// Returns `true` if the anti-passback mode was updated. Returns an error if the
+/// command failed or the response was invalid.
+///
+/// # Examples
+///
+/// ```no_run
+/// let configured = set_antipassback(&cfg, controller, antipassback, timeout)?;
+/// # Ok::<(), YourErrorType>(())
+/// ```
 pub fn set_antipassback<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
@@ -1496,6 +1605,27 @@ pub fn set_antipassback<T: controller::ControllerRef>(
     Ok(response.ok)
 }
 
+/// Sets the first-card configuration for a controller managed door.
+///
+/// # Arguments
+///
+/// * `cfg` - The configuration used to communicate with the controller.
+/// * `controller` - The controller whose door is to be configured.
+/// * `door` - The door number to configure.
+/// * `firstcard` - The first-card configuration to apply.
+/// * `timeout` - The maximum time to wait for a response.
+///
+/// # Returns
+///
+/// Returns `true` if the first-card configuration was updated. Returns an error if
+/// if the command failed or the response was invalid.
+///
+/// # Examples
+///
+/// ```no_run
+/// let configured = set_firstcard(&cfg, controller, 1, firstcard, timeout)?;
+/// # Ok::<(), YourErrorType>(())
+/// ```
 pub fn set_firstcard<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
@@ -1560,6 +1690,25 @@ pub fn set_firstcard<T: controller::ControllerRef>(
     Ok(response.ok)
 }
 
+/// Reverts a controller to the manufacturer default settings.
+///
+/// # Arguments
+///
+/// * `cfg` - The configuration used to communicate with the controller.
+/// * `controller` - The controller whose parameters are to be restored.
+/// * `timeout` - The maximum time to wait for a response.
+///
+/// # Returns
+///
+/// Returns `true` if the controller was reverted to manufacturer defaults.
+/// Returns an error if the command failed or the response was invalid,
+///
+/// # Examples
+///
+/// ```no_run
+/// let restored = restore_default_parameters(&cfg, controller, timeout)?;
+/// # Ok::<(), YourErrorType>(())
+/// ```
 pub fn restore_default_parameters<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
@@ -1575,6 +1724,28 @@ pub fn restore_default_parameters<T: controller::ControllerRef>(
     Ok(response.ok)
 }
 
+/// Forwards received controller events and errors to a callback function.
+///
+/// # Arguments
+///
+/// * `cfg` - The configuration used to set up the UDP listener.
+/// * `callback` - Handler function invoked for received events.
+/// * `onerror` - Handler function for non-fatal errors.
+///
+/// # Returns
+///
+/// Returns an error if the underlying UDP listener failed.
+///
+/// # Examples
+///
+/// ```no_run
+/// listen(
+///     &cfg,
+///     |event| println!("{:?}", event),
+///     |err| eprintln!("Error decoding event: {}", err),
+/// )?;
+/// # Ok::<(), YourErrorType>(())
+/// ```
 pub fn listen<F, E>(cfg: &Config, callback: F, onerror: E) -> Result<()>
 where
     F: Fn(ListenEvent),

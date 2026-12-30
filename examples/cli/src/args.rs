@@ -1195,7 +1195,7 @@ impl SetFirstCardArgs {
             .chain(fields[5].contains("sun").then_some(Weekday::Sun))
             .collect();
 
-        let firstcard = uhppoted::FirstCard::new(self.door)
+        let firstcard = uhppoted::FirstCard::new()
             .with_start_time(start_time)
             .with_end_time(end_time)
             .with_active_mode(active_mode)
@@ -1207,6 +1207,7 @@ impl SetFirstCardArgs {
             self.controller.controller,
             self.controller.dest,
             self.controller.transport(),
+            self.door,
             firstcard,
         );
     }

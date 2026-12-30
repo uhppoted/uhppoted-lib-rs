@@ -31,6 +31,9 @@
 - [`set_pc_control`](#set_pc_control)
 - [`set_interlock`](#set_interlock)
 - [`activate_keypads`](#activate_keypads)
+- [`get_anti_passback`](#get_anti_passback)
+- [`set_anti_passback`](#set_anti_passback)
+- [`set_firstcard`](#set_firstcard)
 - [`restore_default_parameters`](#restore_default_parameters)
 
 
@@ -44,6 +47,7 @@
 - [`TimeProfile`](#timeprofile)
 - [`TimeSegment`](#timesegment)
 - [`Task`](#task)
+- [`Firstcard`](#firstcard)
 
 
 ---
@@ -744,7 +748,7 @@ Errors:
 
 ### `set_interlock`
 
-Configures the controller door interlock mode.
+Configures a controller door interlock mode.
 
 ```
 pub fn set_interlock(cfg: &Config, controller: controller::ControllerRef, interlock: Interlock, timeout: Duration) -> Result<bool>
@@ -773,6 +777,66 @@ where:
 - cfg           network configuration
 - controller    controller serial number or Controller struct
 - keypads       list of doors [1..4] for which keypads should be activated. Any keypads not listed are deactivated.
+- timeout       time limit on waiting for a response
+```
+Returns `Ok(bool)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
+
+
+### `get_anti_passback`
+
+Retrieves a controller's anti-passback mode.
+
+```
+pub fn get_anti_passback(cfg: &Config, controller: controller::ControllerRef, timeout: Duration) -> Result<AntiPassback>
+
+where:
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- timeout       time limit on waiting for a response
+```
+Returns `Ok(AntiPassback)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
+
+
+### `set_anti_passback`
+
+Sets a controller anti-passback mode.
+
+```
+pub fn set_anti_passback(cfg: &Config, controller: controller::ControllerRef, antipassback: AntiPassback, timeout: Duration) -> Result<bool>
+
+where:
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- antipassback  anti-passback mode (none, readers 1&2;3&4, readers (1,3)&(2,4), readers 1&(2,3), readers 1&(2,3,4).
+- timeout       time limit on waiting for a response
+```
+Returns `Ok(bool)` or `Error`.
+
+Errors:
+- Timeout
+- InvalidResponse
+
+
+### `set_firstcard`
+
+Configures the firstcard mode for a controller door.
+
+```
+pub fn set_firstcard(cfg: &Config, controller: controller::ControllerRef, door: u8, firstcard: FirstCard, timeout: Duration) -> Result<bool>
+
+where:
+- cfg           network configuration
+- controller    controller serial number or Controller struct
+- door          door ID [1..4]
+- firstcard     first-card configuration for a door (start/end time, active/inactive modes and weekdays).
 - timeout       time limit on waiting for a response
 ```
 Returns `Ok(bool)` or `Error`.
@@ -893,5 +957,14 @@ end_date         NaiveDate            date after which the task is no longer ena
 weekdays         Weekdays             list of weekdays on which the profile is active
 start_time       NaiveTime            time at which task is scheduled
 more_cards       u8                   number of additional cards allowed for the MORE CARDS task
+```
+
+#### `Firstcard`
+```
+start_time       NaiveTime            time from which a first-card swipe is valid
+end_time         NaiveTime            time after which a first-card swipe is no longer valid
+active_mode      DoorMode             door control mode after first-card swipe
+inactive_mode    DoorMode             door control mode when waiting for a first-card swipe
+weekdays         Weekdays             list of weekdays on which the profile is active
 ```
 

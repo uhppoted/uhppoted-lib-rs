@@ -1499,11 +1499,11 @@ pub fn set_antipassback<T: controller::ControllerRef>(
 pub fn set_firstcard<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
+    door: u8,
     firstcard: FirstCard,
     timeout: Duration,
 ) -> Result<bool> {
     let id = controller.id();
-    let door = firstcard.door;
 
     let start_time = match firstcard.start_time {
         Some(time) => time,

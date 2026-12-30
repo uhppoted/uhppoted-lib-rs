@@ -15,7 +15,16 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
         - [x] records
         - [x] revert get/set-door from tuple
         - [x] status embedded structs
+        - [x] get-antipassback
+        - [x] set-antipassback
+        - [x] set-firstcard
+        - [ ] listen
         - [ ] embed records in function description
+
+
+## To Be Done
+
+
 
 - [ ] listen
     - [x] recv

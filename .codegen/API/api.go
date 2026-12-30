@@ -84,6 +84,9 @@ var API = []api.Function{
 	api.SetPCControl,
 	api.SetInterlock,
 	api.ActivateKeypads,
+	api.GetAntiPassback,
+	api.SetAntiPassback,
+	api.SetFirstCard,
 	api.RestoreDefaultParameters,
 }
 
@@ -98,6 +101,7 @@ var STRUCTS = []structs.Record{
 	structs.TimeProfile,
 	structs.TimeSegment,
 	structs.Task,
+	structs.FirstCard,
 }
 
 func Generate() {
@@ -300,6 +304,12 @@ func typeof(t any) string {
 	case "Interlock":
 		return "Interlock"
 
+	case "AntiPassback":
+		return "AntiPassback"
+
+	case "FirstCard":
+		return "FirstCard"
+
 	case "Keypads":
 		return "Vec<u8>"
 
@@ -332,6 +342,9 @@ func typeof(t any) string {
 
 	case "task type":
 		return "TaskType"
+
+	case "antipassback":
+		return "AntiPassback"
 
 	case "optional<Event>":
 		return "Option<Event>"

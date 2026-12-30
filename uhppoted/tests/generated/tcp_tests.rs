@@ -736,8 +736,8 @@ fn set_first_card() {
     let expected = true;
 
     let controller: u32 = 405419896;
+    let door = 3;
     let firstcard = FirstCard {
-        door: 3,
         start_time: Some(NaiveTime::parse_from_str("08:30", "%H:%M").unwrap()),
         end_time: Some(NaiveTime::parse_from_str("17:45", "%H:%M").unwrap()),
         active_mode: Some(DoorMode::Controlled),
@@ -756,7 +756,7 @@ fn set_first_card() {
     let c = Controller::new(controller)
         .with_address(DEST)
         .with_transport(Transport::Tcp);
-    let result = uhppoted::set_firstcard(&stub.cfg, c, firstcard, TIMEOUT).unwrap();
+    let result = uhppoted::set_firstcard(&stub.cfg, c, door, firstcard, TIMEOUT).unwrap();
 
     assert_eq!(result, expected);
 }

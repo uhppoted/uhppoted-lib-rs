@@ -243,7 +243,6 @@ impl Task {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct FirstCard {
-    pub door: u8,
     pub start_time: Option<NaiveTime>,
     pub end_time: Option<NaiveTime>,
     pub active_mode: Option<DoorMode>,
@@ -252,9 +251,8 @@ pub struct FirstCard {
 }
 
 impl FirstCard {
-    pub fn new(door: u8) -> Self {
+    pub fn new() -> Self {
         Self {
-            door,
             start_time: None,
             end_time: None,
             active_mode: None,

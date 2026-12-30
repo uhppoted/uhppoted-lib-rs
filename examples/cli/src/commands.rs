@@ -631,11 +631,12 @@ pub fn set_firstcard(
     controller: u32,
     dest: Option<SocketAddrV4>,
     transport: Option<Transport>,
+    door: u8,
     firstcard: uhppoted::FirstCard,
 ) {
     let response = match resolve(controller, dest, transport) {
-        Some(c) => uhppoted::set_firstcard(&cfg, c, firstcard, TIMEOUT),
-        None => uhppoted::set_firstcard(&cfg, controller, firstcard, TIMEOUT),
+        Some(c) => uhppoted::set_firstcard(&cfg, c, door, firstcard, TIMEOUT),
+        None => uhppoted::set_firstcard(&cfg, controller, door, firstcard, TIMEOUT),
     };
 
     match response {

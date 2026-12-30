@@ -469,8 +469,13 @@ func args(t lib.FuncTest) []arg {
 			Value: lookup("controller"),
 		})
 
+		args = append(args, arg{
+			Name:  "door",
+			Type:  "",
+			Value: uint8(lookup("door").(int)),
+		})
+
 		firstcard := api.FirstCard{
-			Door:      uint8(lookup("door").(int)),
 			StartTime: toHHmm(lookup("start-time").(string)),
 			EndTime:   toHHmm(lookup("end-time").(string)),
 

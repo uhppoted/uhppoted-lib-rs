@@ -113,7 +113,6 @@ type Task struct {
 }
 
 type FirstCard struct {
-	Door         uint8
 	StartTime    time.Time
 	EndTime      time.Time
 	ActiveMode   uint8
@@ -428,7 +427,6 @@ func (v FirstCard) String() string {
 	}
 
 	fmt.Fprintf(&b, "%s {\n", "FirstCard")
-	fmt.Fprintf(&b, "        door: %v,\n", v.Door)
 	fmt.Fprintf(&b, "        start_time: %v,\n", start)
 	fmt.Fprintf(&b, "        end_time: %v,\n", end)
 	fmt.Fprintf(&b, "        active_mode: %v,\n", active)

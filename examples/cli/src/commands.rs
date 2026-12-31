@@ -2,6 +2,8 @@ use chrono::{NaiveDate, NaiveDateTime};
 use regex::Regex;
 use std::collections::HashMap;
 use std::net::{Ipv4Addr, SocketAddrV4};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 use uhppoted::Controller;
@@ -663,6 +665,14 @@ pub fn restore_default_parameters(
 }
 
 pub fn listen(cfg: uhppoted::Config) {
+    let stop = Arc::new(AtomicBool::new(false));
+    let _stop = stop.clone();
+
+    ctrlc::set_handler(move || {
+        _stop.store(true, Ordering::Relaxed);
+    })
+    .expect("Could not set SIGINT handler");
+
     let callback = |event: uhppoted::ListenEvent| {
         println!(">> EVENT {:?}", event);
     };
@@ -671,7 +681,7 @@ pub fn listen(cfg: uhppoted::Config) {
         println!("** ERROR {:?}", err);
     };
 
-    if let Err(e) = uhppoted::listen(&cfg, callback, errh) {
+    if let Err(e) = uhppoted::listen(&cfg, callback, errh, stop) {
         error(e);
     }
 }

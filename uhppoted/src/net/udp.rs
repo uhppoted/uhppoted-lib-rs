@@ -1,5 +1,7 @@
 use std::io::ErrorKind::{ConnectionReset, Interrupted, TimedOut, WouldBlock};
 use std::net::{SocketAddrV4, UdpSocket};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use super::Config;
@@ -75,13 +77,11 @@ pub fn broadcast(cfg: &Config, request: &Msg, timeout: Duration) -> Result<Vec<M
 
             Ok((_, _)) => continue,
 
-            // NTS: Windows apparently fails with ConnectionReset after an ICMP port-unreachable from an earlier send
-            //      (included here although apparently mostly applies to udp::recv_from)
             Err(e) => match e.kind() {
                 WouldBlock => continue,
                 TimedOut => continue,
                 Interrupted => continue,
-                ConnectionReset => continue,
+                ConnectionReset => continue, //Windows apparently fails with ConnectionReset after an ICMP port-unreachable from an earlier send
                 _ => return Err(e.into()),
             },
         }
@@ -165,13 +165,11 @@ pub fn broadcast_to(cfg: &Config, request: &Msg, timeout: Duration) -> Result<Ms
 
             Ok((_, _)) => continue,
 
-            // NTS: Windows apparently fails with ConnectionReset after an ICMP port-unreachable from an earlier send
-            //      (included here although apparently mostly applies to udp::recv_from)
             Err(e) => match e.kind() {
                 WouldBlock => continue,
                 TimedOut => continue,
                 Interrupted => continue,
-                ConnectionReset => continue,
+                ConnectionReset => continue, // Windows: apparently fails with ConnectionReset after an ICMP port-unreachable from an earlier send
                 _ => return Err(e.into()),
             },
         }
@@ -251,29 +249,33 @@ pub fn send_to(cfg: &Config, dest: SocketAddrV4, request: &Msg, timeout: Duratio
                 return Ok(packet);
             }
 
-            Ok((_, _)) => continue,
+            Ok(_) => continue,
 
-            // NTS: Windows apparently fails with ConnectionReset after an ICMP port-unreachable from an earlier send
             Err(e) => match e.kind() {
-                WouldBlock => continue,
-                TimedOut => continue,
-                Interrupted => continue,
-                ConnectionReset => continue,
+                WouldBlock | TimedOut | Interrupted => continue,
+                ConnectionReset => continue, // Windows: apparently fails with ConnectionReset after an ICMP port-unreachable from an earlier send
                 _ => return Err(e.into()),
             },
         }
     }
 }
 
-pub fn listen<F>(cfg: &Config, handler: F) -> Result<()>
+/// A UDP listener that can be stopped (apparently this is a luxury).
+///
+/// <sigh> Rust - fearless concurrency, provided you never want a thread to stop.
+/// Happily ensures you can't misuse a socket, mostly by ensuring you can't do a damn
+/// thing with it while it's blocked. So here we are in 2026, waking up 10 times a second to
+/// ask "are we there yet?" like it's 1985. Memory safe, sanity not included.
+pub fn listen<F>(cfg: &Config, handler: F, stop: Arc<AtomicBool>) -> Result<()>
 where
     F: Fn(Msg),
 {
     let socket = UdpSocket::bind(cfg.listen)?;
-
     let mut buffer = [0u8; 1024];
 
-    loop {
+    socket.set_read_timeout(Some(Duration::from_millis(100)))?;
+
+    while !stop.load(Ordering::Relaxed) {
         match socket.recv_from(&mut buffer) {
             Ok((64, from)) => {
                 let packet: Msg = buffer[..64].try_into().unwrap();
@@ -281,18 +283,18 @@ where
                 dump("UDP", &format!("received {} bytes from {}", 64, from), &packet);
 
                 handler(packet);
-                continue;
             }
 
-            Ok((_, _)) => continue,
+            Ok(_) => continue,
 
-            // NTS: Windows apparently fails with ConnectionReset after an ICMP port-unreachable from an earlier send
+            Err(e) if cfg!(windows) && e.raw_os_error() == Some(10040) => continue, // Windows: recv_from returns an error on overflow
+
             Err(e) => match e.kind() {
-                WouldBlock => continue,
-                Interrupted => continue,
-                ConnectionReset => continue,
+                WouldBlock | TimedOut | Interrupted => continue,
                 _ => return Err(e.into()),
             },
         }
     }
+
+    Ok(())
 }

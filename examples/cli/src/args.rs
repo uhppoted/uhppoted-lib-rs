@@ -1,6 +1,5 @@
 use chrono::{Local, NaiveDate, NaiveTime, Weekday};
 use regex::Regex;
-use std::collections::HashMap;
 use std::net::{Ipv4Addr, SocketAddrV4};
 
 use clap::{Parser, Subcommand};

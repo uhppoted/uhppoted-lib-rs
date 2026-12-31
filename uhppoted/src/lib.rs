@@ -3,6 +3,8 @@
 use chrono::{NaiveDateTime, NaiveTime, Weekday};
 use std::collections::HashMap;
 use std::net::{Ipv4Addr, SocketAddrV4};
+use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
 #[path = "error.rs"]
@@ -1741,7 +1743,7 @@ pub fn restore_default_parameters<T: controller::ControllerRef>(
 /// )?;
 /// # Ok::<(), YourErrorType>(())
 /// ```
-pub fn listen<F, E>(cfg: &Config, callback: F, onerror: E) -> Result<()>
+pub fn listen<F, E>(cfg: &Config, callback: F, onerror: E, stop: Arc<AtomicBool>) -> Result<()>
 where
     F: Fn(ListenEvent),
     E: Fn(Error),
@@ -1806,5 +1808,5 @@ where
         Err(err) => onerror(err),
     };
 
-    udp::listen(cfg, dispatch)
+    udp::listen(cfg, dispatch, stop)
 }

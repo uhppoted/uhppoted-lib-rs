@@ -17,7 +17,7 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
 - [ ] listen
     - [x] recv
     - [x] event/error handlers
-    - [ ] SIGINT
+    - [x] SIGINT
     - [ ] integration test
 
 

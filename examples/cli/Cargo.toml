@@ -7,6 +7,7 @@ publish = false
 [dependencies]
 chrono = "0.4.45"
 clap = { version = "4.6.7", features = ["derive"] }
+ctrlc = "3.5.4"
 env_logger = "0.11.11"
 log = "0.4.34"
 regex = "1.13.2"

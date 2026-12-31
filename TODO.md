@@ -12,7 +12,8 @@ cf. https://codeberg.org/uhppoted/uhppoted/issues/12
         - [ ] listen
         - [ ] embed records in function description
 
-- [x] activate-keypads: change to list of keypads to be activated.
+- [x] activate-keypads: change to list of keypads to be activated
+- [ ] move Config struct to lib
 
 - [ ] listen
     - [x] recv

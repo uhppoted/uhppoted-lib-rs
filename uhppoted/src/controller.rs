@@ -1,19 +1,7 @@
 use std::net::Ipv4Addr;
 use std::net::SocketAddrV4;
 
-#[derive(Clone, Copy, Debug)]
-pub struct Config {
-    pub bind: SocketAddrV4,
-    pub broadcast: SocketAddrV4,
-    pub listen: SocketAddrV4,
-}
-
-#[derive(Clone, Copy, Debug)]
-pub struct Controller {
-    pub controller: u32,
-    pub address: Option<std::net::SocketAddrV4>,
-    pub transport: Option<Transport>,
-}
+use super::{Config, Controller};
 
 pub trait ControllerRef {
     fn id(&self) -> u32;

@@ -7,37 +7,67 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
+/// Error types and error-handling utilities provided by the library.
 #[path = "error.rs"]
 pub mod error;
 
+/// Request encoding functions.
 #[path = "codec/encode.rs"]
 pub(crate) mod encode;
 
+/// Reply decode functions.
 #[path = "codec/decode.rs"]
 pub(crate) mod decode;
 
+/// UDP and TCP/IP network transports common functions.
 #[path = "net/net.rs"]
 pub(crate) mod net;
 
+/// UDP network transport.
 #[path = "net/udp.rs"]
 pub(crate) mod udp;
 
+/// TCP/IP network transport.
 #[path = "net/tcp.rs"]
 pub(crate) mod tcp;
 
+/// struct definitions.
 #[path = "structs.rs"]
 pub(crate) mod structs;
 
+/// enum type coercions.
 #[path = "enums.rs"]
 pub(crate) mod enums;
 
+/// controller type coercions.
 #[path = "controller.rs"]
 pub(crate) mod controller;
 
+/// 64 byte message packet.
 pub(crate) type Msg = [u8; 64];
 
-pub type Config = controller::Config;
-pub type Controller = controller::Controller;
+/// Network configuration for an API function.
+#[derive(Clone, Copy, Debug)]
+pub struct Config {
+    /// IPv4 bind address:port (defaults to 0.0.0.0:0)
+    pub bind: SocketAddrV4,
+    /// IPv4 UDP broadcast address:port (defaults to 255.255.255.255.60000)
+    pub broadcast: SocketAddrV4,
+    /// IPv4 event listener address:port (defaults to 0.0.0.0:60001)
+    pub listen: SocketAddrV4,
+}
+
+/// Container struct for a controller ID, IPv4 address and transport.
+#[derive(Clone, Copy, Debug)]
+pub struct Controller {
+    /// Controller serial number
+    pub controller: u32,
+    /// Controller IPv4 address:port
+    pub address: Option<std::net::SocketAddrV4>,
+    /// UDP or TCP/IP network transport option (defaults to UDP)
+    pub transport: Option<Transport>,
+}
+
 pub type Transport = controller::Transport;
 pub type Result<T> = std::result::Result<T, error::Error>;
 pub type Error = error::Error;
@@ -57,10 +87,83 @@ pub type Alarms = structs::Alarms;
 pub type Event = structs::Event;
 pub type Segment = structs::Segment;
 
-pub type DoorMode = enums::DoorMode;
-pub type TaskType = enums::TaskType;
-pub type Interlock = enums::Interlock;
-pub type AntiPassback = enums::AntiPassback;
+/// Door control mode enum.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum DoorMode {
+    /// door is permanently unlocked
+    NormallyOpen,
+    /// door is permanently locked
+    NormallyClosed,
+    /// access is by card swipe/keypad/pushbutton
+    Controlled,
+    // requires a card with first-card privilege (set-firstcard API only)
+    FirstCardOnly,
+}
+
+/// Task enum.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum TaskType {
+    /// set door control mode to controlled
+    DoorControlled,
+    /// set door control mode to normally-open
+    DoorNormallyOpen,
+    /// set door control mode to normally-closed
+    DoorNormallyClosed,
+    /// disable time profiles attached to door
+    DisableTimeProfile,
+    /// enabled time profiles attached to door
+    EnableTimeProfile,
+    /// allow card swipe without PIN
+    CardNoPassword,
+    /// require a PIN only when swiping in
+    CardInPassword,
+    /// require a PIN when swiping in or out
+    CardInOutPassword,
+    /// allow a card to grant access to the next N cards
+    EnableMoreCards,
+    /// disallow letting a card grant access to the next N cards
+    DisableMoreCards,
+    /// (absolutely no idea)
+    TriggerOnce,
+    /// disable door pushbutton
+    DisablePushButton,
+    /// enable door pushbutton
+    EnablePushButton,
+}
+
+/// Interlock mode enum.
+#[derive(Clone, Copy, PartialEq, Debug)]
+#[allow(clippy::enum_variant_names)]
+pub enum Interlock {
+    /// no door interlocks
+    NoInterlock,
+    /// doors 1 and 2 interlocked
+    Doors1And2,
+    /// doors 3 and 4 interlocked
+    Doors3And4,
+    /// doors 1 and 2 interlocked, doors 2 and 4 interlocked
+    Doors1And2AndDoors3And4,
+    /// doors 1,2 and 3 interlocked
+    Doors1And2And3,
+    /// doors 1,2,3 and 4 interlocked
+    Doors1And2And3And4,
+}
+
+/// Anti-passback mode enum.
+#[derive(Clone, Copy, PartialEq, Debug)]
+#[allow(clippy::enum_variant_names)]
+pub enum AntiPassback {
+    /// no anti-passback check on card swipe
+    NoAntiPassback,
+    /// anti-passback check on readers 1 & 2 and also on readers 3 & 4
+    Readers1And2AndReaders3And4,
+    /// anti-passback check on readers 1 or 3 and 2 or 4
+    Readers1Or3AndReaders2Or4,
+    /// anti-passback check on readers 1 and 2 or 3
+    Reader1AndReaders2Or3,
+    /// anti-passback check on readers 1 and 2,3 or 4
+    Reader1AndReaders2Or3Or4,
+}
 
 macro_rules! validate {
     ($controller:expr, $id: expr) => {
@@ -68,17 +171,6 @@ macro_rules! validate {
             return Err(error::ErrorKind::InvalidResponse.into());
         }
     };
-}
-
-fn exec<T: controller::ControllerRef>(cfg: &Config, controller: T, request: Msg, timeout: Duration) -> Result<Msg> {
-    let dest = controller.dest();
-    let transport = controller.transport();
-
-    match (dest, transport) {
-        (Some(addr), Some(controller::Transport::Tcp)) => tcp::send_to(cfg, addr, &request, timeout),
-        (Some(addr), _) => udp::send_to(cfg, addr, &request, timeout),
-        (None, _) => udp::broadcast_to(cfg, &request, timeout),
-    }
 }
 
 /// Searches the local network for UHPPOTE access controllers.
@@ -1809,4 +1901,15 @@ where
     };
 
     udp::listen(cfg, dispatch, stop)
+}
+
+fn exec<T: controller::ControllerRef>(cfg: &Config, controller: T, request: Msg, timeout: Duration) -> Result<Msg> {
+    let dest = controller.dest();
+    let transport = controller.transport();
+
+    match (dest, transport) {
+        (Some(addr), Some(controller::Transport::Tcp)) => tcp::send_to(cfg, addr, &request, timeout),
+        (Some(addr), _) => udp::send_to(cfg, addr, &request, timeout),
+        (None, _) => udp::broadcast_to(cfg, &request, timeout),
+    }
 }

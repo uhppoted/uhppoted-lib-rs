@@ -1,13 +1,6 @@
 use super::error;
 use super::error::ErrorKind;
-
-#[derive(Clone, Copy, PartialEq, Debug)]
-pub enum DoorMode {
-    NormallyOpen,
-    NormallyClosed,
-    Controlled,
-    FirstCardOnly,
-}
+use super::{AntiPassback, DoorMode, Interlock, TaskType};
 
 impl From<DoorMode> for u8 {
     fn from(mode: DoorMode) -> Self {
@@ -146,23 +139,6 @@ impl From<u8> for Reason {
     }
 }
 
-#[derive(Clone, Copy, PartialEq, Debug)]
-pub enum TaskType {
-    DoorControlled,
-    DoorNormallyOpen,
-    DoorNormallyClosed,
-    DisableTimeProfile,
-    EnableTimeProfile,
-    CardNoPassword,
-    CardInPassword,
-    CardInOutPassword,
-    EnableMoreCards,
-    DisableMoreCards,
-    TriggerOnce,
-    DisablePushButton,
-    EnablePushButton,
-}
-
 impl From<TaskType> for u8 {
     fn from(task: TaskType) -> u8 {
         match task {
@@ -181,17 +157,6 @@ impl From<TaskType> for u8 {
             TaskType::EnablePushButton => 12,
         }
     }
-}
-
-#[derive(Clone, Copy, PartialEq, Debug)]
-#[allow(clippy::enum_variant_names)]
-pub enum Interlock {
-    NoInterlock,
-    Doors1And2,
-    Doors3And4,
-    Doors1And2AndDoors3And4,
-    Doors1And2And3,
-    Doors1And2And3And4,
 }
 
 impl From<Interlock> for u8 {
@@ -221,16 +186,6 @@ impl TryFrom<u8> for Interlock {
             _ => Err(ErrorKind::InvalidInterlock.into()),
         }
     }
-}
-
-#[derive(Clone, Copy, PartialEq, Debug)]
-#[allow(clippy::enum_variant_names)]
-pub enum AntiPassback {
-    NoAntiPassback,
-    Readers1And2AndReaders3And4,
-    Readers1Or3AndReaders2Or4,
-    Reader1AndReaders2Or3,
-    Reader1AndReaders2Or3Or4,
 }
 
 impl From<AntiPassback> for u8 {

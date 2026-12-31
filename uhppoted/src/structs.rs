@@ -2,7 +2,8 @@ use chrono::{NaiveDate, NaiveDateTime, NaiveTime, Weekday};
 use std::collections::HashMap;
 use std::net::Ipv4Addr;
 
-use crate::enums::{Direction, DoorMode, EventType, Reason, TaskType};
+use super::{DoorMode, TaskType};
+use crate::enums::{Direction, EventType, Reason};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct ControllerRecord {

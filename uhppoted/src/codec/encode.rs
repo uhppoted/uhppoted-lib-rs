@@ -1,9 +1,9 @@
 use chrono::{NaiveDate, NaiveDateTime, NaiveTime};
 use std::net::{Ipv4Addr, SocketAddrV4};
 
+use super::DoorMode;
 use super::Msg;
 use super::Result;
-use super::enums::DoorMode;
 use super::error::Error;
 
 const MAGIC: u32 = 0x55aaaa55;

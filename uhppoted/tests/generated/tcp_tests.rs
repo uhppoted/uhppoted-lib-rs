@@ -686,7 +686,7 @@ fn activate_keypads() {
     let expected = true;
 
     let controller: u32 = 405419896;
-    let readers = HashMap::from([(1, true), (2, true), (3, false), (4, true)]);
+    let readers = Vec::from([1, 2, 4]);
 
     let c = Controller::new(controller)
         .with_address(DEST)

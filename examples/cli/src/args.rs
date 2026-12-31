@@ -1092,13 +1092,13 @@ impl SetInterlockArgs {
 
 impl ActivateKeypadsArgs {
     pub fn handle(&self, cfg: uhppoted::Config) {
-        let mut readers: HashMap<u8, bool> = HashMap::new();
+        let mut readers: Vec<u8> = Vec::new();
 
         let re = Regex::new(r"\s*(1|2|3|4)\s*").unwrap();
 
         for token in self.keypads.split(',') {
             if let Some(matches) = re.captures(token) {
-                readers.insert(matches[1].parse::<u8>().unwrap(), true);
+                readers.push(matches[1].parse::<u8>().unwrap());
             };
         }
 

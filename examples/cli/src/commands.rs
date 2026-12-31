@@ -578,7 +578,7 @@ pub fn activate_keypads(
     controller: u32,
     dest: Option<SocketAddrV4>,
     transport: Option<Transport>,
-    readers: HashMap<u8, bool>,
+    readers: Vec<u8>,
 ) {
     let response = match resolve(controller, dest, transport) {
         Some(c) => uhppoted::activate_keypads(&cfg, c, readers, TIMEOUT),

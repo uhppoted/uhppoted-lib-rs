@@ -1484,13 +1484,13 @@ pub fn set_interlock<T: controller::ControllerRef>(
     Ok(response.ok)
 }
 
-/// Activates/deactivates the keypads on the reader attached to a controller.
+/// Activates/deactivates the keypads on the readers attached to a controller.
 ///
 /// # Arguments
 ///
 /// * `cfg` - The configuration used to communicate with the controller.
 /// * `controller` - The controller whose keypads are to be configured.
-/// * `keypads` - Map of readers [1..4] to be activated/deactivated.
+/// * `keypads` - List of readers to be activated. Any readers not in the list are deactivated.
 /// * `timeout` - The maximum time to wait for a response.
 ///
 /// # Returns
@@ -1501,12 +1501,7 @@ pub fn set_interlock<T: controller::ControllerRef>(
 /// # Examples
 ///
 /// ```no_run
-/// let keypads = HashMap::from([
-///     (1, true),
-///     (2, false),
-///     (3, true),
-///     (4, false),
-/// ]);
+/// let keypads = Vec::from([1, 2, 4]);
 ///
 /// let configured = activate_keypads(&cfg, controller, keypads, timeout)?;
 /// # Ok::<(), YourErrorType>(())
@@ -1514,14 +1509,14 @@ pub fn set_interlock<T: controller::ControllerRef>(
 pub fn activate_keypads<T: controller::ControllerRef>(
     cfg: &Config,
     controller: T,
-    keypads: HashMap<u8, bool>,
+    keypads: Vec<u8>,
     timeout: Duration,
 ) -> Result<bool> {
     let id = controller.id();
-    let reader1 = keypads.get(&1).copied().unwrap_or(false);
-    let reader2 = keypads.get(&2).copied().unwrap_or(false);
-    let reader3 = keypads.get(&3).copied().unwrap_or(false);
-    let reader4 = keypads.get(&4).copied().unwrap_or(false);
+    let reader1 = keypads.contains(&1);
+    let reader2 = keypads.contains(&2);
+    let reader3 = keypads.contains(&3);
+    let reader4 = keypads.contains(&4);
 
     let request = encode::activate_keypads_request(id, reader1, reader2, reader3, reader4)?;
     let reply = exec(cfg, controller, request, timeout)?;

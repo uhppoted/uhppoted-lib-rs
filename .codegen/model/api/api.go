@@ -440,12 +440,15 @@ func (v FirstCard) String() string {
 func (v Readers) String() string {
 	var b strings.Builder
 
-	fmt.Fprintf(&b, "HashMap::from([")
-	fmt.Fprintf(&b, "(1, %v),", v[1])
-	fmt.Fprintf(&b, " (2, %v),", v[2])
-	fmt.Fprintf(&b, " (3, %v),", v[3])
-	fmt.Fprintf(&b, " (4, %v),", v[4])
-	fmt.Fprintf(&b, "])")
+	activate := []string{}
+
+	for _, r := range []uint8{1, 2, 3, 4} {
+		if enable, ok := v[r]; enable && ok {
+			activate = append(activate, fmt.Sprintf("%v", r))
+		}
+	}
+
+	fmt.Fprintf(&b, "Vec::from([%v])", strings.Join(activate, ", "))
 
 	return b.String()
 }
